@@ -1771,8 +1771,8 @@ class ApiController extends Controller {
         ];
         $this->validate(Request::instance(), [
             // Note: When changing the `max:` value you need to also change `maxImageUploadSize`
-            // in `wikicode-preview.js` to the same value multiplied by 1024.
-            // When changing the `max_width` or the `max_height` you also need to update wikicode-preview.js
+            // in `wikicode-image-upload.ts` to the same value multiplied by 1024.
+            // When changing the `max_width` or the `max_height` you also need to update wikicode-image-upload.ts
             'image' => 'required|max:2048|mimetypes:' . implode(',', $allowed_mimetypes) . '|dimensions:max_width=2000,max_height=2000'
         ], [
             'dimensions' => 'The image cannot have a width or height of more than 2000 pixels',

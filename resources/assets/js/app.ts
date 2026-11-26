@@ -26,5 +26,5 @@ import './boot/theme';
 import './boot/vault-screenshots';
 import './boot/wiki-contents';
 import './boot/wiki-reading-mode';
-import './boot/wikicode-preview';
+import './boot/wikicode-editor';
 import './boot/window';

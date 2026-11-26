@@ -23,7 +23,7 @@ export function filteredEventListener(
 export function elem<K extends keyof HTMLElementTagNameMap>(
     type: K,
     cls?: string,
-    contents?: HTMLElement | HTMLElement[] | string,
+    contents?: (HTMLElement | string)[] | HTMLElement | string,
     cback?: (x: HTMLElementTagNameMap[K]) => void,
 ): HTMLElementTagNameMap[K] {
     const element = document.createElement(type);
