@@ -6,63 +6,88 @@ import {
     UnprocessablePlainTextNode,
     PlainTextNode,
     ParseData,
-    HtmlNode,
     SmiliesProcessor,
+    HtmlNode,
 } from '@logicandtrick/twhl-wikicode-parser';
 
-const config = ParserConfiguration.Twhl();
+const config = ParserConfiguration.Twhl(window.location.origin);
 
 if (import.meta.env.DEV) {
     const sp = config.Processors.find((x) => x instanceof SmiliesProcessor);
     if (sp) sp.UrlFormatString = 'http://twhl/images/smilies/{0}.png';
 }
 
+class LineMarkerNode implements INode {
+    get Line(): number {
+        return this.node.Line;
+    }
+    get Column(): number {
+        return this.node.Column;
+    }
+    private node: INode;
+    private isBlock: boolean;
+    constructor(isBlock: boolean, node: INode) {
+        this.isBlock = isBlock;
+        this.node = node;
+    }
+    ToHtml(): string {
+        const isBlock = this.isBlock;
+        const tag = isBlock ? 'div' : 'mark';
+        const cls = isBlock ? 'marker-block' : 'marker-inline';
+        const start = `<${tag} class="line-column-marker ${cls}" data-line="${this.node.Line}" data-column="${this.node.Column}">`;
+        const end = `</${tag}>`;
+        return start + this.node.ToHtml() + end;
+    }
+    ToPlainText(): string {
+        return this.node.ToPlainText();
+    }
+    GetChildren(): INode[] {
+        return [this.node];
+    }
+    ReplaceChild(i: number, node: INode): void {
+        if (i != 0) throw new Error('Invalid child index');
+        this.node = node;
+    }
+    HasContent(): boolean {
+        return this.node.HasContent();
+    }
+}
+
 class LineMarkersProcessor implements INodeProcessor {
-    Priority: number;
-
-    constructor() {
-        this.Priority = -999;
+    get Priority(): number {
+        return -999;
     }
 
-    ShouldProcess(node: INode, _scope: string) {
-        return node instanceof UnprocessablePlainTextNode || node instanceof PlainTextNode;
+    private static getType(node: INode): 'skip' | 'block' | 'inline' {
+        if (!node.HasContent()) return 'skip';
+        if (node instanceof HtmlNode) {
+            if (node.HtmlBefore == '<br/>') return 'skip';
+            if (node.HtmlBefore == '<hr />') return 'skip';
+            if (node.IsBlockNode) return 'block';
+            if (node.HtmlBefore.startsWith('<div')) return 'block';
+            if (node.HtmlBefore.startsWith('<pre')) return 'block';
+            if (node.HtmlBefore.startsWith('<blockquote')) return 'block';
+            if (node.HtmlBefore.startsWith('<h')) return 'block'; // hr and h1-h6
+            if (node.HtmlBefore.startsWith('<ul')) return 'block';
+            if (node.HtmlBefore.startsWith('<ol')) return 'block';
+            if (node.HtmlBefore.startsWith('<p')) return 'block';
+            if (node.HtmlBefore.startsWith('<table')) return 'block';
+            return 'inline';
+        } else if (node instanceof PlainTextNode) {
+            return 'inline';
+        }
+        return 'skip';
     }
 
-    Process(_parser: Parser, _data: ParseData, parentNode: INode | null, node: PlainTextNode | UnprocessablePlainTextNode, _scope: string) {
-        let text = node.Text;
+    ShouldProcess(node: INode, _scope: string): boolean {
+        return LineMarkersProcessor.getType(node) != 'skip';
+    }
 
-        if (node instanceof UnprocessablePlainTextNode) {
-            // just remove the line markers
-            // oxlint-disable-next-line no-control-regex
-            text = text.replace(/\x02(\d+)\x03/gim, '');
-            node.Text = text;
-            return [node];
+    Process(parser: Parser, data: ParseData, parentNode: INode | null, node: PlainTextNode | UnprocessablePlainTextNode, scope: string): INode[] {
+        if (node instanceof HtmlNode) {
+            node.Content = parser.RunProcessor(node, node.Content, this, data, scope);
         }
-
-        const ret = [];
-        const matches = [];
-
-        // oxlint-disable-next-line no-control-regex
-        const regex = /\x02(\d+)\x03/gim;
-        let match = regex.exec(text);
-        while (match != null) {
-            matches.push(match);
-            match = regex.exec(text);
-        }
-
-        let start = 0;
-        for (const mat of matches) {
-            if (mat.index < start) continue;
-            if (mat.index > start) ret.push(new PlainTextNode(text.substring(start, mat.index)));
-
-            const marker = mat[1];
-            ret.push(new HtmlNode(`<a id="position-${marker}" data-position="${marker}"></a>`, PlainTextNode.Empty(), ''));
-
-            start = mat.index + mat[0].length;
-        }
-        if (start < text.length) ret.push(new PlainTextNode(text.substring(start)));
-
-        return ret;
+        return [new LineMarkerNode(LineMarkersProcessor.getType(node) == 'block', node)];
     }
 }
 

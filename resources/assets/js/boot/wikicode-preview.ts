@@ -1,5 +1,6 @@
 import { Dropdown } from 'bootstrap';
 import dompurify from 'dompurify';
+import throttle from 'lodash.throttle';
 
 import hljs from '../lib/highlight';
 import { parser } from '../lib/parser';
@@ -193,6 +194,49 @@ function addButtons(container: HTMLElement, textarea: HTMLTextAreaElement) {
     }
 }
 
+function updateMarker(wikicodeInput: Element) {
+    if (!wikicodeInput.classList.contains('full-screen-wikicode-editor')) return;
+
+    const ta = wikicodeInput.querySelector<HTMLTextAreaElement>('textarea');
+    const panel = wikicodeInput.querySelector<HTMLDivElement>('div.card-body.bbcode');
+    if (!ta || !panel) return;
+
+    const active = document.activeElement as HTMLTextAreaElement;
+    if (!active || active !== ta) return;
+
+    const allLines = active.value.slice(0, active.selectionStart).split('\n');
+    const cursorLine = allLines.length;
+
+    // get all the markers on the line that is closest to the cursor without going past it
+    let closestLine = -1;
+    let markers: HTMLElement[] = [];
+    for (const el of panel.querySelectorAll<HTMLElement>('[data-line]')) {
+        const line = parseInt(el.dataset.line!, 10);
+        if (line > cursorLine) continue;
+        if (line < closestLine) continue;
+        if (line > closestLine) [closestLine, markers] = [line, []];
+        markers.push(el);
+    }
+
+    if (!markers.length) return;
+
+    panel.querySelectorAll('.current-cursor').forEach((el) => el.classList.remove('current-cursor'));
+
+    // get the marker closest to the cursor column without going past it
+    const col = allLines[allLines.length - 1].length;
+    let marker = markers[markers.length - 1];
+    if (closestLine == cursorLine) {
+        // if we found markers on the same line, then find the one closest to it
+        const sorted = markers
+            .map((el) => ({ el, col: parseInt(el.dataset.column!, 10) }))
+            .filter((x) => x.col <= col)
+            .toSorted((a, b) => a.col - b.col);
+        marker = sorted.length > 0 ? sorted[sorted.length - 1].el : markers[0];
+    }
+    marker.classList.add('current-cursor');
+    marker.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.wikicode-input').forEach((input) => {
         let group = el('div', 'form-group'),
@@ -242,12 +286,11 @@ window.addEventListener('DOMContentLoaded', () => {
             ta.dispatchEvent(new Event('change'));
         });
 
+        const placeMarker = throttle(() => updateMarker(input), 100, { leading: true, trailing: true });
+
         const refresh = async function () {
             const formData = new FormData(form);
             let text = formData.get(name)!.toString();
-            text = text.replace(/^\w/gim, function (match, index) {
-                return '\x02' + index + '\x03' + match;
-            });
 
             const result = parser.ParseResult(text);
             const data = result.ToHtml(sanitise);
@@ -266,20 +309,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 }),
             );
 
-            const active = document.activeElement as HTMLTextAreaElement;
-            if (active && active === ta && input.classList.contains('full-screen-wikicode-editor')) {
-                const idx = active.selectionStart;
-                let marker = null;
-                for (const el of panel.querySelectorAll('[data-position]')) {
-                    const pos = parseInt(el.getAttribute('data-position')!, 10);
-                    if (pos > idx) break;
-                    marker = el;
-                }
-                if (marker) {
-                    marker.classList.add('current-cursor');
-                    marker.scrollIntoView({ block: 'center' });
-                }
-            }
+            placeMarker();
         };
 
         btn.addEventListener('click', refresh);
@@ -294,7 +324,7 @@ window.addEventListener('DOMContentLoaded', () => {
         };
         ta.addEventListener('input', liveRefresh);
         ta.addEventListener('change', liveRefresh);
-        document.addEventListener('selectionchange', liveRefresh);
+        document.addEventListener('selectionchange', placeMarker);
         livePreviewInput.addEventListener('change', () => {
             btn.classList.toggle('d-none', livePreviewInput.checked);
             document.cookie = `live_preview=${livePreviewInput.checked ? 'yes' : 'no'}; expires=Fri, 31 Dec 9999 23:59:59 GMT;`;

@@ -12,7 +12,7 @@
     "@types/sortablejs": "^1.15.9",
     "@vitejs/plugin-vue": "^6.0.8",
     "laravel-vite-plugin": "^3.2.0",
-    "oxfmt": "^0.77.0",
+    "oxfmt": "^0.80.0",
     "oxlint": "^1.78.0",
     "sass": "^1.35.1",
     "typescript": "^7.0.2",
@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
-    "@logicandtrick/twhl-wikicode-parser": "^0.10.0",
+    "@logicandtrick/twhl-wikicode-parser": "^0.11.1",
     "@popperjs/core": "^2.11.8",
     "@uppy/core": "^6.0.2",
     "@uppy/drag-drop": "^6.0.0",

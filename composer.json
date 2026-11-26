@@ -6,20 +6,20 @@
 	"type": "project",
 	"require": {
 		"ext-gd": "*",
-		"laravel/framework": "^13.40",
-		"laravel/pulse": "^1.8.1",
-		"laravel/tinker": "^3.0.2",
+		"laravel/framework": "^13.44.1",
+		"laravel/pulse": "^1.11.0",
+		"laravel/tinker": "^3.2.0",
 		"league/flysystem-aws-s3-v3": "^3.35.3",
 		"logicandtrick/laravel-recaptcha": "^6.3",
-		"logicandtrick/wikicodeparser": "^0.10.1",
+		"logicandtrick/wikicodeparser": "^0.11.1",
 		"monicahq/laravel-cloudflare": "^4.1",
-		"sentry/sentry-laravel": "^4.29",
-		"symfony/html-sanitizer": "^8.1.11"
+		"sentry/sentry-laravel": "^4.31",
+		"symfony/html-sanitizer": "^8.1.12"
 	},
 	"require-dev": {
 		"barryvdh/laravel-ide-helper": "^3.8",
-		"nunomaduro/collision": "^8.9.5",
-		"phpunit/phpunit": "^13.4.6"
+		"nunomaduro/collision": "^8.9.6",
+		"phpunit/phpunit": "^13.4.8"
 	},
 	"autoload": {
 		"psr-4": {
@@ -55,9 +55,9 @@
 			"type": "package",
 			"package": {
 				"name": "logicandtrick/wikicodeparser",
-				"version": "0.10.1",
+				"version": "0.11.1",
 				"dist": {
-					"url": "https://github.com/LogicAndTrick/WikiCodeParser/releases/download/v0.10.1/wikicodeparser-php.zip",
+					"url": "https://github.com/LogicAndTrick/WikiCodeParser/releases/download/v0.11.1/wikicodeparser-php.zip",
 					"type": "zip"
 				},
 				"autoload": {

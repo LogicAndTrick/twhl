@@ -3,20 +3,34 @@
 
 textarea.form-control {
   height: 350px;
-  font-family: Consolas, Monaco, 'Andale Mono WT', 'Andale Mono', 'Lucida Console', 'Liberation Mono', 'Nimbus Mono L', 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Courier New', Courier, monospace;
-  &.gargantuan { height: 1200px; }
-  &.massive { height: 800px; }
-  &.huge { height: 600px; }
-  &.medium { height: 250px; }
-  &.small { height: 150px; }
-  &.tiny { height: 80px; }
+  font-family:
+    Consolas, Monaco, 'Andale Mono WT', 'Andale Mono', 'Lucida Console', 'Liberation Mono', 'Nimbus Mono L', 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono',
+    'Courier New', Courier, monospace;
+  &.gargantuan {
+    height: 1200px;
+  }
+  &.massive {
+    height: 800px;
+  }
+  &.huge {
+    height: 600px;
+  }
+  &.medium {
+    height: 250px;
+  }
+  &.small {
+    height: 150px;
+  }
+  &.tiny {
+    height: 80px;
+  }
 }
 
 // New bootstrap stuff
-$btn-padding-x-xs: .4rem;
-$btn-padding-y-xs: .15rem;
-$btn-border-radius-xs: .15rem;
-$font-size-xs: .75rem;
+$btn-padding-x-xs: 0.4rem;
+$btn-padding-y-xs: 0.15rem;
+$btn-border-radius-xs: 0.15rem;
+$font-size-xs: 0.75rem;
 
 .btn-xs {
   @include button-size($btn-padding-y-xs, $btn-padding-x-xs, $font-size-xs, $btn-border-radius-xs);
@@ -32,14 +46,27 @@ $font-size-xs: .75rem;
   @extend .btn-link;
   color: var(--bs-body-color);
 
-  &, &:active, &.active, &[disabled], fieldset[disabled] & {
+  &,
+  &:active,
+  &.active,
+  &[disabled],
+  fieldset[disabled] & {
     background-color: away(var(--bs-body-bg), 0.125);
   }
 
-  &:hover, &:focus {
+  &:hover,
+  &:focus {
     color: away(var(--bs-body-color), 0.5);
     text-decoration: none;
     background-color: away(var(--bs-body-bg), 0.25);
+  }
+}
+
+.bbcode {
+  mark {
+    padding: 0;
+    color: var(--bs-body-color);
+    background-color: transparent;
   }
 }
 
@@ -68,10 +95,12 @@ $font-size-xs: .75rem;
     flex-flow: column;
     margin-bottom: 0;
 
-    & > textarea, & > .card {
+    & > textarea,
+    & > .card {
       flex-grow: 1;
     }
-    & > a, & > label {
+    & > a,
+    & > label {
       display: none;
     }
     & > h4 {
@@ -90,23 +119,27 @@ $font-size-xs: .75rem;
       }
     }
   }
-  & [data-position].current-cursor {
-    margin-right: 0.5rem;
-    position: relative;
-    &::after {
-      content: '';
-      width: 0.25rem;
-      background: red;
-      height: 1.6em;
-      position: absolute;
+  & .line-column-marker.current-cursor {
+    &.marker-inline {
+      background-color: rgb(255 0 0 / 0.25);
+    }
+    &.marker-block {
+      position: relative;
+      &::after {
+        content: '';
+        background: rgb(255 0 0 / 0.125);
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+      }
     }
   }
 }
 
 label {
-  margin-bottom: 0.5rem
+  margin-bottom: 0.5rem;
 }
 
 .form-group {
-  margin-bottom:1rem
+  margin-bottom: 1rem;
 }

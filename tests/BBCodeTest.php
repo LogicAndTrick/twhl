@@ -142,37 +142,37 @@ class BBCodeTest extends TestCase {
     }
 
     public function testState() {
-        $state = new \LogicAndTrick\WikiCodeParser\State('1 [b]2[/b] 3');
+        $state = new \LogicAndTrick\WikiCodeParser\State(0, 0, '1 [b]2[/b] 3');
 
         $str = $state->ScanTo('[');
         $this->assertEquals('1 ', $str);
-        $this->assertFalse($state->Done());
+        $this->assertFalse($state->Done);
 
         $token = $state->GetToken();
         $this->assertEquals('b', $token);
-        $this->assertFalse($state->Done());
+        $this->assertFalse($state->Done);
 
         $str = $state->Next();
         $this->assertEquals('[', $str);
-        $this->assertFalse($state->Done());
+        $this->assertFalse($state->Done);
         $this->assertNull($state->GetToken());
 
         $str = $state->ScanTo('[');
         $this->assertEquals('b]2', $str);
-        $this->assertFalse($state->Done());
+        $this->assertFalse($state->Done);
 
         $token = $state->GetToken();
         $this->assertEquals('/b', $token);
-        $this->assertFalse($state->Done());
+        $this->assertFalse($state->Done);
 
         $str = $state->Next();
         $this->assertEquals('[', $str);
-        $this->assertFalse($state->Done());
+        $this->assertFalse($state->Done);
         $this->assertNull($state->GetToken());
 
         $str = $state->ScanTo('[');
         $this->assertEquals('/b] 3', $str);
-        $this->assertTrue($state->Done());
+        $this->assertTrue($state->Done);
     }
 
     public function testMdQuote() {

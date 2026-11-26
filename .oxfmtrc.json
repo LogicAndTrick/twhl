@@ -5,5 +5,13 @@
     "printWidth": 160,
     "useTabs": false,
     "tabWidth": 4,
-    "ignorePatterns": ["public/build", "package.json", "package-lock.json"]
+    "ignorePatterns": ["public/build", "package.json", "package-lock.json"],
+    "overrides": [
+        {
+            "files": ["*.css", "*.scss"],
+            "options": {
+                "tabWidth": 2
+            }
+        }
+    ]
 }

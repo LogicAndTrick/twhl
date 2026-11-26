@@ -23,6 +23,7 @@ class BBCodeServiceProvider extends ServiceProvider {
     }
 
     private function getConfig() : ParserConfiguration {
-        return ParserConfiguration::Twhl();
+        $url = config('app.url');
+        return ParserConfiguration::Twhl($url);
     }
 }

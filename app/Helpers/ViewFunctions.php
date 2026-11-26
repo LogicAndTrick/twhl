@@ -124,7 +124,7 @@ if (!function_exists('html_sanitise')) {
 }
 
 if (!function_exists('bbcode')) {
-    function bbcode($text, $scope = '') {
+    function bbcode(string $text, string $scope = '') {
         /** @var LogicAndTrick\WikiCodeParser\Parser $parser */
         $parser = app('bbcode');
         $result = $parser->ParseResult($text, $scope);
@@ -133,7 +133,7 @@ if (!function_exists('bbcode')) {
 }
 
 if (!function_exists('bbcode_result')) {
-    function bbcode_result($text, $scope = '') {
+    function bbcode_result(string $text, string $scope = '') {
         /** @var LogicAndTrick\WikiCodeParser\Parser $parser */
         $parser = app('bbcode');
         $result = $parser->ParseResult($text, $scope);
@@ -142,7 +142,7 @@ if (!function_exists('bbcode_result')) {
 }
 
 if (!function_exists('bbcode_excerpt')) {
-    function bbcode_excerpt($text, $length = 200, $scope = 'excerpt') {
+    function bbcode_excerpt(string $text, int $length = 200, string $scope = 'excerpt') {
         /** @var LogicAndTrick\WikiCodeParser\Parser $parser */
         $parser = app('bbcode');
         $len = Str::length($text);
