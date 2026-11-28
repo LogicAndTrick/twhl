@@ -3,6 +3,7 @@ import dompurify from 'dompurify';
 import throttle from 'lodash.throttle';
 
 import hljs from '../lib/highlight';
+import { MirrorTextarea } from '../lib/mirror-textarea';
 import { parser } from '../lib/parser';
 import { elem as el } from '../lib/utils';
 import { pasteImage } from './wikicode-image-upload';
@@ -28,6 +29,7 @@ class WikiCodeEditor {
     fullscreenButton: HTMLElement;
     updatePreviewButton: HTMLElement;
     livePreviewInput: HTMLInputElement;
+    mirror: MirrorTextarea;
 
     placeMarkerThrottled = throttle(() => updateMarker(this.input), 100, { leading: true, trailing: true });
     liveRefreshThrottled = throttle(() => this.liveRefresh(), 250, { leading: false, trailing: true });
@@ -49,6 +51,14 @@ class WikiCodeEditor {
 
         this.bind();
         this.refresh();
+
+        this.mirror = new MirrorTextarea(this.textArea);
+        this.textArea.addEventListener('mirror.caret-hidden', () => {
+            //console.log('caret hidden');
+        });
+        this.textArea.addEventListener('mirror.caret-shown', () => {
+            //console.log('caret shown');
+        });
     }
 
     private static createElements(input: Element) {
@@ -117,6 +127,17 @@ class WikiCodeEditor {
 
         // marker placement
         document.addEventListener('selectionchange', () => this.placeMarkerThrottled());
+
+        // @mentions
+        this.textArea.addEventListener('input', (event) => {
+            if (event.isComposing) return;
+
+            const cursor = this.textArea.selectionStart;
+            if (this.textArea.value[cursor - 1] !== '@') return;
+
+            const prev = this.textArea.value[cursor - 2];
+            //if (!prev || /\s/.test(prev)) this.openMentionPopup();
+        });
     }
 
     async liveRefresh() {
