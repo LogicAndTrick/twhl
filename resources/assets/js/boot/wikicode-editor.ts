@@ -5,6 +5,7 @@ import throttle from 'lodash.throttle';
 import hljs from '../lib/highlight';
 import { MirrorTextarea } from '../lib/mirror-textarea';
 import { parser } from '../lib/parser';
+import { TextareaPopup, UserMentionPopupAdapter } from '../lib/textarea-popup';
 import { elem as el } from '../lib/utils';
 import { pasteImage } from './wikicode-image-upload';
 import { updateMarker } from './wikicode-preview';
@@ -30,6 +31,8 @@ class WikiCodeEditor {
     updatePreviewButton: HTMLElement;
     livePreviewInput: HTMLInputElement;
     mirror: MirrorTextarea;
+    popup: TextareaPopup;
+    userMentionPopupAdapter: UserMentionPopupAdapter;
 
     placeMarkerThrottled = throttle(() => updateMarker(this.input), 100, { leading: true, trailing: true });
     liveRefreshThrottled = throttle(() => this.liveRefresh(), 250, { leading: false, trailing: true });
@@ -53,11 +56,14 @@ class WikiCodeEditor {
         this.refresh();
 
         this.mirror = new MirrorTextarea(this.textArea);
+        this.popup = new TextareaPopup(this.textArea);
+        this.userMentionPopupAdapter = new UserMentionPopupAdapter();
+
         this.textArea.addEventListener('mirror.caret-hidden', () => {
-            //console.log('caret hidden');
+            this.popup.hide();
         });
-        this.textArea.addEventListener('mirror.caret-shown', () => {
-            //console.log('caret shown');
+        this.textArea.addEventListener('mirror.caret-updated', () => {
+            this.popup.update();
         });
     }
 
@@ -92,7 +98,7 @@ class WikiCodeEditor {
         const updatePreviewButton = el('button', 'btn btn-info btn-xs preview-button', 'Update Preview', (x) => (x.type = 'button'));
         const livePreviewInput = el('input', 'form-check-input', undefined, (x) => {
             x.type = 'checkbox';
-            x.checked = !document.cookie.split(';').some((x) => x.includes('live_preview=no'));
+            x.checked = !document.cookie.split(';').some((x) => x.trim() === 'live_preview=no');
         });
         updatePreviewButton.classList.toggle('d-none', livePreviewInput.checked);
         const livePreviewLabel = el('label', 'form-check ms-3', [livePreviewInput, 'Live preview']);
@@ -121,7 +127,7 @@ class WikiCodeEditor {
         this.textArea.addEventListener('change', () => this.liveRefreshThrottled());
         this.livePreviewInput.addEventListener('change', () => {
             this.updatePreviewButton.classList.toggle('d-none', this.livePreviewInput.checked);
-            document.cookie = `live_preview=${this.livePreviewInput.checked ? 'yes' : 'no'}; expires=Fri, 31 Dec 9999 23:59:59 GMT;`;
+            document.cookie = `live_preview=${this.livePreviewInput.checked ? 'yes' : 'no'}; path=/; expires=Fri, 31 Dec 9999 23:59:59 GMT;`;
             this.liveRefreshThrottled();
         });
 
@@ -136,7 +142,9 @@ class WikiCodeEditor {
             if (this.textArea.value[cursor - 1] !== '@') return;
 
             const prev = this.textArea.value[cursor - 2];
-            //if (!prev || /\s/.test(prev)) this.openMentionPopup();
+            if (!prev || /\s/.test(prev)) {
+                this.popup.show(this.mirror.caret, cursor, this.userMentionPopupAdapter);
+            }
         });
     }
 

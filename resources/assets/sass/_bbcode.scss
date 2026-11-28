@@ -20,7 +20,7 @@ pre {
     height: 1em;
     left: 0;
     right: 0;
-    background: #FF8800;
+    background: #ff8800;
     margin-top: 1rem;
     top: 0;
     font-size: 1.15rem;
@@ -39,7 +39,11 @@ pre {
   margin-bottom: 10px;
 
   // Fix some margins
-  table, ul, ol, pre, .embed-panel {
+  table,
+  ul,
+  ol,
+  pre,
+  .embed-panel {
     margin-top: 10px;
   }
 
@@ -74,7 +78,10 @@ pre {
     }
   }
 
-  ul ul, ul ol, ol ul, ol ol {
+  ul ul,
+  ul ol,
+  ol ul,
+  ol ol {
     margin-top: 0;
   }
 
@@ -112,7 +119,7 @@ pre {
     color: #df9800; // this class is just a straight-up liar
   }
 
-  [data-bs-theme="dark"] & {
+  [data-bs-theme='dark'] & {
     span.blue {
       color: #4f87ff;
     }
@@ -149,7 +156,8 @@ pre {
       margin-right: 3px;
     }
 
-    &:hover, &.on {
+    &:hover,
+    &.on {
       color: towards(var(--bs-body-bg), 0.25);
     }
   }
@@ -218,12 +226,13 @@ pre {
       .caption-body {
         padding: 0;
       }
-      img[src^="https://twhl.info/images/games/"] {
+      img[src^='https://twhl.info/images/games/'] {
         height: 1.4em;
       }
     }
 
-    &.left, &.right {
+    &.left,
+    &.right {
       width: 50%;
       margin: 0 0 20px;
     }
@@ -240,8 +249,7 @@ pre {
       margin-left: 20px;
     }
 
-    &.large {
-    }
+    // &.large {}
 
     &.medium {
       max-width: 400px;
@@ -315,7 +323,6 @@ pre {
 
   // JS lazy-loading video / Bootstrap responsive video embed
   .video-content {
-
     @extend .ratio;
     --bs-aspect-ratio: calc(9 / 16 * 100%);
 
@@ -327,7 +334,7 @@ pre {
       &::after {
         background-color: rgba(128, 200, 255, 0.4);
         bottom: 0;
-        content: "";
+        content: '';
         display: block;
         left: 0;
         position: absolute;
@@ -375,7 +382,8 @@ pre {
       background-color: away(var(--bs-body-bg), 0.25);
     }
 
-    .slider, &.slider {
+    .slider,
+    &.slider {
       height: 340px;
     }
 
@@ -384,7 +392,8 @@ pre {
     }
 
     @media (min-width: map.get($grid-breakpoints, 'md')) {
-      .slider, &.slider {
+      .slider,
+      &.slider {
         height: 440px;
       }
       .slides {
@@ -393,7 +402,8 @@ pre {
     }
 
     @media (min-width: map.get($grid-breakpoints, 'lg')) {
-      .slider, &.slider {
+      .slider,
+      &.slider {
         height: 540px;
       }
       .slides {
@@ -402,7 +412,8 @@ pre {
     }
 
     @media (min-width: map.get($grid-breakpoints, 'xl')) {
-      .slider, &.slider {
+      .slider,
+      &.slider {
         height: 640px;
       }
       .slides {

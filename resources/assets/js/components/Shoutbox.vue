@@ -332,7 +332,7 @@ async function save() {
         <ul ref="shoutsList" class="shouts">
             <li v-if="!shouts.length" class="shout inactive">Loading...</li>
             <li v-else v-for="(s, i) in shouts" :key="i" class="shout">
-                <span class="avatar">
+                <span class="avatar" :data-user-id="s.user.id" :data-avatar-file="s.user.avatar_file" :data-avatar-custom="s.user.avatar_custom ? 1 : 0">
                     <a :href="s.user.url"><img :src="s.user.avatar_small" :alt="s.user.name" /></a>
                 </span>
                 <span class="message">

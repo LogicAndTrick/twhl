@@ -113,7 +113,7 @@ export function addToolbarButtons(container: HTMLElement, textarea: HTMLTextArea
             if (btn.text) b.append(el('span', '', ' ' + btn.text));
             group.append(b);
             b.addEventListener('click', (event) => {
-                insertIntoInput(textarea, btn.template, btn.cur1, btn.cur2, btn.force_newline);
+                insertIntoInput(textarea, { template: btn.template, cursor: btn.cur1, cursor2: btn.cur2, force_newline: btn.force_newline });
                 event.preventDefault();
             });
         }
@@ -138,7 +138,7 @@ export function addToolbarButtons(container: HTMLElement, textarea: HTMLTextArea
             ddm.append(sma);
 
             sma.addEventListener('click', (event) => {
-                insertIntoInput(textarea, ' ' + s.code + ' CUR1', '', '');
+                insertIntoInput(textarea, { template: ' ' + s.code + ' CUR1', cursor: '', cursor2: '' });
                 event.preventDefault();
             });
         }

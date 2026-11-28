@@ -47,7 +47,10 @@ class BladeServiceProvider extends ServiceProvider {
                 $title = $class == 'full' && $parameters['show_title'] == 'true';
                 $link = $parameters['link'] == 'true';
                 $extra_classes = $parameters['classes'];
-                return "{$matches[1]}<span class=\"avatar $class $border $extra_classes\" title=\"<?php echo e({$user}->name); ?>\">" .
+                return "{$matches[1]}<span class=\"avatar $class $border $extra_classes\" title=\"<?php echo e({$user}->name); ?>\" " .
+                    "data-user-id=\"<?php echo e({$user}->id); ?>\" " .
+                    "data-avatar-file=\"<?php echo e({$user}->avatar_file); ?>\" " .
+                    "data-avatar-custom=\"<?php echo e({$user}->avatar_custom); ?>\">" .
                 ($link ? "\n<a href=\"<?php echo e(act('user', 'view', {$user}->id)); ?>\">" : '') .
                 ($img ? "\n<img src=\"<?php echo e({$user}->getAvatarUrl('$class')); ?>\" alt=\"<?php echo e({$user}->name); ?>\"/>" : '') .
                 ($name ? "\n<span class=\"name\"><?php echo e({$user}->name); ?></span>" : "") .

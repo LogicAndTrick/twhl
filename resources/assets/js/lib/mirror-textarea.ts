@@ -1,6 +1,8 @@
 // https://github.com/phuocng/mirror-a-text-area
 // MIT
 
+type MirrorSyncJob = 'Text' | 'Rectangle' | 'Scroll' | 'Caret';
+
 /**
  * Mirrors a textarea into an off-screen div so we can do various
  * measurements of the textarea's content.
@@ -11,7 +13,14 @@ export class MirrorTextarea {
     public readonly mirror: HTMLElement;
     public readonly caret: HTMLElement;
 
-    private textareaRect!: DOMRect;
+    get caretVisible() {
+        return this.caret.style.display === 'block';
+    }
+
+    // batch sync updates to avoid duplicate dependent calculations
+    // and have caret events fire in the right order
+    private pendingJobs: Set<MirrorSyncJob> = new Set();
+    private queuedAnimFrame?: number;
 
     constructor(textarea: HTMLTextAreaElement) {
         this.textarea = textarea;
@@ -19,66 +28,109 @@ export class MirrorTextarea {
         [this.mirror, this.caret] = MirrorTextarea.createElements(textarea);
         document.body.append(this.mirror, this.caret);
 
-        this.resizeObserver = new ResizeObserver(this.syncRectangle);
+        this.resizeObserver = new ResizeObserver(this.queueSyncRectangle);
         this.resizeObserver.observe(this.textarea);
 
-        this.syncText();
-        this.syncRectangle();
+        this.queueSyncText();
+        this.queueSyncRectangle();
 
-        window.addEventListener('scroll', this.syncRectangle);
-        window.addEventListener('resize', this.syncRectangle);
-        document.addEventListener('selectionchange', this.syncCaret);
+        window.addEventListener('resize', this.queueSyncRectangle);
+        document.addEventListener('scroll', this.onDocumentScroll, { capture: true, passive: true });
+        document.addEventListener('selectionchange', this.queueSyncCaret);
 
-        this.textarea.addEventListener('input', this.syncText);
-        this.textarea.addEventListener('change', this.syncText);
-        this.textarea.addEventListener('selectionchange', this.syncCaret);
-        this.textarea.addEventListener('focus', this.syncCaret);
-        this.textarea.addEventListener('blur', this.syncCaret);
-        this.textarea.addEventListener('scroll', this.syncScroll);
+        this.textarea.addEventListener('input', this.queueSyncText);
+        this.textarea.addEventListener('change', this.queueSyncText);
+        this.textarea.addEventListener('selectionchange', this.queueSyncCaret);
+        this.textarea.addEventListener('focus', this.queueSyncCaret);
+        this.textarea.addEventListener('blur', this.queueSyncCaret);
+        this.textarea.addEventListener('scroll', this.queueSyncScroll);
     }
 
     public destroy() {
+        if (this.queuedAnimFrame !== undefined) cancelAnimationFrame(this.queuedAnimFrame);
+        this.queuedAnimFrame = undefined;
+
         this.resizeObserver.disconnect();
 
-        window.removeEventListener('scroll', this.syncRectangle);
-        window.removeEventListener('resize', this.syncRectangle);
-        document.removeEventListener('selectionchange', this.syncCaret);
+        window.removeEventListener('resize', this.queueSyncRectangle);
+        document.removeEventListener('scroll', this.onDocumentScroll, { capture: true });
+        document.removeEventListener('selectionchange', this.queueSyncCaret);
 
-        this.textarea.removeEventListener('input', this.syncText);
-        this.textarea.removeEventListener('change', this.syncText);
-        this.textarea.removeEventListener('selectionchange', this.syncCaret);
-        this.textarea.removeEventListener('focus', this.syncCaret);
-        this.textarea.removeEventListener('blur', this.syncCaret);
-        this.textarea.removeEventListener('scroll', this.syncScroll);
+        this.textarea.removeEventListener('input', this.queueSyncText);
+        this.textarea.removeEventListener('change', this.queueSyncText);
+        this.textarea.removeEventListener('selectionchange', this.queueSyncCaret);
+        this.textarea.removeEventListener('focus', this.queueSyncCaret);
+        this.textarea.removeEventListener('blur', this.queueSyncCaret);
+        this.textarea.removeEventListener('scroll', this.queueSyncScroll);
 
         this.caret.remove();
         this.mirror.remove();
     }
 
+    // job queue - so we only do each job once even if multiple events fire
+
+    private queueSyncJob(job: MirrorSyncJob) {
+        this.pendingJobs.add(job);
+        if (this.queuedAnimFrame === undefined) {
+            this.queuedAnimFrame = requestAnimationFrame(() => this.runSyncJobs());
+        }
+    }
+
+    private runSyncJobs() {
+        const jobs = this.pendingJobs;
+        this.pendingJobs = new Set();
+        this.queuedAnimFrame = undefined;
+
+        // scroll and caret should run if the text or rectangle change
+        // caret should also run if the scroll changes
+        const text = jobs.has('Text');
+        const rectangle = jobs.has('Rectangle');
+        const scroll = jobs.has('Scroll') || text || rectangle;
+        const caret = jobs.has('Caret') || text || scroll || rectangle;
+
+        // order is important here, later jobs depend on the earlier ones
+        if (text) this.syncText();
+        if (rectangle) this.syncRectangle();
+        if (scroll) this.syncScroll();
+        if (caret) this.syncCaret();
+    }
+
     // store event handlers as lambda functions so they are bound to `this` and can be removed in the destroy method
+
+    private readonly onDocumentScroll = (event: Event) => {
+        if (event.target !== this.mirror && event.target !== this.textarea) this.queueSyncRectangle();
+    };
+
+    private readonly queueSyncText = () => this.queueSyncJob('Text');
+    private readonly queueSyncRectangle = () => this.queueSyncJob('Rectangle');
+    private readonly queueSyncScroll = () => this.queueSyncJob('Scroll');
+    private readonly queueSyncCaret = () => {
+        // skip if the caret is hidden and the textarea is not focused
+        if (document.activeElement !== this.textarea && this.caret.style.display !== 'block') return;
+        this.queueSyncJob('Caret');
+    };
+
+    // sync tasks
 
     private static readonly zeroWidthSpace = '\u200B';
     private static readonly nonBreakingSpace = '\u00A0';
 
-    private readonly syncText = () => {
+    private syncText() {
         let val = this.textarea.value;
         if (val === '') val = MirrorTextarea.zeroWidthSpace;
         else if (val.endsWith('\n')) val += MirrorTextarea.nonBreakingSpace;
         this.mirror.textContent = val;
-        this.syncScroll();
-        this.syncCaret();
-    };
+    }
 
-    private readonly syncRectangle = () => {
-        this.textareaRect = this.textarea.getBoundingClientRect();
-        this.mirror.style.width = `${this.textareaRect.width}px`;
-        this.mirror.style.height = `${this.textareaRect.height}px`;
-        this.mirror.style.top = `${this.textareaRect.top + window.scrollY}px`;
-        this.mirror.style.left = `${this.textareaRect.left + window.scrollX}px`;
-        this.syncScroll();
-    };
+    private syncRectangle() {
+        const rect = this.textarea.getBoundingClientRect();
+        this.mirror.style.width = `${rect.width}px`;
+        this.mirror.style.height = `${rect.height}px`;
+        this.mirror.style.top = `${rect.top + window.scrollY}px`;
+        this.mirror.style.left = `${rect.left + window.scrollX}px`;
+    }
 
-    private readonly syncScroll = () => {
+    private syncScroll() {
         const textareaMaxScrollTop = this.textarea.scrollHeight - this.textarea.clientHeight;
         const textareaMaxScrollLeft = this.textarea.scrollWidth - this.textarea.clientWidth;
         const mirrorMaxScrollTop = this.mirror.scrollHeight - this.mirror.clientHeight;
@@ -89,27 +141,19 @@ export class MirrorTextarea {
 
         this.mirror.scrollTop = scrollTopRatio * mirrorMaxScrollTop;
         this.mirror.scrollLeft = scrollLeftRatio * mirrorMaxScrollLeft;
-        this.syncCaret();
-    };
+    }
 
-    private readonly syncCaret = () => {
-        if (document.activeElement !== this.textarea) {
+    private syncCaret() {
+        // I wasn't expecting this to be as complicated as this...
+        const node = this.mirror.firstChild;
+
+        if (document.activeElement !== this.textarea || !(node instanceof Text)) {
             if (this.caret.style.display != 'none') {
                 this.caret.style.display = 'none';
                 this.textarea.dispatchEvent(new CustomEvent('mirror.caret-hidden'));
             }
             return;
-        } else {
-            if (this.caret.style.display != 'block') {
-                this.caret.style.display = 'block';
-                this.textarea.dispatchEvent(new CustomEvent('mirror.caret-shown'));
-            }
         }
-
-        // I wasn't expecting this to be as complicated as this...
-
-        const node = this.mirror.firstChild;
-        if (!(node instanceof Text)) return;
 
         // the browser's caret can do a "soft wrap" at the end of a line
         // and the DOM API is not able to do the same soft wrap with a range.
@@ -166,20 +210,48 @@ export class MirrorTextarea {
             rect = this.mirror.getBoundingClientRect();
         }
 
+        const wasVisible = this.caret.style.display === 'block';
+
+        // update the caret
+        this.caret.style.display = 'block';
         this.caret.style.left = `${rect.left + window.scrollX}px`;
         this.caret.style.top = `${rect.top + window.scrollY}px`;
-    };
+
+        if (!wasVisible) this.textarea.dispatchEvent(new CustomEvent('mirror.caret-shown'));
+        this.textarea.dispatchEvent(new CustomEvent('mirror.caret-updated'));
+    }
+
+    // static helpers
 
     private static readonly styleProperties: string[] = [
-        'border',
+        // list out the full properties to try and stay consistent between browsers
+        'border-top-width',
+        'border-right-width',
+        'border-bottom-width',
+        'border-left-width',
+        'border-top-style',
+        'border-right-style',
+        'border-bottom-style',
+        'border-left-style',
+        'border-top-color',
+        'border-right-color',
+        'border-bottom-color',
+        'border-left-color',
         'box-sizing',
         'direction',
-        'font',
+        'font-family',
+        'font-size',
+        'font-stretch',
+        'font-style',
+        'font-weight',
         'hyphens',
         'letter-spacing',
         'line-height',
         'overflow-wrap',
-        'padding',
+        'padding-top',
+        'padding-right',
+        'padding-bottom',
+        'padding-left',
         'scrollbar-gutter',
         'tab-size',
         'text-align',
@@ -216,7 +288,7 @@ export class MirrorTextarea {
         // (not that we actually care about the width of it, since it'll be invisible)
         const canvas = new OffscreenCanvas(1, 1);
         const context = canvas.getContext('2d')!;
-        context.font = style.font;
+        context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
         const measure = context.measureText(' ');
         const caretWidth = measure.width;
         const caretHeight = measure.fontBoundingBoxAscent + measure.fontBoundingBoxDescent;
@@ -227,11 +299,10 @@ export class MirrorTextarea {
         caret.classList.add('mirror-caret');
         caret.ariaHidden = 'true';
 
-        caret.style.display = 'block';
         caret.style.pointerEvents = 'none';
         caret.style.position = 'absolute';
         caret.style.zIndex = '1000000';
-        caret.style.display = 'block';
+        caret.style.display = 'none';
         // caret.style.backgroundColor = 'green';
         // caret.style.opacity = '0.5';
         caret.style.width = `${caretWidth}px`;

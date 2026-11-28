@@ -91,7 +91,7 @@ export async function pasteImage(event: ClipboardEvent): Promise<void> {
 
     const id = Date.now();
     const tempText = 'uploading image ' + id + '...';
-    insertIntoInput(active, '[img:' + tempText + ']', '', '', true);
+    insertIntoInput(active, { template: '[img:' + tempText + ']', cursor: '', cursor2: '', force_newline: true });
 
     let replace;
 

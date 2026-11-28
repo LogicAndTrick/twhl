@@ -1,27 +1,52 @@
+export type InsertIntoInputOptions = {
+    /** The string template to insert - may contain the placeholders CUR1 and CUR2 */
+    template: string;
+    /** The string to replace CUR1 with */
+    cursor: string;
+    /** The string to replace CUR2 with */
+    cursor2: string;
+    /** Whether to ignore the text between the selection when replacing CUR1 */
+    ignore_between?: boolean;
+    /** Whether to force a newline before inserting the template */
+    force_newline?: boolean;
+};
+
 /**
  * Inserts text into a textarea at the current cursor position, replacing placeholders with supplied values.
  *
  * @param textarea The textarea element
- * @param template The string template to insert - may contain the placeholders CUR1 and CUR2
- * @param cursor The string to replace CUR1 with
- * @param cursor2 The string to replace CUR2 with
- * @param force_newline Whether to force a newline before inserting the template
+ * @param options The options for inserting text into the textarea
  */
-export function insertIntoInput(textarea: HTMLTextAreaElement, template: string, cursor: string, cursor2: string, force_newline?: boolean) {
+export function insertIntoInput(textarea: HTMLTextAreaElement, { template, cursor, cursor2, ignore_between, force_newline }: InsertIntoInputOptions) {
     let val = textarea.value || '',
         st = textarea.selectionStart || 0,
         end = textarea.selectionEnd || 0,
         prev = val.substring(0, st),
-        is_newline = prev.length === 0 || prev[prev.length] === '\n',
+        is_newline = prev.length === 0 || prev[prev.length - 1] === '\n',
         before = force_newline === true && !is_newline ? prev + '\n' : prev,
-        between = val.substring(st, end),
+        between = ignore_between === true ? null : val.substring(st, end),
         curVal = between || cursor,
         after = val.substring(end),
         c1i = template.indexOf('CUR1'),
         c2i = template.indexOf('CUR2'),
         cur = template.replace('CUR1', curVal).replace('CUR2', cursor2);
-    textarea.value = before + cur + after;
     textarea.focus();
+    textarea.setSelectionRange(st, end);
+
+    // the only way for this to support undo is to use execCommand, even though its deprecated
+    const inserted = before.substring(st) + cur;
+    let success = false;
+    if (document.queryCommandSupported && document.queryCommandSupported('insertText') && document.execCommand) {
+        try {
+            success = document.execCommand('insertText', false, inserted);
+        } catch {
+            success = false;
+        }
+    }
+    // fallback if execCommand failed
+    if (!success || textarea.value !== before + cur + after) {
+        textarea.value = before + cur + after;
+    }
 
     if (c2i < 0) c2i = Number.MAX_VALUE;
 

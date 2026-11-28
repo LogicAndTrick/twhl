@@ -28,6 +28,7 @@ declare global {
             api: {
                 image_upload: string;
                 format: string;
+                users: string;
             };
             vault: {
                 save_screenshot_order: string;

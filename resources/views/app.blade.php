@@ -119,7 +119,8 @@
             },
             api: {
                 image_upload: '{{ url("api/image-upload") }}',
-                format: '{{ url("api/posts/format") }}'
+                format: '{{ url("api/posts/format") }}',
+                users: '{{ url("api/users") }}'
             },
             vault: {
                 save_screenshot_order: '{{ url("vault/save-screenshot-order/{id}") }}',
