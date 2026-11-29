@@ -1,6 +1,7 @@
 <?php namespace App\Models\Wiki;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class WikiRevision extends ModelWithExtraTypeInfo {
@@ -17,7 +18,7 @@ class WikiRevision extends ModelWithExtraTypeInfo {
 
     use SoftDeletes;
 
-    public function wiki_object()
+    public function wiki_object() : BelongsTo
     {
         return $this->belongsTo('App\Models\Wiki\WikiObject', 'object_id');
     }

@@ -147,7 +147,7 @@ class DeployFormat extends Command
 
         for ($i = 0; $i < $grand_total; $i += $inc) {
 
-            $cb = function($query_result) use ($type, $source, $target_html, $target_plain, $callback, $inc, $grand_total, $i) {
+            $cb = function($query_result) use ($type, $source, $target_html, $target_plain, $callback, $grand_total, $i) {
 
                 $total = $query_result->count();
                 $count = 1;
@@ -179,7 +179,7 @@ class DeployFormat extends Command
         }
     }
 
-    private function report($type, $total, $count, $last_reported) {
+    private function report(string $type, int $total, int $count, int $last_reported) {
         if ($count - $last_reported >= $total / 10) {
             $this->comment("{$type} {$count}/{$total}");
             return $count;
