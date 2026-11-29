@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Forum;
 
 use App\Events\ForumThreadCreated;
+use App\Events\UsersMentioned;
 use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Accounts\User;
@@ -131,6 +132,7 @@ class ThreadController extends Controller
     public function postCreate(Request $request)
     {
         $id = $request->integer('forum_id');
+        /** @var Forum $forum */
         $forum = Forum::where('id', '=', $id)->firstOrFail();
         $this->validate($request, [
             'title' => 'required|max:200',
@@ -142,12 +144,13 @@ class ThreadController extends Controller
             'title' => $request->input('title'),
             'is_open' => true
         ]);
+        $result = bbcode_result($request->input('text'));
         $post = ForumPost::Create([
             'thread_id' => $thread->id,
             'forum_id' => $id,
             'user_id' => Auth::user()->id,
             'content_text' => $request->input('text'),
-            'content_html' => bbcode($request->input('text')),
+            'content_html' => to_html($result),
         ]);
         $sub = UserSubscription::Create([
             'user_id' => Auth::user()->id,
@@ -161,6 +164,7 @@ class ThreadController extends Controller
         $thread->forum = $forum;
         $thread->user = Auth::user();
         event(new ForumThreadCreated($thread));
+        if ($forum->permission_id == null) UsersMentioned::fire($result, $post); // only post mentions in public forums
         return redirect('thread/view/' . $thread->id . '?page=last');
     }
 

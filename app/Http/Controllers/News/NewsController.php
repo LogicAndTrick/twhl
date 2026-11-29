@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\News;
 
+use App\Events\UsersMentioned;
 use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Comments\Comment;
@@ -50,14 +51,16 @@ class NewsController extends Controller
             'title' => ['required', 'max:255'],
             'text' => ['required', 'max:10000']
         ]);
+        $result = bbcode_result($request->input('text'));
         $news = News::Create([
             'user_id' => Auth::user()->id,
             'title' => $request->input('title'),
             'content_text' => $request->input('text'),
-            'content_html' => bbcode($request->input('text')),
+            'content_html' => to_html($result),
             'stat_comments' => 0,
             'flag_locked' => false
         ]);
+        UsersMentioned::fire($result, $news);
         return redirect('news/view/' . $news->id);
     }
 

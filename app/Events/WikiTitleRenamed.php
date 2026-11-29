@@ -13,26 +13,22 @@ class WikiTitleRenamed
     /**
      * @var string
      */
-    public $originalTitle;
+    public string $originalTitle;
 
     /**
      * @var WikiObject
      */
-    public $object;
+    public WikiObject $object;
 
     /**
      * @var WikiRevision
      */
-    public $revision;
+    public WikiRevision $revision;
 
     /**
      * Create a new event instance.
-     *
-     * @param $originalTitle string
-     * @param $object WikiObject
-     * @param $revision WikiRevision
      */
-    public function __construct($originalTitle, $object, $revision)
+    public function __construct(string $originalTitle, WikiObject $object, WikiRevision $revision)
     {
         $this->originalTitle = $originalTitle;
         $this->object = $object;

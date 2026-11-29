@@ -5,7 +5,6 @@ namespace App\Events;
 use App\Events\Event;
 use App\Models\Vault\VaultItem;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 
 class VaultItemCreated extends Event
 {
@@ -14,7 +13,7 @@ class VaultItemCreated extends Event
     /**
      * @var VaultItem
      */
-    public $item;
+    public VaultItem $item;
 
     public function __construct(VaultItem $item)
     {

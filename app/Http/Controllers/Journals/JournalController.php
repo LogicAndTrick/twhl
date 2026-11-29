@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Journals;
 
+use App\Events\UsersMentioned;
 use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Accounts\User;
@@ -57,11 +58,12 @@ class JournalController extends Controller
             'title' => ['required', 'max:150'],
             'text' => ['required', 'max:10000']
         ]);
+        $result = bbcode_result($request->input('text'));
         $journal = Journal::Create([
             'user_id' => Auth::user()->id,
             'title' => $request->input('title'),
             'content_text' => $request->input('text'),
-            'content_html' => bbcode($request->input('text')),
+            'content_html' => to_html($result),
             'stat_comments' => 0,
             'flag_locked' => false
         ]);
@@ -73,6 +75,7 @@ class JournalController extends Controller
             'send_push_notification' => false,
             'is_own_article' => true
         ]);
+        UsersMentioned::fire($result, $journal);
         return redirect('journal/view/' . $journal->id);
     }
 

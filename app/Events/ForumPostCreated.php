@@ -5,7 +5,6 @@ namespace App\Events;
 use App\Events\Event;
 use App\Models\Forums\ForumPost;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 
 class ForumPostCreated extends Event
 {
@@ -14,7 +13,7 @@ class ForumPostCreated extends Event
     /**
      * @var ForumPost
      */
-    public $post;
+    public ForumPost $post;
 
     public function __construct(ForumPost $post)
     {

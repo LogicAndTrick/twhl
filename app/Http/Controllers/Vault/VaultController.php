@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Vault;
 
+use App\Events\UsersMentioned;
 use App\Helpers\Image;
 use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
@@ -209,6 +210,7 @@ class VaultController extends Controller
         if (!$location) $location = '';
         $size = -1;
 
+        $result = bbcode_result($request->input('content_text'));
         $item = VaultItem::Create([
             'user_id' => Auth::user()->id,
             'engine_id' => $request->integer('engine_id'),
@@ -219,7 +221,7 @@ class VaultController extends Controller
             'name' => $request->input('item_name'),
 
             'content_text' => $request->input('content_text'),
-            'content_html' => bbcode($request->input('content_text')),
+            'content_html' => to_html($result),
 
             'is_hosted_externally' => !$uploaded,
             'file_location' => $location,
@@ -275,6 +277,7 @@ class VaultController extends Controller
             'send_push_notification' => false,
             'is_own_article' => true
         ]);
+        UsersMentioned::fire($result, $item);
 
         return redirect('vault/view/' . $item->id);
     }

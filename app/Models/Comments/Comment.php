@@ -1,4 +1,6 @@
-<?php namespace App\Models\Comments;
+<?php
+
+namespace App\Models\Comments;
 
 use App\Models\Accounts\UserNotification;
 use App\Models\Accounts\UserSubscription;
@@ -14,7 +16,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
 use DB;
 
-class Comment extends ModelWithExtraTypeInfo {
+class Comment extends ModelWithExtraTypeInfo
+{
 
     const NEWS = 'n';
     const JOURNAL = 'j';
@@ -29,10 +32,10 @@ class Comment extends ModelWithExtraTypeInfo {
 
         $ty = UserNotification::GetTypeFromCommentType($article_type);
         $sub = UserSubscription::whereUserId($user->id)
-                ->whereArticleType($ty)
-                ->whereArticleId($article_id)
-                ->first();
-        if ($sub && $clear) {
+            ->whereArticleType($ty)
+            ->whereArticleId($article_id)
+            ->first();
+        if ($clear) { // always clear, because notifications come through from @mentions even if not subscribed.
             DB::statement('CALL clear_user_notifications(?, ?, ?);', [$user->id, $ty, $article_id]);
         }
         return $sub;
@@ -40,7 +43,7 @@ class Comment extends ModelWithExtraTypeInfo {
 
     use SoftDeletes;
 
-	protected $table = 'comments';
+    protected $table = 'comments';
     protected $fillable = ['article_type', 'article_id', 'user_id', 'content_text', 'content_html'];
     public $visible = ['id', 'user_id', 'article_id', 'article_type', 'content_text', 'content_html', 'created_at', 'updated_at', 'comment_metas', 'user'];
     protected $with = ['reactions'];
@@ -57,26 +60,31 @@ class Comment extends ModelWithExtraTypeInfo {
 
     public function reactions()
     {
-        return $this->hasMany(Reaction::class, 'entity_id')->withAttributes([ 'entity_type' => Reaction::COMMENT ]);
+        return $this->hasMany(Reaction::class, 'entity_id')->withAttributes(['entity_type' => Reaction::COMMENT]);
     }
 
-    public function hasRating() {
+    public function hasRating()
+    {
         return $this->getMeta(CommentMeta::RATING) != null;
     }
 
-    public function getRating() {
+    public function getRating()
+    {
         return intval($this->getMeta(CommentMeta::RATING));
     }
 
-    public function hasTemplate() {
+    public function hasTemplate()
+    {
         return $this->getMeta(CommentMeta::TEMPLATE) != null;
     }
 
-    public function getTemplate() {
+    public function getTemplate()
+    {
         return $this->getMeta(CommentMeta::TEMPLATE);
     }
 
-    public function getTemplateArticleObject() {
+    public function getTemplateArticleObject()
+    {
         $d = $this->getMeta(CommentMeta::TEMPLATE_ARTICLE_ID);
         $t = $this->getMeta(CommentMeta::TEMPLATE_ARTICLE_TYPE);
         if ($d == null || $t == null) return null;
@@ -107,14 +115,16 @@ class Comment extends ModelWithExtraTypeInfo {
         return $stars;
     }
 
-    private function getMeta($type) {
+    private function getMeta($type)
+    {
         foreach ($this->comment_metas as $meta) {
             if ($meta->key == $type) return $meta->value;
         }
         return null;
     }
 
-    public function getArticle() {
+    public function getArticle()
+    {
         switch ($this->article_type) {
             case Comment::NEWS:
                 return News::findOrFail($this->article_id);
@@ -133,7 +143,8 @@ class Comment extends ModelWithExtraTypeInfo {
         }
     }
 
-    public function getArticleTypeDescription() {
+    public function getArticleTypeDescription()
+    {
         switch ($this->article_type) {
             case Comment::NEWS:
                 return 'news';
@@ -152,7 +163,8 @@ class Comment extends ModelWithExtraTypeInfo {
         }
     }
 
-    public function getArticleUrl() {
+    public function getArticleUrl()
+    {
         switch ($this->article_type) {
             case Comment::NEWS:
                 return act('news', 'view', $this->article_id);
@@ -171,14 +183,15 @@ class Comment extends ModelWithExtraTypeInfo {
         }
     }
 
-    public function getArticleTitle($article) {
+    public function getArticleTitle($article)
+    {
         $title = '';
         switch ($this->article_type) {
             case Comment::NEWS:
             case Comment::JOURNAL:
             case Comment::POLL:
                 $title = $article->title;
-            break;
+                break;
             case Comment::VAULT:
                 $title = $article->name;
                 break;
@@ -191,7 +204,7 @@ class Comment extends ModelWithExtraTypeInfo {
             default:
                 throw new \Exception('Undefined comment type in getArticleTitle: ' . $this->article_type);
         }
-        if (strlen($title) == 0) $title = '#'.$this->article_id;
+        if (strlen($title) == 0) $title = '#' . $this->article_id;
         return $title;
     }
 
@@ -232,7 +245,8 @@ class Comment extends ModelWithExtraTypeInfo {
      * @throws \Exception
      * @return bool
      */
-    public function isEditable($comments = null) {
+    public function isEditable($comments = null)
+    {
 
         // Templated comments can't be changed by anybody else
         if ($this->hasTemplate()) return false;
@@ -283,7 +297,8 @@ class Comment extends ModelWithExtraTypeInfo {
         return false;
     }
 
-    public function isDeletable() {
+    public function isDeletable()
+    {
 
         // Templated comments can't be changed by anybody else
         if ($this->hasTemplate()) return false;

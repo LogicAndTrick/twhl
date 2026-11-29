@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Comments;
 
 use App\Events\CommentCreated;
+use App\Events\UsersMentioned;
 use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Accounts\User;
@@ -145,12 +146,13 @@ class CommentController extends Controller
         $article = call_user_func($config['model'] . '::findOrFail', $id);
         if (!permission('Admin') && $article->commentsIsLocked()) abort(404);
 
+        $result = bbcode_result($request->input('text'));
         $comment = Comment::Create([
             'article_type' => $type,
             'article_id' => $id,
             'user_id' => Auth::user()->id,
             'content_text' => $request->input('text'),
-            'content_html' => bbcode($request->input('text')),
+            'content_html' => to_html($result),
         ]);
         if (array_key_exists('meta', $config) && is_array($config['meta'])) {
             $metas = [];
@@ -173,6 +175,7 @@ class CommentController extends Controller
         }
         DB::statement('CALL update_comment_statistics(?, ?, ?);', [$type, $id, $comment->user_id]);
         event(new CommentCreated($comment));
+        UsersMentioned::fire($result, $comment);
         return redirect($this->replaceUrlVars($config['redirect'], $comment));
     }
 

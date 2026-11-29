@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Forum;
 
 use App\Events\ForumPostCreated;
+use App\Events\UsersMentioned;
 use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Accounts\User;
@@ -49,14 +50,16 @@ class PostController extends Controller
         $this->validate($request, [
             'text' => ['required', 'max:10000']
         ]);
+        $result = bbcode_result($request->input('text'));
         $post = ForumPost::Create([
             'thread_id' => $request->integer('thread_id'),
             'forum_id' => $thread->forum_id,
             'user_id' => Auth::user()->id,
             'content_text' => $request->input('text'),
-            'content_html' => bbcode($request->input('text')),
+            'content_html' => to_html($result),
         ]);
         event(new ForumPostCreated($post));
+        if ($thread->forum->permission_id == null) UsersMentioned::fire($result, $post); // only post mentions in public forums
         return redirect('thread/view/' . $thread->id . '?page=last#post-' . $post->id);
     }
 

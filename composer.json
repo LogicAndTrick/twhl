@@ -14,7 +14,7 @@
 		"logicandtrick/wikicodeparser": "^0.11.1",
 		"monicahq/laravel-cloudflare": "^4.1",
 		"sentry/sentry-laravel": "^4.31",
-		"symfony/html-sanitizer": "^8.1.12"
+		"symfony/html-sanitizer": "^8.2.0"
 	},
 	"require-dev": {
 		"barryvdh/laravel-ide-helper": "^3.8",
