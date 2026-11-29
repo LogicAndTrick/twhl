@@ -14,7 +14,7 @@ class UserController extends Controller
 {
     public function __construct()
     {
-        $this->anonymous(['index', 'view']);
+        $this->anonymous(['index', 'view', 'name']);
     }
 
     public function getIndex()
@@ -23,6 +23,12 @@ class UserController extends Controller
         return view('user/user/index', [
             'users' => $users
         ]);
+    }
+
+    public function getName(string $name)
+    {
+        $user = User::where('name', '=', $name)->firstOrFail();
+        return redirect('user/view/' . $user->id);
     }
 
     public function getView(int $id)

@@ -3,6 +3,7 @@ import { ReactionType } from '../types';
 import { openTooltip, closeTooltip } from './tooltip';
 
 type ReactionUser = {
+    id: number;
     avatar_inline: string;
     name: string;
 };
@@ -343,7 +344,7 @@ function parseCompressedReactionData(jsonText: string, entity_type: string, enti
 
     const users: Record<number, ReactionUser> = {};
     for (const u of parsed.us) {
-        users[u.i] = { name: u.n, avatar_inline: repl(u.a) };
+        users[u.i] = { id: u.i, name: u.n, avatar_inline: repl(u.a) };
     }
 
     const reactions: Reaction[] = [];
@@ -357,26 +358,42 @@ function parseCompressedReactionData(jsonText: string, entity_type: string, enti
     return reactions;
 }
 
+function getReactionData(el: HTMLElement): Reaction[] | null {
+    if (!(el instanceof HTMLElement)) return null;
+    if (!el.dataset.reactionsDataId || !el.dataset.reactionType || !el.dataset.reactionEntityId) return null;
+
+    const entity_type = el.dataset.reactionType;
+    const entity_id = parseInt(el.dataset.reactionEntityId, 10);
+    if (!entity_type || !entity_id) return null;
+
+    const dataScript = document.getElementById(el.dataset.reactionsDataId);
+    if (!dataScript || dataScript.tagName !== 'SCRIPT' || !dataScript.textContent) return null;
+
+    try {
+        return parseCompressedReactionData(dataScript.textContent, entity_type, entity_id);
+    } catch {
+        // failed to parse the data, we don't do anything in this case.
+        return null;
+    }
+}
+
+const reactionDataStorageKey = 'twhl::__reactions_data__';
+const nullReactionsPlaceholder = Symbol('nullReactionsPlaceholder');
+
+export function getReactionDataForElement(el: HTMLElement): Reaction[] | null {
+    const a = el as any;
+    const stored = a[reactionDataStorageKey];
+    if (stored) return stored === nullReactionsPlaceholder ? null : stored;
+    const data = getReactionData(el);
+    a[reactionDataStorageKey] = data ?? nullReactionsPlaceholder;
+    return data;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     if (!window.all_reaction_types) return;
 
-    document.querySelectorAll('[data-reaction-type][data-reaction-entity-id]').forEach((el) => {
-        if (!(el instanceof HTMLElement)) return;
-        if (!el.dataset.reactionsDataId || !el.dataset.reactionType || !el.dataset.reactionEntityId) return;
-
-        const entity_type = el.dataset.reactionType;
-        const entity_id = parseInt(el.dataset.reactionEntityId, 10);
-        if (!entity_type || !entity_id) return;
-
-        const dataScript = document.getElementById(el.dataset.reactionsDataId);
-        if (!dataScript || dataScript.tagName !== 'SCRIPT' || !dataScript.textContent) return;
-
-        try {
-            const data = parseCompressedReactionData(dataScript.textContent, entity_type, entity_id);
-            if (!data) return;
-            setupReactions(el, data);
-        } catch {
-            // failed to parse the data, we don't do anything in this case.
-        }
+    document.querySelectorAll<HTMLElement>('[data-reaction-type][data-reaction-entity-id]').forEach((el) => {
+        const data = getReactionDataForElement(el);
+        if (data) setupReactions(el, data);
     });
 });

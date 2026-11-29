@@ -280,6 +280,12 @@ class WikiController extends Controller
             if (!$latest_rev) $latest_rev = $rev;
         }
 
+        if (app()->isLocal() && $rev && $rev->content_html) {
+            // this always trips me up because wiki urls from my backup point to the production site
+            $rev->content_text = str_replace('https://twhl.info/', '/', $rev->content_text);
+            $rev->content_html = str_replace('https://twhl.info/', '/', $rev->content_html);
+        }
+
         return view('wiki/view/object', [
             'slug' => $page,
             'slug_title' => str_replace('_', ' ', $page),

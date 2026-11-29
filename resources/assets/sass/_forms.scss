@@ -86,6 +86,9 @@ $font-size-xs: 0.75rem;
     color: var(--bs-body-color);
     background-color: transparent;
   }
+  a mark {
+    color: rgba(var(--bs-link-color-rgb), var(--bs-link-opacity, 1));
+  }
 }
 
 // fullscreen wikicode editor

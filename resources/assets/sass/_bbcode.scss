@@ -33,7 +33,6 @@ pre {
 .bbcode {
   max-width: 100%;
   word-wrap: break-word;
-  overflow: hidden;
   text-overflow: ellipsis;
 
   margin-bottom: 10px;
@@ -506,6 +505,40 @@ pre {
           content: '';
           display: none;
         }
+      }
+    }
+  }
+
+  // user mentions
+  a.mention.loaded {
+    display: inline-block;
+
+    --mention-border-color: rgb(from var(--twhl-brand) r g b / 0.75);
+
+    > .mention-wrapper {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: bottom;
+      align-items: center;
+      gap: 0.25rem;
+      border-radius: 0.25rem;
+      border: 1px solid var(--mention-border-color);
+      overflow: hidden;
+      padding-right: 0.25rem;
+
+      &::before {
+        content: '@';
+        background-color: rgb(from var(--twhl-brand) r g b / 0.5);
+        font-weight: bold;
+        padding: 0 0.25rem;
+        color: var(--bs-body-color);
+        font-family: 'Font Awesome 7 Free';
+        border-right: 1px solid var(--mention-border-color);
+      }
+
+      &:hover {
+        background-color: rgb(from var(--twhl-brand) r g b / 0.125);
+        box-shadow: 0 0 4px 1px var(--mention-border-color);
       }
     }
   }

@@ -1,3 +1,5 @@
+import { nanoTemplate } from '../lib/nano-templating';
+import { getUsersByName, User } from '../lib/user-data';
 import { formatFilesize } from '../lib/utils';
 
 type Revision = {
@@ -78,6 +80,50 @@ async function loadPagesAndEmbeds(c: HTMLElement, pages: string[], embeds: strin
     }
 }
 
+function convertToUserMention(el: HTMLAnchorElement, user: User) {
+    const url = nanoTemplate(window.urls.view.user, user);
+    el.classList.add('loaded');
+    el.href = url;
+
+    const img = document.createElement('img');
+    img.src = user.avatar_inline;
+    img.alt = user.name;
+
+    const span = document.createElement('span');
+    span.textContent = user.name;
+
+    const wrapper = document.createElement('span');
+    wrapper.classList.add('mention-wrapper');
+    wrapper.append(img, span);
+
+    el.replaceChildren(wrapper);
+}
+
+async function loadUserMentions(els: Array<HTMLAnchorElement>) {
+    // collect the list of usernames
+    const namesMap = new Map<string, HTMLAnchorElement[]>();
+    for (const el of els) {
+        const name = el.dataset.name?.toLowerCase();
+        if (!name) continue;
+        if (!namesMap.has(name)) namesMap.set(name, []);
+        namesMap.get(name)!.push(el);
+    }
+    const names = Array.from(namesMap.keys());
+    if (!names.length) return;
+
+    // get the user objects
+    const users = await getUsersByName(names);
+
+    // convert each mention into a username
+    for (const user of users) {
+        const els = namesMap.get(user.name.toLowerCase());
+        if (!els || !els.length) continue;
+        for (const el of els) {
+            convertToUserMention(el, user);
+        }
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const allC = document.querySelectorAll('.wiki.bbcode');
     if (allC.length === 1) {
@@ -127,4 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { once: true },
         );
     });
+
+    const userMentions = Array.from(document.querySelectorAll<HTMLAnchorElement>('.bbcode a.mention[data-name]'));
+    if (userMentions.length > 0) loadUserMentions(userMentions);
 });

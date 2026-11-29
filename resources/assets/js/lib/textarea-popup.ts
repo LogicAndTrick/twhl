@@ -1,6 +1,7 @@
 import { createPopper, type Instance } from '@popperjs/core';
 
 import { insertIntoInput } from '../boot/wikicode-utils';
+import { searchUsers } from './user-data';
 import { elem } from './utils';
 
 export interface TextareaPopupSelectionEvent<T = any> extends CustomEvent<T> {}
@@ -314,31 +315,7 @@ export class UserMentionPopupAdapter implements TextareaPopupAdapter<User> {
         this.userCache = getUsersFromDocument();
     }
     async getItems(_popup: TextareaPopup, filter: string): Promise<User[]> {
-        filter = filter.toLowerCase();
-        const matching = Object.values(this.userCache).filter((user) => user.name.toLowerCase().includes(filter));
-        if (matching.length < UserMentionPopupAdapter.MaxMatchedItems && filter.length > 0) {
-            console.log('filtering!', filter);
-            try {
-                const response = await fetch(
-                    window.urls.api.users + '?filter=' + encodeURIComponent(filter) + '&count=' + UserMentionPopupAdapter.MaxMatchedItems,
-                );
-                const data: unknown = await response.json();
-                if (response.ok && Array.isArray(data)) {
-                    const existingIds = new Set(matching.map((x) => x.id));
-                    (data as User[]).forEach((x) => {
-                        this.userCache[x.id] = x;
-                        if (!existingIds.has(x.id)) {
-                            existingIds.add(x.id);
-                            matching.push(x);
-                        }
-                    });
-                }
-            } catch {
-                // fall back to the local matches
-            }
-        }
-        if (matching.length > UserMentionPopupAdapter.MaxMatchedItems) matching.splice(UserMentionPopupAdapter.MaxMatchedItems);
-        return matching;
+        return searchUsers(filter, UserMentionPopupAdapter.MaxMatchedItems);
     }
     renderItem(_popup: TextareaPopup, container: HTMLElement, item: User) {
         const img = elem('img', 'me-1', undefined, (x) => ([x.src, x.alt] = [item.avatar_inline, item.name]));
