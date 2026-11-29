@@ -1,13 +1,12 @@
 <?php
 
 namespace App\Http\Controllers\Api;
- 
+
 use App\Events\CommentCreated;
 use App\Helpers\Image;
 use App\Http\Controllers\Comments\CommentController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Wiki\WikiController;
-use App\Models\Accounts\ApiKey;
 use App\Models\Accounts\Permission;
 use App\Models\Accounts\User;
 use App\Models\Comments\Comment;
@@ -43,7 +42,6 @@ use App\Models\Wiki\WikiRevisionMeta;
 use App\Models\Wiki\WikiType;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -57,8 +55,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
-class ApiController extends Controller {
-
+class ApiController extends Controller
+{
     private array $descriptors = [
         'engines' => [
             'description' => 'Game Engines',
@@ -77,7 +75,7 @@ class ApiController extends Controller {
             'auth' => [],
             'parameters' => [
                 'get' => [
-                    'engine_id' => [ 'type' => 'integer', 'description' => 'The ID of the engine' ],
+                    'engine_id' => ['type' => 'integer', 'description' => 'The ID of the engine'],
                 ],
             ],
             'object' => Game::class,
@@ -97,24 +95,24 @@ class ApiController extends Controller {
         'posts' => [
             'description' => 'Forum Posts',
             'expand' => ['forum', 'thread', 'user'],
-            'methods' => [ 'get', 'post', 'put' ],
+            'methods' => ['get', 'post', 'put'],
             'auth' => [
                 'post' => 'ForumCreate',
                 'put' => 'ForumCreate'
             ],
             'parameters' => [
                 'get' => [
-                    'forum_id' => [ 'type' => 'integer', 'description' => 'The ID of the forum' ],
-                    'thread_id' => [ 'type' => 'integer', 'description' => 'The ID of the thread' ],
-                    'user_id' => [ 'type' => 'integer', 'description' => 'The ID of the user' ],
+                    'forum_id' => ['type' => 'integer', 'description' => 'The ID of the forum'],
+                    'thread_id' => ['type' => 'integer', 'description' => 'The ID of the thread'],
+                    'user_id' => ['type' => 'integer', 'description' => 'The ID of the user'],
                 ],
                 'post' => [
-                    'thread_id' => [ 'required' => true, 'type' => 'integer', 'description' => 'The ID of the thread to post in' ],
-                    'content_text' => [ 'required' => true, 'type' => 'string', 'description' => 'The text of the forum post to create']
+                    'thread_id' => ['required' => true, 'type' => 'integer', 'description' => 'The ID of the thread to post in'],
+                    'content_text' => ['required' => true, 'type' => 'string', 'description' => 'The text of the forum post to create']
                 ],
                 'put' => [
-                    'id' => [ 'required' => true, 'type' => 'integer', 'description' => 'The ID of the forum post to edit' ],
-                    'content_text' => [ 'required' => true, 'type' => 'string', 'description' => 'The updated text of the forum post']
+                    'id' => ['required' => true, 'type' => 'integer', 'description' => 'The ID of the forum post to edit'],
+                    'content_text' => ['required' => true, 'type' => 'string', 'description' => 'The updated text of the forum post']
                 ]
             ],
             'object' => ForumPost::class,
@@ -125,8 +123,8 @@ class ApiController extends Controller {
                     'method' => 'post',
                     'operationId' => 'formatPost',
                     'parameters' => [
-                        'field' => [ 'required' => false, 'type' => 'string', 'description' => 'If set, the specified field in the post body will be used instead of `text`' ],
-                        'text' => [ 'required' => true, 'type' => 'string', 'description' => 'The TWHL WikiCode text to turn into HTML' ]
+                        'field' => ['required' => false, 'type' => 'string', 'description' => 'If set, the specified field in the post body will be used instead of `text`'],
+                        'text' => ['required' => true, 'type' => 'string', 'description' => 'The TWHL WikiCode text to turn into HTML']
                     ],
                     'response' => [
                         'description' => 'HTML string',
@@ -146,18 +144,18 @@ class ApiController extends Controller {
             ],
             'parameters' => [
                 'get' => [
-                    'forum_id' => [ 'type' => 'integer', 'description' => 'The ID of the forum' ],
-                    'user_id' => [ 'type' => 'integer', 'description' => 'The ID of the user' ],
+                    'forum_id' => ['type' => 'integer', 'description' => 'The ID of the forum'],
+                    'user_id' => ['type' => 'integer', 'description' => 'The ID of the user'],
                 ],
                 'post' => [
-                    'forum_id' => [ 'required' => true, 'type' => 'integer', 'description' => 'The ID of the forum to post in' ],
-                    'title' => [ 'required' => true, 'type' => 'string', 'description' => 'The title of the thread to create' ],
-                    'content_text' => [ 'required' => true, 'type' => 'string', 'description' => 'The text of the first post in the thread' ]
+                    'forum_id' => ['required' => true, 'type' => 'integer', 'description' => 'The ID of the forum to post in'],
+                    'title' => ['required' => true, 'type' => 'string', 'description' => 'The title of the thread to create'],
+                    'content_text' => ['required' => true, 'type' => 'string', 'description' => 'The text of the first post in the thread']
                 ]
             ],
             'object' => ForumThread::class,
             'filter_columns' => ['title'],
-            'sort_column' => ['is_sticky','updated_at']
+            'sort_column' => ['is_sticky', 'updated_at']
         ],
         'forums' => [
             'description' => 'Forums',
@@ -189,27 +187,27 @@ class ApiController extends Controller {
         'comments' => [
             'description' => 'Comments',
             'expand' => ['comment_metas', 'user'],
-            'methods' => [ 'get', 'post', 'put' ],
+            'methods' => ['get', 'post', 'put'],
             'auth' => [
                 'post' => 'NewsComment, VaultComment, JournalComment, PollComment, WikiComment',
                 'put' => 'NewsComment, VaultComment, JournalComment, PollComment, WikiComment'
             ],
             'parameters' => [
                 'get' => [
-                    'article_type' => [ 'type' => 'string', 'enum' => ['n','j','v','p','w'], 'description' => 'The article type ([n]ews, [j]ournal, [v]ault, [p]oll, [w]iki)' ],
-                    'article_id' => [ 'type' => 'integer', 'description' => 'The ID of the article' ],
-                    'user_id' => [ 'type' => 'integer', 'description' => 'The ID of the user' ],
+                    'article_type' => ['type' => 'string', 'enum' => ['n', 'j', 'v', 'p', 'w'], 'description' => 'The article type ([n]ews, [j]ournal, [v]ault, [p]oll, [w]iki)'],
+                    'article_id' => ['type' => 'integer', 'description' => 'The ID of the article'],
+                    'user_id' => ['type' => 'integer', 'description' => 'The ID of the user'],
                 ],
                 'post' => [
-                    'article_type' => [ 'required' => true, 'type' => 'string', 'enum' => ['n','j','v','p','w'], 'description' => 'The article type to add a comment to ([n]ews, [j]ournal, [v]ault, [p]oll, [w]iki)' ],
-                    'article_id' => [ 'required' => true, 'type' => 'integer', 'description' => 'The ID of the article to comment in' ],
-                    'content_text' => [ 'required' => true, 'type' => 'string', 'description' => 'The text of the comment to create'],
-                    'meta_rating' => [ 'required' => false, 'type' => 'integer', 'description' => '[Vault only] If supported, the rating attached to the comment.'],
+                    'article_type' => ['required' => true, 'type' => 'string', 'enum' => ['n', 'j', 'v', 'p', 'w'], 'description' => 'The article type to add a comment to ([n]ews, [j]ournal, [v]ault, [p]oll, [w]iki)'],
+                    'article_id' => ['required' => true, 'type' => 'integer', 'description' => 'The ID of the article to comment in'],
+                    'content_text' => ['required' => true, 'type' => 'string', 'description' => 'The text of the comment to create'],
+                    'meta_rating' => ['required' => false, 'type' => 'integer', 'description' => '[Vault only] If supported, the rating attached to the comment.'],
                 ],
                 'put' => [
-                    'id' => [ 'required' => true, 'type' => 'integer', 'description' => 'The ID of the comment to edit' ],
-                    'content_text' => [ 'required' => true, 'type' => 'string', 'description' => 'The updated text of the comment'],
-                    'meta_rating' => [ 'required' => false, 'type' => 'integer', 'description' => '[Vault only] If supported, the rating attached to the comment.'],
+                    'id' => ['required' => true, 'type' => 'integer', 'description' => 'The ID of the comment to edit'],
+                    'content_text' => ['required' => true, 'type' => 'string', 'description' => 'The updated text of the comment'],
+                    'meta_rating' => ['required' => false, 'type' => 'integer', 'description' => '[Vault only] If supported, the rating attached to the comment.'],
                 ]
             ],
             'object' => CommentDetail::class,
@@ -229,34 +227,34 @@ class ApiController extends Controller {
             'auth' => [],
             'parameters' => [
                 'get' => [
-                    'is_active' => [ 'type' => 'integer', 'enum' => [0,1], 'description' => 'Allows to filter for only active or inactive revisions' ],
-                    'object_id' => [ 'type' => 'integer', 'description' => 'The ID of the parent wiki object' ],
-                    'user_id' => [ 'type' => 'integer', 'description' => 'The ID of the user' ],
+                    'is_active' => ['type' => 'integer', 'enum' => [0, 1], 'description' => 'Allows to filter for only active or inactive revisions'],
+                    'object_id' => ['type' => 'integer', 'description' => 'The ID of the parent wiki object'],
+                    'user_id' => ['type' => 'integer', 'description' => 'The ID of the user'],
                 ],
                 'post' => [
-                    'title' => [ 'required' => true, 'type' => 'string', 'description' => 'The title of the page to create' ],
-                    'content_text' => [ 'required' => true, 'type' => 'string', 'description' => 'The text of the page to create']
+                    'title' => ['required' => true, 'type' => 'string', 'description' => 'The title of the page to create'],
+                    'content_text' => ['required' => true, 'type' => 'string', 'description' => 'The text of the page to create']
                 ],
                 'put' => [
-                    'id' => [ 'required' => true, 'type' => 'integer', 'description' => 'The id of the revision to edit' ],
-                    'title' => [ 'required' => true, 'type' => 'string', 'description' => 'The title of the page to edit' ],
-                    'content_text' => [ 'required' => true, 'type' => 'string', 'description' => 'The new text of the page'],
-                    'message' => [ 'required' => false, 'type' => 'string', 'description' => 'The change message']
+                    'id' => ['required' => true, 'type' => 'integer', 'description' => 'The id of the revision to edit'],
+                    'title' => ['required' => true, 'type' => 'string', 'description' => 'The title of the page to edit'],
+                    'content_text' => ['required' => true, 'type' => 'string', 'description' => 'The new text of the page'],
+                    'message' => ['required' => false, 'type' => 'string', 'description' => 'The change message']
                 ]
             ],
             'object' => WikiRevision::class,
             'filter_columns' => ['title', 'content_text'],
             'sort_column' => 'title',
-            'allowed_sort_columns' => ['title','created_at'],
+            'allowed_sort_columns' => ['title', 'created_at'],
             'additional_methods' => [
                 'upload' => [
                     'method' => 'post',
                     'multipart' => true,
                     'operationId' => 'uploadPost',
                     'parameters' => [
-                        'title' => [ 'required' => true, 'type' => 'string', 'description' => 'The title of the page to create' ],
-                        'file' => [ 'required' => true, 'type' => 'string', 'description' => 'The file to upload', 'file' => true ],
-                        'content_text' => [ 'required' => true, 'type' => 'string', 'description' => 'The text of the page to create']
+                        'title' => ['required' => true, 'type' => 'string', 'description' => 'The title of the page to create'],
+                        'file' => ['required' => true, 'type' => 'string', 'description' => 'The file to upload', 'file' => true],
+                        'content_text' => ['required' => true, 'type' => 'string', 'description' => 'The text of the page to create']
                     ],
                     'response' => [
                         'description' => 'Revision page',
@@ -280,13 +278,13 @@ class ApiController extends Controller {
                         'pages' => [
                             'required' => true,
                             'type' => 'array',
-                            'items' => [ 'type' => 'string' ],
+                            'items' => ['type' => 'string'],
                             'description' => 'The list of page slugs to check'
                         ],
                         'embeds' => [
                             'required' => true,
                             'type' => 'array',
-                            'items' => [ 'type' => 'string' ],
+                            'items' => ['type' => 'string'],
                             'description' => 'The list of embed slugs to check'
                         ]
                     ],
@@ -311,9 +309,9 @@ class ApiController extends Controller {
             'auth' => [],
             'parameters' => [
                 'get' => [
-                    'revision_id' => [ 'type' => 'integer', 'description' => 'The ID of the wiki revision' ],
-                    'key' => [ 'type' => 'string', 'enum' => ['c','l','w','h','s','u'], 'description' => 'The metadata key ([c]ategory, [l]ink, image [w]idth, image [h]eight, file [s]ize, [u]pload id)' ],
-                    'value' => [ 'type' => 'string', 'description' => 'The metadata value']
+                    'revision_id' => ['type' => 'integer', 'description' => 'The ID of the wiki revision'],
+                    'key' => ['type' => 'string', 'enum' => ['c', 'l', 'w', 'h', 's', 'u'], 'description' => 'The metadata key ([c]ategory, [l]ink, image [w]idth, image [h]eight, file [s]ize, [u]pload id)'],
+                    'value' => ['type' => 'string', 'description' => 'The metadata value']
                 ]
             ],
             'object' => WikiRevisionMeta::class,
@@ -339,7 +337,7 @@ class ApiController extends Controller {
             'filter_columns' => ['name'],
             'sort_column' => 'orderindex',
             'allowed_sort_columns' => [],
-            'object_names' => ['VaultCategory','VaultCategories']
+            'object_names' => ['VaultCategory', 'VaultCategories']
         ],
         'vault-types' => [
             'description' => 'Vault Types',
@@ -370,8 +368,8 @@ class ApiController extends Controller {
             'auth' => [],
             'parameters' => [
                 'get' => [
-                    'item_id' => [ 'type' => 'integer', 'description' => 'The ID of the vault item' ],
-                    'is_primary' => [ 'type' => 'integer', 'enum' => [0,1], 'description' => 'Filter for the primary (first) screenshot' ]
+                    'item_id' => ['type' => 'integer', 'description' => 'The ID of the vault item'],
+                    'is_primary' => ['type' => 'integer', 'enum' => [0, 1], 'description' => 'Filter for the primary (first) screenshot']
                 ]
             ],
             'object' => VaultScreenshot::class,
@@ -386,11 +384,11 @@ class ApiController extends Controller {
             'auth' => [],
             'parameters' => [
                 'get' => [
-                    'user_id' => [ 'type' => 'integer', 'description' => 'The ID of the user' ]
+                    'user_id' => ['type' => 'integer', 'description' => 'The ID of the user']
                 ]
             ],
             'object' => VaultItem::class,
-            'filter_columns' => [ 'name' ],
+            'filter_columns' => ['name'],
             'sort_column' => 'created_at',
             'allowed_sort_columns' => ['updated_at']
         ],
@@ -409,7 +407,7 @@ class ApiController extends Controller {
             'auth' => [],
             'parameters' => [
                 'get' => [
-                    'status_id' => [ 'type' => 'integer', 'description' => 'The status ID of the competition']
+                    'status_id' => ['type' => 'integer', 'description' => 'The status ID of the competition']
                 ]
             ],
             'object' => Competition::class,
@@ -435,7 +433,7 @@ class ApiController extends Controller {
             'auth' => [],
             'parameters' => [
                 'get' => [
-                    'group_id' => [ 'type' => 'integer', 'description' => 'The ID of the restriction group' ],
+                    'group_id' => ['type' => 'integer', 'description' => 'The ID of the restriction group'],
                 ]
             ],
             'object' => CompetitionRestriction::class,
@@ -453,7 +451,7 @@ class ApiController extends Controller {
             'filter_columns' => ['name'],
             'sort_column' => 'id',
             'allowed_sort_columns' => [],
-            'object_names' => ['CompetitionStatus','CompetitionStatuses']
+            'object_names' => ['CompetitionStatus', 'CompetitionStatuses']
         ],
         'competition-types' => [
             'description' => 'Competition Types',
@@ -488,17 +486,17 @@ class ApiController extends Controller {
             ],
             'parameters' => [
                 'get' => [
-                    'user_id' => [ 'type' => 'integer', 'description' => 'The ID of the user' ],
+                    'user_id' => ['type' => 'integer', 'description' => 'The ID of the user'],
                 ],
                 'post' => [
-                    'text' => [ 'required' => true, 'type' => 'string', 'description' => 'The shout text' ]
+                    'text' => ['required' => true, 'type' => 'string', 'description' => 'The shout text']
                 ],
                 'put' => [
-                    'id' => [ 'required' => true, 'type' => 'integer', 'description' => 'The ID of the shout to edit' ],
-                    'text' => [ 'required' => true, 'type' => 'string', 'description' => 'The updated text of the shout']
+                    'id' => ['required' => true, 'type' => 'integer', 'description' => 'The ID of the shout to edit'],
+                    'text' => ['required' => true, 'type' => 'string', 'description' => 'The updated text of the shout']
                 ],
                 'delete' => [
-                    'id' => [ 'required' => true, 'type' => 'integer', 'description' => 'The ID of the shout to delete' ]
+                    'id' => ['required' => true, 'type' => 'integer', 'description' => 'The ID of the shout to delete']
                 ]
             ],
             'object' => Shout::class,
@@ -510,7 +508,7 @@ class ApiController extends Controller {
                     'method' => 'get',
                     'operationId' => 'getShoutsCreatedFrom',
                     'parameters' => [
-                        'timestamp' => [ 'required' => false, 'type' => 'integer', 'description' => 'The timestamp to retrieve shouts posted after', 'format' => 'unixtime' ]
+                        'timestamp' => ['required' => false, 'type' => 'integer', 'description' => 'The timestamp to retrieve shouts posted after', 'format' => 'unixtime']
                     ],
                     'response' => [
                         'description' => 'Recent shouts',
@@ -532,7 +530,7 @@ class ApiController extends Controller {
             'auth' => [],
             'parameters' => [
                 'post' => [
-                    'image' => [ 'required' => true, 'type' => 'string', 'description' => 'The image data. Maximum size: 2MB', 'file' => 'image/*' ]
+                    'image' => ['required' => true, 'type' => 'string', 'description' => 'The image data. Maximum size: 2MB', 'file' => 'image/*']
                 ]
             ],
             'object' => \stdClass::class,
@@ -552,7 +550,7 @@ class ApiController extends Controller {
         ],
     ];
 
-   
+
     /**
      * Returns the OpenAPI type and format for an attribute
      */
@@ -564,7 +562,7 @@ class ApiController extends Controller {
             // IDs are uint32
             $type = 'integer';
             $format ??= 'uint32';
-        } else if ($model->hasCast($property, [ 'int', 'integer' ])) {
+        } else if ($model->hasCast($property, ['int', 'integer'])) {
             // Integers default to int32
             $type = 'integer';
             $format ??= 'int32';
@@ -572,43 +570,45 @@ class ApiController extends Controller {
             // Decimals are output as strings
             $type = 'string';
             $format ??= 'decimal';
-        } else if ($model->hasCast($property, [ 'float', 'double', 'real' ])) {
+        } else if ($model->hasCast($property, ['float', 'double', 'real'])) {
             $type = 'number';
             $format ??= 'double';
-        } else if ($model->hasCast($property, [ 'bool', 'boolean' ])) {
+        } else if ($model->hasCast($property, ['bool', 'boolean'])) {
             $type = 'boolean';
-        } 
-        $info = [ 'type' => $type ];
+        }
+        $info = ['type' => $type];
         if ($format) $info['format'] = $format;
-        if ($model->isNullable($property)) return [ 'anyOf' => [ $info, [ 'type' => 'null' ] ] ];
+        if ($model->isNullable($property)) return ['anyOf' => [$info, ['type' => 'null']]];
         return $info;
     }
 
     /**
      * Returns the OpenAPI type and format for a relation, or `null` if it's not a relation
      */
-    private function getRelationTypeInfo(ModelWithExtraTypeInfo $model, string $property): ?array {
+    private function getRelationTypeInfo(ModelWithExtraTypeInfo $model, string $property): ?array
+    {
         if (method_exists($model, $property)) {
             $relation = $model->$property();
             if ($relation instanceof Relation) {
                 $ref = '#/components/schemas/' . class_basename($relation->getRelated());
                 if ($relation instanceof BelongsTo || $relation instanceof HasOne) {
-                    return [ 'anyOf' => [ [ '$ref' => $ref ], [ 'type' => 'null' ] ] ];
+                    return ['anyOf' => [['$ref' => $ref], ['type' => 'null']]];
                 }
                 if ($relation instanceof BelongsToMany || $relation instanceof HasMany) {
                     return [
-                        'items' => [ '$ref' => $ref ],
+                        'items' => ['$ref' => $ref],
                         'type' => 'array',
                     ];
                 }
                 // Unrecognized relation type, could be any object or array of objects
-                return [ 'anyOf' => [ [ 'type' => 'array' ], [ 'type' => 'null' ], [ 'type' => 'object' ] ] ];
+                return ['anyOf' => [['type' => 'array'], ['type' => 'null'], ['type' => 'object']]];
             }
         }
         return null;
     }
 
-    private function objectNamesFromDescriptor($descriptor): array {
+    private function objectNamesFromDescriptor(array $descriptor): array
+    {
         if (isset($descriptor['object_names'])) {
             return $descriptor['object_names'];
         }
@@ -778,7 +778,7 @@ class ApiController extends Controller {
         return $responses;
     }
 
-    private function getPathItems($key, $desc): array
+    private function getPathItems(string $key, array $desc): array
     {
         $items = [];
 
@@ -787,7 +787,7 @@ class ApiController extends Controller {
 
         foreach ($desc['methods'] ?? [] as $method) {
             $auth = $desc['auth'][$method] ?? null;
-            $security = [ $auth ? new \stdClass() : [ 'httpBearerToken' => [] ] ];
+            $security = [$auth ? new \stdClass() : ['httpBearerToken' => []]];
             $params = $desc['parameters'][$method] ?? [];
             if ($method == 'get') {
                 $allParameters = [
@@ -941,13 +941,12 @@ class ApiController extends Controller {
                     '$ref' => "#/components/requestBodies/{$requestBodyName}"
                 ];
             }
-
         }
 
         return $items;
     }
 
-    private function operationRelatedObjectNamePrefix($operationName, $paged, $objectName): string
+    private function operationRelatedObjectNamePrefix(string $operationName, bool $paged, string|null $objectName): string
     {
         $op = $operationName;
         if ($operationName === 'put') {
@@ -965,13 +964,13 @@ class ApiController extends Controller {
         return $result;
     }
 
-    private function requestBodyName($operationName, $objectName): string
+    private function requestBodyName(string $operationName, string|null $objectName): string
     {
         $prefix = $this->operationRelatedObjectNamePrefix($operationName, false, $objectName);
         return "{$prefix}Body";
     }
 
-    private function responseName($operationName, $objectName, $paged = false): string
+    private function responseName(string $operationName, string|null $objectName, bool $paged = false): string
     {
         $prefix = $this->operationRelatedObjectNamePrefix($operationName, $paged, $objectName);
         return "{$prefix}Result";
@@ -985,7 +984,7 @@ class ApiController extends Controller {
 
     private function makeRequestBodyObject(array $params, bool $multipart): array
     {
-        $bodyRequired = array_any($params, fn ($p) => $p['required'] ?? false);
+        $bodyRequired = array_any($params, fn($p) => $p['required'] ?? false);
         $mediaType = $multipart ? 'multipart/form-data' : 'application/json';
         $content = [
             'schema' => $this->objectShemaFromParameterDescription($params)
@@ -996,7 +995,7 @@ class ApiController extends Controller {
             $encoding = [];
             foreach ($params as $key => $def) {
                 if (is_string($def['file'] ?? null)) {
-                    $encoding[$key] = [ 'contentType' => $def['file'] ];
+                    $encoding[$key] = ['contentType' => $def['file']];
                 }
             }
             if ($encoding) {
@@ -1045,7 +1044,7 @@ class ApiController extends Controller {
         return $requestBodies;
     }
 
-    private function makeParameterSet($params): array
+    private function makeParameterSet(array $params): array
     {
         $parameterSet = [];
         foreach ($params as $parameterName => $p) {
@@ -1066,7 +1065,7 @@ class ApiController extends Controller {
             'in' => 'header',
             'name' => 'X-Requested-With',
             'schema' => [
-                'enum' => [ 'XMLHttpRequest' ],
+                'enum' => ['XMLHttpRequest'],
                 'type' => 'string'
             ]
         ];
@@ -1132,7 +1131,7 @@ class ApiController extends Controller {
                         'content' => [
                             'application/json' => [
                                 'schema' => [
-                                  '$ref' => '#/components/schemas/ErrorDescription'
+                                    '$ref' => '#/components/schemas/ErrorDescription'
                                 ]
                             ]
                         ],
@@ -1220,9 +1219,9 @@ class ApiController extends Controller {
                 ]
             ],
             'servers' => [
-               [
-                'url' => asset('/api')
-               ]
+                [
+                    'url' => asset('/api')
+                ]
             ],
             'tags' => $tags
         ];
@@ -1235,8 +1234,7 @@ class ApiController extends Controller {
             $parameters = explode('/', $parameters);
         }
         $request = Request::instance();
-        if (count($parameters) > 0 && isset($this->descriptors[$parameters[0]]))
-        {
+        if (count($parameters) > 0 && isset($this->descriptors[$parameters[0]])) {
             $desc = $this->descriptors[$parameters[0]];
 
             $key = str_replace('-', '_', strtolower(implode('_', $parameters)));
@@ -1253,11 +1251,9 @@ class ApiController extends Controller {
                 return response()->json([
                     'message' => 'Unauthorised'
                 ])->setStatusCode(401);
-            }
-            else if (!in_array($method, $allowedMethods, true)) {
+            } else if (!in_array($method, $allowedMethods, true)) {
                 // Also Failure
-            }
-            else if (method_exists($this, $operation)) {
+            } else if (method_exists($this, $operation)) {
                 try {
                     $result = $this->$operation();
                     return response()->json($result);
@@ -1268,8 +1264,7 @@ class ApiController extends Controller {
                         'message' => 'Object not found.'
                     ])->setStatusCode(404);
                 }
-            }
-            else if ($method == 'get') {
+            } else if ($method == 'get') {
                 $q = call_user_func($desc['object'] . '::query');
 
                 $exp = explode(',', Request::input('expand'));
@@ -1310,11 +1305,15 @@ class ApiController extends Controller {
         ])->setStatusCode(404);
     }
 
-    private function filter(Builder $query, array $filter_cols, array $sort_cols, bool $sort_desc, bool $fulltext_filtering, bool $sort_by_specified) {
-
+    private function filter(Builder $query, array $filter_cols, array $sort_cols, bool $sort_desc, bool $fulltext_filtering, bool $sort_by_specified): Builder
+    {
         $ids = Request::input('id');
         if ($ids) {
-            $ids = array_filter(array_map(function($x) { return intval($x); }, explode(',', $ids)), function($x) { return $x > 0; });
+            $ids = array_filter(array_map(function ($x) {
+                return intval($x);
+            }, explode(',', $ids)), function ($x) {
+                return $x > 0;
+            });
             if ($ids) $query = $query->whereIn('id', $ids);
         }
 
@@ -1327,7 +1326,7 @@ class ApiController extends Controller {
             $fulltext_match = 'MATCH (' . implode(',', $filter_cols) . ') AGAINST (?)';
             $fulltext_sort_dir = $sort_desc ? '' : ' desc'; // Reversed as MATCH() returns higher values for better matches
             if (!$sort_by_specified) $query = $query->orderByRaw($fulltext_match . $fulltext_sort_dir, [$filter]);
-        } 
+        }
         foreach ($sort_cols as $v) {
             $query = $query->orderBy($v, $sort_desc ? 'desc' : 'asc');
         }
@@ -1346,8 +1345,8 @@ class ApiController extends Controller {
         return $query;
     }
 
-    private function toArray($query, $force_plain = false) {
-
+    private function toArray(Builder $query, bool $force_plain = false): array
+    {
         $page = Request::input('page');
         if (!$page) $page = 1;
 
@@ -1397,7 +1396,8 @@ class ApiController extends Controller {
         return $post;
     }
 
-    private function put_posts() {
+    private function put_posts()
+    {
         if (!permission('ForumCreate')) throw new \Exception();
 
         $id = intval(Request::input('id'));
@@ -1423,7 +1423,8 @@ class ApiController extends Controller {
         return bbcode($text);
     }
 
-    private function post_threads() {
+    private function post_threads()
+    {
         if (!permission('ForumCreate')) throw new \Exception();
 
         $id = intval(Request::input('forum_id'));
@@ -1479,13 +1480,14 @@ class ApiController extends Controller {
                 if (!$article->commentsCanAddMeta($key)) continue;
                 $val = strval(Request::input($meta['key']));
                 if ($val && preg_match($meta['valid'], $val)) {
-                    $metas[] = new CommentMeta([ 'key' => $key, 'value' => $val]);
+                    $metas[] = new CommentMeta(['key' => $key, 'value' => $val]);
                     if (isset($meta['one_per_user']) && $meta['one_per_user']) {
                         DB::statement(
                             'DELETE m FROM comment_metas AS m
                             LEFT JOIN comments AS c ON c.id = m.comment_id
                             WHERE c.article_type = ? AND c.article_id = ? AND c.user_id = ? AND m.key = ?',
-                            [$type, $id, $comment->user_id, $key]);
+                            [$type, $id, $comment->user_id, $key]
+                        );
                     }
                 }
             }
@@ -1496,7 +1498,8 @@ class ApiController extends Controller {
         return $comment;
     }
 
-    private function put_comments() {
+    private function put_comments()
+    {
         $comment_config = CommentController::$comment_config;
 
         $comment_id = intval(Request::input('id'));
@@ -1528,13 +1531,14 @@ class ApiController extends Controller {
                 if (!$article->commentsCanAddMeta($key)) continue;
                 $val = strval(Request::input($meta['key']));
                 if ($val && preg_match($meta['valid'], $val)) {
-                    $metas[] = new CommentMeta([ 'key' => $key, 'value' => $val]);
+                    $metas[] = new CommentMeta(['key' => $key, 'value' => $val]);
                     if (isset($meta['one_per_user']) && $meta['one_per_user']) {
                         DB::statement(
                             'DELETE m FROM comment_metas AS m
                             LEFT JOIN comments AS c ON c.id = m.comment_id
                             WHERE c.article_type = ? AND c.article_id = ? AND c.user_id = ? AND m.key = ?',
-                            [$type, $id, $comment->user_id, $key]);
+                            [$type, $id, $comment->user_id, $key]
+                        );
                     }
                 }
             }
@@ -1544,7 +1548,8 @@ class ApiController extends Controller {
         return $comment;
     }
 
-    private function get_shouts_from() {
+    private function get_shouts_from()
+    {
         $last = intval(Request::input('timestamp'));
 
         // see if we can grab the shouts from the cache.
@@ -1578,9 +1583,10 @@ class ApiController extends Controller {
             'last' => $last
         ], now()->addMinutes(5));
         return $shouts;
-   	}
+    }
 
-    private function post_shouts() {
+    private function post_shouts()
+    {
         $this->validate(Request::instance(), [
             'text' => 'required|max:250'
         ]);
@@ -1594,7 +1600,8 @@ class ApiController extends Controller {
         return $shout;
     }
 
-    private function put_shouts() {
+    private function put_shouts()
+    {
         if (!permission('ForumAdmin')) throw new \Exception();
 
         $this->validate(Request::instance(), [
@@ -1623,21 +1630,21 @@ class ApiController extends Controller {
     {
         if (!permission('Admin')) throw new \Exception();
 
-        Validator::extend('unique_wiki_slug', function($attribute, $value, $parameters) {
+        Validator::extend('unique_wiki_slug', function ($attribute, $value, $parameters) {
             $s = WikiRevision::CreateSlug($value);
             $rev = WikiRevision::where('is_active', '=', 1)->where('slug', '=', $s)->first();
             return $rev == null;
         });
-        Validator::extend('valid_categories', function($attribute, $value, $parameters) {
+        Validator::extend('valid_categories', function ($attribute, $value, $parameters) {
             return !preg_match('/\[cat:[^\r\n\]]*[^a-z0-9- _\'\r\n\]][^\r\n\]]*\]/i', $value);
         });
-        Validator::extend('category_name_must_exist', function($attribute, $value, $parameters) {
+        Validator::extend('category_name_must_exist', function ($attribute, $value, $parameters) {
             if (substr($value, 0, 9) != 'category:') return true;
             $cat_name = WikiRevision::CreateSlug(substr($value, 9));
             $meta = WikiRevisionMeta::where('key', '=', WikiRevisionMeta::CATEGORY)->where('value', '=', $cat_name)->first();
             return $meta !== null;
         });
-        Validator::extend('invalid_title', function($attribute, $value, $parameters) {
+        Validator::extend('invalid_title', function ($attribute, $value, $parameters) {
             if (WikiRevision::titleContainsDisallowedCharacters($value)) return false;
             return substr($value, 0, 7) != 'upload:';
         });
@@ -1654,7 +1661,7 @@ class ApiController extends Controller {
 
         $type = WikiType::PAGE;
         if (substr(Request::input('title'), 0, 9) == 'category:') $type = WikiType::CATEGORY;
-        $object = WikiObject::Create([ 'type_id' => $type ]);
+        $object = WikiObject::Create(['type_id' => $type]);
         $revision = WikiController::createRevision($object);
         return $revision->fresh();
     }
@@ -1669,36 +1676,36 @@ class ApiController extends Controller {
 
         if (!$obj->canEdit()) return abort(404);
 
-        Validator::extend('unique_wiki_slug', function($attribute, $value, $parameters) use ($obj) {
+        Validator::extend('unique_wiki_slug', function ($attribute, $value, $parameters) use ($obj) {
             if ($obj->type_id == WikiType::UPLOAD) {
-                $value = 'upload:'.$value;
+                $value = 'upload:' . $value;
             }
             $s = WikiRevision::CreateSlug($value);
             $rev = WikiRevision::where('is_active', '=', 1)->where('slug', '=', $s)->where('object_id', '!=', $obj->id)->first();
             return $rev == null;
         });
-        Validator::extend('must_change', function($attribute, $value, $parameters) use ($rev, $obj) {
+        Validator::extend('must_change', function ($attribute, $value, $parameters) use ($rev, $obj) {
             return trim($rev->content_text) != trim(Request::input('content_text'))
                 || trim($rev->title) != trim(Request::input('title'))
                 || ($obj->type_id == WikiType::UPLOAD && Request::file('file')
-                || (permission('WikiAdmin') && $obj->permission_id != Request::input('permission_id')));
+                    || (permission('WikiAdmin') && $obj->permission_id != Request::input('permission_id')));
         });
-        Validator::extend('valid_categories', function($attribute, $value, $parameters) {
+        Validator::extend('valid_categories', function ($attribute, $value, $parameters) {
             return !preg_match('/\[cat:[^\r\n\]]*[^a-z0-9- _\'\r\n\]][^\r\n\]]*\]/i', $value);
         });
-        Validator::extend('invalid_title', function($attribute, $value, $parameters) use ($obj, $rev) {
+        Validator::extend('invalid_title', function ($attribute, $value, $parameters) use ($obj, $rev) {
             if (WikiRevision::titleContainsDisallowedCharacters($value)) return false;
             return ($obj->type_id != WikiType::PAGE) ||
-                   (substr($value, 0, 9) != 'category:' && substr($value, 0, 7) != 'upload:');
+                (substr($value, 0, 9) != 'category:' && substr($value, 0, 7) != 'upload:');
         });
-        Validator::extend('valid_extension', function($attribute, $value, $parameters) {
+        Validator::extend('valid_extension', function ($attribute, $value, $parameters) {
             return in_array(strtolower($value->getClientOriginalExtension()), $parameters);
         });
-        $max_size = 1024*4;
+        $max_size = 1024 * 4;
         $allowed_extensions = 'jpeg,jpg,png,gif,mp3,mp4';
         $allowed_mimes = 'image/jpeg,image/png,image/gif,audio/mpeg,audio/mp3,video/mp4,application/mp4';
         if (permission('Admin')) {
-            $max_size = 1024*64;
+            $max_size = 1024 * 64;
             $allowed_extensions .= ',zip,rar,7z,exe,msi';
             $allowed_mimes .= ',application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-msdownload,application/x-dosexec,application/x-ole-storage';
         }
@@ -1725,23 +1732,23 @@ class ApiController extends Controller {
     {
         if (!permission('Admin')) throw new \Exception();
 
-        Validator::extend('unique_wiki_slug', function($attribute, $value, $parameters) {
-            $s = WikiRevision::CreateSlug('upload:'.$value);
+        Validator::extend('unique_wiki_slug', function ($attribute, $value, $parameters) {
+            $s = WikiRevision::CreateSlug('upload:' . $value);
             $rev = WikiRevision::where('is_active', '=', 1)->where('slug', '=', $s)->first();
             return $rev == null;
         });
-        Validator::extend('valid_categories', function($attribute, $value, $parameters) {
+        Validator::extend('valid_categories', function ($attribute, $value, $parameters) {
             return !preg_match('/\[cat:[^\r\n\]]*[^a-z0-9- _\'\r\n\]][^\r\n\]]*\]/i', $value);
         });
-        Validator::extend('valid_extension', function($attribute, $value, $parameters) {
+        Validator::extend('valid_extension', function ($attribute, $value, $parameters) {
             return in_array(strtolower($value->getClientOriginalExtension()), $parameters);
         });
 
-        $max_size = 1024*4;
+        $max_size = 1024 * 4;
         $allowed_extensions = 'jpeg,jpg,png,gif,mp3,mp4';
         $allowed_mimes = 'image/jpeg,image/png,image/gif,audio/mpeg,audio/mp3,video/mp4,application/mp4';
         if (permission('Admin')) {
-            $max_size = 1024*64;
+            $max_size = 1024 * 64;
             $allowed_extensions .= ',zip,rar,7z,exe,msi';
             $allowed_mimes .= ',application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-msdownload,application/x-dosexec,application/x-ole-storage';
         }
@@ -1757,7 +1764,7 @@ class ApiController extends Controller {
             'valid_extension' => 'Only the following file formats are allowed: ' . $allowed_extensions
         ]);
         $type = WikiType::UPLOAD;
-        $object = WikiObject::Create([ 'type_id' => $type ]);
+        $object = WikiObject::Create(['type_id' => $type]);
         $revision = WikiController::createRevision($object);
         return $revision->fresh();
     }
@@ -1780,7 +1787,7 @@ class ApiController extends Controller {
             'embeds' => []
         ];
 
-        foreach ($pages as $page) $res['pages'][strtolower($page)] = [ 'exists' => false, 'slug' => $page ];
+        foreach ($pages as $page) $res['pages'][strtolower($page)] = ['exists' => false, 'slug' => $page];
         $revs = WikiRevision::where('is_active', '=', 1)->whereIn('slug', $pages)->get();
         foreach ($revs as $rev) {
             $res['pages'][strtolower($rev->slug)] = [
@@ -1790,8 +1797,10 @@ class ApiController extends Controller {
             ];
         }
 
-        foreach ($embeds as $embed) $res['embeds'][strtolower($embed)] = [ 'exists' => false, 'slug' => $embed ];
-        $revs = WikiRevision::with(['wiki_revision_metas'])->where('is_active', '=', 1)->whereIn('slug', array_map(function ($e) { return "upload:$e"; }, $embeds))->get();
+        foreach ($embeds as $embed) $res['embeds'][strtolower($embed)] = ['exists' => false, 'slug' => $embed];
+        $revs = WikiRevision::with(['wiki_revision_metas'])->where('is_active', '=', 1)->whereIn('slug', array_map(function ($e) {
+            return "upload:$e";
+        }, $embeds))->get();
         foreach ($revs as $rev) {
             $upload = $rev->getUpload();
             $s = substr($rev->slug, 7);
@@ -1832,10 +1841,12 @@ class ApiController extends Controller {
         $name = Str::uuid()->toString();
 
         // Use 2000 maximum to support 1080p screenshots without resizing
-        $thumbs = Image::MakeThumbnails($image->getPathname(),
-            [ [ 'width' => 2000, 'height' => 2000, 'force' => true ] ],
+        $thumbs = Image::MakeThumbnails(
+            $image->getPathname(),
+            [['width' => 2000, 'height' => 2000, 'force' => true]],
             public_path('uploads/images/' . Auth::id()),
-            $name, false
+            $name,
+            false
         );
 
         return [
