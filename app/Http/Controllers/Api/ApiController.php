@@ -1242,9 +1242,11 @@ class ApiController extends Controller {
             $key = str_replace('-', '_', strtolower(implode('_', $parameters)));
             $method = strtolower($request->getMethod());
             $operation = "{$method}_{$key}";
+
+            $additionalMethod = count($parameters) === 2 ? ($desc['additional_methods'][$parameters[1]]['method'] ?? null) : null;
             $allowedMethods = array_merge(
                 $desc['methods'] ?? [],
-                array_column($desc['additional_methods'] ?? [], 'method')
+                $additionalMethod ? [$additionalMethod] : []
             );
 
             if ($method != 'get' && !permission(true) && (!isset($desc['allow_unauthenticated']) || $desc['allow_unauthenticated'] !== true)) {
@@ -1769,8 +1771,9 @@ class ApiController extends Controller {
             'embeds.*' => 'string',
         ]);
 
-        $pages = Request::input('pages', []);
-        $embeds = Request::input('embeds', []);
+        // silently ignore requests with >50 items, to avoid querying for too much data
+        $pages = array_slice(array_values(Request::input('pages', [])), 0, 50);
+        $embeds = array_slice(array_values(Request::input('embeds', [])), 0, 50);
 
         $res = [
             'pages' => [],
