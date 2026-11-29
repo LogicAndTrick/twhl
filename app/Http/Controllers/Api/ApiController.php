@@ -173,7 +173,8 @@ class ApiController extends Controller
             'auth' => [],
             'object' => User::class,
             'filter_columns' => ['name'],
-            'sort_column' => 'id'
+            'sort_column' => 'id',
+            'exact_match_columns' => ['name']
         ],
         'permissions' => [
             'description' => 'User Permissions',
@@ -787,6 +788,7 @@ class ApiController extends Controller
 
         [$name, $pluralName] = $this->objectNamesFromDescriptor($desc);
         $filterCols = implode(', ', $desc['filter_columns'] ?? []);
+        $exactMatchCols = $desc['exact_match_columns'] ?? [];
 
         foreach ($desc['methods'] ?? [] as $method) {
             $auth = $desc['auth'][$method] ?? null;
@@ -823,6 +825,17 @@ class ApiController extends Controller
                     ],
                     ...$params
                 ];
+                foreach ($exactMatchCols as $col) {
+                    $allParameters[$col . '[]'] = [
+                        'description' => "Exact case-insensitive match for the {$col} column",
+                        'explode' => true,
+                        'items' => [
+                            'type' => 'string'
+                        ],
+                        'type' => 'array',
+                        'uniqueItems' => true
+                    ];
+                }
                 $responseName = $this->responseName($method, $pluralName);
                 $items["/$key"]['get'] = [
                     'tags' => [$key],
@@ -1298,7 +1311,7 @@ class ApiController extends Controller
                 if (Request::input('sort_descending') === 'true') $sort_desc = true;
                 else if (Request::input('sort_descending') === 'false') $sort_desc = false;
 
-                $filtered = $this->filter($q, $desc['filter_columns'], $sort, $sort_desc, $desc['fulltext_filtering'] ?? false, $sort_by_specified);
+                $filtered = $this->filter($q, $desc['filter_columns'], $desc['exact_match_columns'] ?? [], $sort, $sort_desc, $desc['fulltext_filtering'] ?? false, $sort_by_specified);
                 $array = $this->toArray($filtered, count($parameters) < 2 || $parameters[1] != 'paged');
                 return response()->json($array);
             }
@@ -1308,7 +1321,7 @@ class ApiController extends Controller
         ])->setStatusCode(404);
     }
 
-    private function filter(Builder $query, array $filter_cols, array $sort_cols, bool $sort_desc, bool $fulltext_filtering, bool $sort_by_specified): Builder
+    private function filter(Builder $query, array $filter_cols, array $exact_match_cols, array $sort_cols, bool $sort_desc, bool $fulltext_filtering, bool $sort_by_specified): Builder
     {
         $ids = Request::input('id');
         if ($ids) {
@@ -1317,7 +1330,16 @@ class ApiController extends Controller
             }, explode(',', $ids)), function ($x) {
                 return $x > 0;
             });
+            $ids = array_slice($ids, 0, 100);
             if ($ids) $query = $query->whereIn('id', $ids);
+        }
+
+        foreach ($exact_match_cols as $col) {
+            $val = Request::input($col);
+            if ($val && is_array($val) && count($val) > 0 && array_all($val, fn($x) => is_string($x))) {
+                $val = array_slice($val, 0, 100);
+                $query = $query->whereIn($col, $val);
+            }
         }
 
         if ($sort_cols && !is_array($sort_cols)) $sort_cols = [$sort_cols];

@@ -124,9 +124,10 @@ export async function getUsersByName(names: string[]): Promise<User[]> {
 
     if (missingNames.length > 0) {
         if (missingNames.length > 25) missingNames.splice(25); // don't get an unreasonable number of users
-        // todo
-        //const search = await callUserApi(window.urls.api.users + '?names=' + missingNames.join(','));
-        //result.push(...search);
+        const params = new URLSearchParams();
+        for (const name of missingNames) params.append('name[]', name);
+        const search = await callUserApi(window.urls.api.users + '?' + params.toString());
+        result.push(...search);
     }
 
     return result;
