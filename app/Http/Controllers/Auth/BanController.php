@@ -1,4 +1,6 @@
-<?php namespace App\Http\Controllers\Auth;
+<?php
+
+namespace App\Http\Controllers\Auth;
 
 use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
@@ -17,7 +19,7 @@ class BanController extends Controller
 
     public function getIndex()
     {
-        $id = !Auth::user() ? -1 : Auth::user()->id;
+        $id = !Auth::user() ? -1 : Auth::id();
         $ip = Request::ip();
         $now = Carbon::now();
 

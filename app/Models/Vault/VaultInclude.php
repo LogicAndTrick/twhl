@@ -15,6 +15,9 @@ class VaultInclude extends ModelWithExtraTypeInfo
         'orderindex' => 'integer'
     ];
 
+    /**
+     * @return BelongsTo<\App\Models\Vault\VaultType, $this>
+     */
     public function vault_type(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Vault\VaultType::class, 'type_id');

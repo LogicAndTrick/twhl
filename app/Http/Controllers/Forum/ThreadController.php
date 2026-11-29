@@ -160,9 +160,9 @@ class ThreadController extends Controller
             'send_push_notification' => false,
             'is_own_article' => true
         ]);
-        $thread->last_post = $post;
-        $thread->forum = $forum;
-        $thread->user = Auth::user();
+        $thread->setRelation('last_post', $post);
+        $thread->setRelation('forum', $forum);
+        $thread->setRelation('user', Auth::user());
         event(new ForumThreadCreated($thread));
         if ($forum->permission_id == null) UsersMentioned::fire($result, $post); // only post mentions in public forums
         return redirect('thread/view/' . $thread->id . '?page=last');

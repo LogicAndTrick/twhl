@@ -20,26 +20,41 @@ class WikiRevision extends ModelWithExtraTypeInfo
 
     public $appends = ['escaped_slug'];
 
+    /**
+     * @return BelongsTo<\App\Models\Wiki\WikiObject, $this>
+     */
     public function wiki_object(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Wiki\WikiObject::class, 'object_id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return HasMany<\App\Models\Wiki\WikiRevisionMeta, $this>
+     */
     public function wiki_revision_metas(): HasMany
     {
         return $this->hasMany(\App\Models\Wiki\WikiRevisionMeta::class, 'revision_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Wiki\WikiRevisionBook, $this>
+     */
     public function wiki_revision_books(): HasMany
     {
         return $this->hasMany(\App\Models\Wiki\WikiRevisionBook::class, 'revision_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Wiki\WikiRevisionCredit, $this>
+     */
     public function wiki_revision_credits(): HasMany
     {
         return $this->hasMany(\App\Models\Wiki\WikiRevisionCredit::class, 'revision_id');

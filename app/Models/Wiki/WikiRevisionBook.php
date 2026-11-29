@@ -16,6 +16,9 @@ class WikiRevisionBook extends ModelWithExtraTypeInfo
     ];
     public $timestamps = false;
 
+    /**
+     * @return BelongsTo<\App\Models\Wiki\WikiRevision, $this>
+     */
     public function wiki_revision(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'revision_id');

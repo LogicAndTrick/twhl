@@ -15,6 +15,9 @@ class Engine extends ModelWithExtraTypeInfo
         'orderindex' => 'integer',
     ];
 
+    /**
+     * @return HasMany<\App\Models\Game, $this>
+     */
     public function games(): HasMany
     {
         return $this->hasMany(\App\Models\Game::class);

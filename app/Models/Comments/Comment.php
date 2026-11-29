@@ -50,16 +50,25 @@ class Comment extends ModelWithExtraTypeInfo
     public $visible = ['id', 'user_id', 'article_id', 'article_type', 'content_text', 'content_html', 'created_at', 'updated_at', 'comment_metas', 'user'];
     protected $with = ['reactions'];
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class, 'user_id', 'id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Comments\CommentMeta, $this>
+     */
     public function comment_metas(): HasMany
     {
         return $this->hasMany(\App\Models\Comments\CommentMeta::class, 'comment_id', 'id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Reactions\Reaction, $this>
+     */
     public function reactions(): HasMany
     {
         return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => \App\Models\Reactions\Reaction::COMMENT]);
@@ -283,7 +292,7 @@ class Comment extends ModelWithExtraTypeInfo
         if (permission('Admin') || permission($permission . 'Admin')) return true;
 
         // User must own the post and have the comment permission on the section
-        if ($user->id != $this->user_id || !permission($permission . 'Comment')) return false;
+        if (Auth::id() != $this->user_id || !permission($permission . 'Comment')) return false;
 
         // Comments less than an hour old are always editable
         if ($this->created_at->diffInMinutes() <= 60) return true;

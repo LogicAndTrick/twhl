@@ -23,7 +23,7 @@ class UpdateCompetitions extends Command {
         $comps = Competition::whereIn('status_id', [ CompetitionStatus::DRAFT, CompetitionStatus::ACTIVE, CompetitionStatus::VOTING ])->get();
         foreach ($comps as $comp)
         {
-            /** @var $comp Competition */
+            /** @var Competition $comp */
             $changed = false;
             if ($comp->status_id == CompetitionStatus::DRAFT && $comp->getOpenTime() <= $now)
             {

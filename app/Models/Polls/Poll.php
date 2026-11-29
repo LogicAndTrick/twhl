@@ -18,11 +18,17 @@ class Poll extends ModelWithExtraTypeInfo
         'stat_comments' => 'integer',
     ];
 
+    /**
+     * @return HasMany<\App\Models\Polls\PollItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(\App\Models\Polls\PollItem::class, 'poll_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Polls\PollItemVote, $this>
+     */
     public function votes(): HasMany
     {
         return $this->hasMany(\App\Models\Polls\PollItemVote::class, 'poll_id');

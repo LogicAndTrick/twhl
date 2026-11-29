@@ -20,6 +20,9 @@ class Game extends ModelWithExtraTypeInfo
         return asset('images/games/' . $this->abbreviation . '_32.svg');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Engine, $this>
+     */
     public function engine(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Engine::class);

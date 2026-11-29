@@ -28,16 +28,25 @@ class Forum extends ModelWithExtraTypeInfo
 
     protected $table = 'forums';
 
+    /**
+     * @return HasOne<\App\Models\Forums\ForumPost, $this>
+     */
     public function last_post(): HasOne
     {
         return $this->hasOne(\App\Models\Forums\ForumPost::class, 'id', 'last_post_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Forums\ForumThread, $this>
+     */
     public function threads(): HasMany
     {
         return $this->hasMany(\App\Models\Forums\ForumThread::class);
     }
 
+    /**
+     * @return HasMany<\App\Models\Forums\ForumPost, $this>
+     */
     public function posts(): HasMany
     {
         return $this->hasMany(\App\Models\Forums\ForumPost::class);

@@ -15,6 +15,9 @@ class CompetitionRestrictionGroup extends ModelWithExtraTypeInfo
         'is_multiple' => 'boolean',
     ];
 
+    /**
+     * @return HasMany<\App\Models\Competitions\CompetitionRestriction, $this>
+     */
     public function restrictions(): HasMany
     {
         return $this->hasMany(\App\Models\Competitions\CompetitionRestriction::class, 'group_id');

@@ -10,6 +10,9 @@ class WikiUpload extends ModelWithExtraTypeInfo
     protected $table = 'wiki_uploads';
     protected $fillable = ['object_id', 'revision_id', 'extension'];
 
+    /**
+     * @return BelongsTo<\App\Models\Wiki\WikiRevision, $this>
+     */
     public function revision(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'revision_id');

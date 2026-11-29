@@ -5,9 +5,8 @@ namespace App\Helpers;
 use ErrorException;
 use ReflectionClass;
 use ReflectionMethod;
-use ReflectionIntersectionType;
+use ReflectionNamedType;
 use ReflectionParameter;
-use ReflectionUnionType;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 use Illuminate\Support\Arr;
@@ -180,11 +179,16 @@ class Routing
         $params = collect($method->getParameters())
             ->filter(Routing::isBindableParameter(...))
             ->map(function (ReflectionParameter $value) {
+                $type = $value->getType();
+                if (!$type instanceof ReflectionNamedType) {
+                    throw new \Exception('Invalid type for bindable parameter');
+                }
+
                 return [
                     'index' => $value->getPosition(),
                     'name' => $value->getName(),
                     'optional' => $value->isOptional(),
-                    'type' => $value->getType()?->getName(),
+                    'type' => $type->getName(),
                 ];
             })
             ->toArray();
@@ -215,8 +219,7 @@ class Routing
     private static function isBindableParameter(ReflectionParameter $param)
     {
         $type = $param->getType();
-        if (!$type || $type instanceof ReflectionUnionType) return false;
-        if ($type instanceof ReflectionIntersectionType) return false;
+        if (!$type instanceof ReflectionNamedType) return false;
 
         $type_name = $type->getName();
         return $type_name == 'int' || $type_name == 'string' || $type_name == 'mixed';
@@ -286,7 +289,7 @@ class Routing
         return $ret;
     }
 
-    private static function bindParameter(\illuminate\routing\Route $route, array $par): void
+    private static function bindParameter(\Illuminate\Routing\Route $route, array $par): void
     {
         $name = $par['name'];
         $type = $par['type'];

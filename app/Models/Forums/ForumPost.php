@@ -21,21 +21,33 @@ class ForumPost extends ModelWithExtraTypeInfo
 
     protected $table = 'forum_posts';
 
+    /**
+     * @return BelongsTo<\App\Models\Forums\Forum, $this>
+     */
     public function forum(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Forums\Forum::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Forums\ForumThread, $this>
+     */
     public function thread(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Forums\ForumThread::class, 'thread_id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return HasMany<\App\Models\Reactions\Reaction, $this>
+     */
     public function reactions(): HasMany
     {
         return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => \App\Models\Reactions\Reaction::FORUM_POST]);
@@ -61,7 +73,7 @@ class ForumPost extends ModelWithExtraTypeInfo
         if (permission('ForumAdmin')) return true;
 
         // 3. The user must own the post
-        if ($user->id != $this->user_id) return false;
+        if (Auth::id() != $this->user_id) return false;
 
         if (!$thread) $thread = $this->thread;
 

@@ -18,6 +18,9 @@ class Ban extends ModelWithExtraTypeInfo
         'user_id',
     ];
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);

@@ -20,11 +20,17 @@ class Journal extends ModelWithExtraTypeInfo
     ];
     protected $with = ['reactions'];
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return HasMany<\App\Models\Reactions\Reaction, $this>
+     */
     public function reactions(): HasMany
     {
         return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => \App\Models\Reactions\Reaction::JOURNAL]);

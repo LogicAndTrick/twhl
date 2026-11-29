@@ -88,61 +88,97 @@ class VaultItem extends ModelWithExtraTypeInfo
     ];
     protected $with = ['reactions'];
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Engine, $this>
+     */
     public function engine(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Engine::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Game, $this>
+     */
     public function game(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Game::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\License, $this>
+     */
     public function license(): BelongsTo
     {
         return $this->belongsTo(\App\Models\License::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Vault\VaultCategory, $this>
+     */
     public function vault_category(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Vault\VaultCategory::class, 'category_id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Vault\VaultType, $this>
+     */
     public function vault_type(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Vault\VaultType::class, 'type_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Vault\VaultItemInclude, $this>
+     */
     public function vault_item_includes(): HasMany
     {
         return $this->hasMany(\App\Models\Vault\VaultItemInclude::class, 'item_id');
     }
 
+    /**
+     * @return BelongsToMany<\App\Models\Vault\VaultInclude, $this>
+     */
     public function vault_includes(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\Vault\VaultInclude::class, 'vault_item_includes', 'item_id', 'include_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Vault\VaultScreenshot, $this>
+     */
     public function vault_screenshots(): HasMany
     {
         return $this->hasMany(\App\Models\Vault\VaultScreenshot::class, 'item_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Vault\VaultItemReview, $this>
+     */
     public function vault_item_reviews(): HasMany
     {
         return $this->hasMany(\App\Models\Vault\VaultItemReview::class, 'item_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Vault\Motm, $this>
+     */
     public function motms(): HasMany
     {
         return $this->hasMany(\App\Models\Vault\Motm::class, 'item_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Reactions\Reaction, $this>
+     */
     public function reactions(): HasMany
     {
         return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => Reaction::VAULT_ITEM]);
@@ -231,7 +267,7 @@ class VaultItem extends ModelWithExtraTypeInfo
     public function isEditable(): bool
     {
         $user = Auth::user();
-        return $user && ($user->id == $this->user_id || permission('VaultAdmin'));
+        return $user && (Auth::id() == $this->user_id || permission('VaultAdmin'));
     }
 
     /**
@@ -242,7 +278,7 @@ class VaultItem extends ModelWithExtraTypeInfo
     {
         if (!$this->reviewsAllowed()) return false;
         $user = Auth::user();
-        return $user && ($user->id != $this->user_id && permission('VaultCreate'));
+        return $user && (Auth::id() != $this->user_id && permission('VaultCreate'));
     }
 
     public function commentsIsLocked(): bool
@@ -252,7 +288,7 @@ class VaultItem extends ModelWithExtraTypeInfo
 
     public function commentsCanAddMeta(string $meta): bool
     {
-        if (!Auth::check() || Auth::user()->id == $this->user_id) return false;
+        if (!Auth::check() || Auth::id() == $this->user_id) return false;
 
         switch ($meta) {
             case CommentMeta::RATING:

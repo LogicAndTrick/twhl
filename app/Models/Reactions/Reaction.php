@@ -25,6 +25,9 @@ class Reaction extends ModelWithExtraTypeInfo
 
     protected $with = ['user:id,name,avatar_custom,avatar_file'];
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class, 'user_id', 'id');

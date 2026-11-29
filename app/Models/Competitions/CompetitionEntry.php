@@ -19,26 +19,41 @@ class CompetitionEntry extends ModelWithExtraTypeInfo
         'is_hosted_externally' => 'boolean',
     ];
 
+    /**
+     * @return BelongsTo<\App\Models\Competitions\Competition, $this>
+     */
     public function competition(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Competitions\Competition::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return HasOne<\App\Models\Competitions\CompetitionResult, $this>
+     */
     public function result(): HasOne
     {
         return $this->hasOne(\App\Models\Competitions\CompetitionResult::class, 'entry_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Competitions\CompetitionEntryScreenshot, $this>
+     */
     public function screenshots(): HasMany
     {
         return $this->hasMany(\App\Models\Competitions\CompetitionEntryScreenshot::class, 'entry_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Competitions\CompetitionEntryVote, $this>
+     */
     public function votes(): HasMany
     {
         return $this->hasMany(\App\Models\Competitions\CompetitionEntryVote::class, 'entry_id');

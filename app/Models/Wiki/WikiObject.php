@@ -21,11 +21,17 @@ class WikiObject extends ModelWithExtraTypeInfo
         "permission_id",
     ];
 
+    /**
+     * @return BelongsTo<\App\Models\Wiki\WikiRevision, $this>
+     */
     public function current_revision(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'current_revision_id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\Permission, $this>
+     */
     public function permission(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\Permission::class, 'permission_id');

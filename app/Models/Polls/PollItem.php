@@ -18,11 +18,17 @@ class PollItem extends ModelWithExtraTypeInfo
     ];
     public $timestamps = false;
 
+    /**
+     * @return BelongsTo<\App\Models\Polls\Poll, $this>
+     */
     public function poll(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Polls\Poll::class);
     }
 
+    /**
+     * @return HasMany<\App\Models\Polls\PollItemVote, $this>
+     */
     public function votes(): HasMany
     {
         return $this->hasMany(\App\Models\Polls\PollItemVote::class, 'item_id');

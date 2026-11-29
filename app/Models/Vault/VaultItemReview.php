@@ -38,16 +38,25 @@ class VaultItemReview extends ModelWithExtraTypeInfo
         'comment_id',
     ];
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Vault\VaultItem, $this>
+     */
     public function vault_item(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Vault\VaultItem::class, 'item_id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Comments\Comment, $this>
+     */
     public function comment(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Comments\Comment::class);
@@ -77,6 +86,6 @@ class VaultItemReview extends ModelWithExtraTypeInfo
     public function isEditable(): bool
     {
         $user = Auth::user();
-        return $user && ($user->id == $this->user_id || permission('VaultAdmin'));
+        return $user && (Auth::id() == $this->user_id || permission('VaultAdmin'));
     }
 }

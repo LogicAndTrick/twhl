@@ -98,16 +98,25 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
 
     protected $appends = ['avatar_full', 'avatar_small', 'avatar_inline', 'info_birthday_formatted'];
 
+    /**
+     * @return HasMany<\App\Models\Forums\ForumPost, $this>
+     */
     public function posts(): HasMany
     {
         return $this->hasMany(\App\Models\Forums\ForumPost::class);
     }
 
+    /**
+     * @return HasMany<\App\Models\Accounts\UserNameHistory, $this>
+     */
     public function name_histories(): HasMany
     {
         return $this->hasMany(\App\Models\Accounts\UserNameHistory::class);
     }
 
+    /**
+     * @return HasMany<\App\Models\Accounts\ApiKey, $this>
+     */
     public function api_keys(): HasMany
     {
         return $this->hasMany(\App\Models\Accounts\ApiKey::class);
@@ -193,6 +202,9 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         }
     }
 
+    /**
+     * @return BelongsToMany<\App\Models\Accounts\Permission, $this>
+     */
     public function permissions(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\Accounts\Permission::class, 'user_permissions');

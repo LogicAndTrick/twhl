@@ -35,21 +35,33 @@ class ForumThread extends ModelWithExtraTypeInfo
 
     protected $table = 'forum_threads';
 
+    /**
+     * @return BelongsTo<\App\Models\Forums\Forum, $this>
+     */
     public function forum(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Forums\Forum::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return HasMany<\App\Models\Forums\ForumPost, $this>
+     */
     public function posts(): HasMany
     {
         return $this->hasMany(\App\Models\Forums\ForumPost::class, 'thread_id');
     }
 
+    /**
+     * @return HasOne<\App\Models\Forums\ForumPost, $this>
+     */
     public function last_post(): HasOne
     {
         return $this->hasOne(\App\Models\Forums\ForumPost::class, 'id', 'last_post_id');

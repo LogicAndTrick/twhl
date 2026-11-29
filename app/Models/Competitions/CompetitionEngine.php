@@ -11,11 +11,17 @@ class CompetitionEngine extends ModelWithExtraTypeInfo
     public $timestamps = false;
     public $fillable = ['engine_id', 'competition_id'];
 
+    /**
+     * @return BelongsTo<\App\Models\Competitions\Competition, $this>
+     */
     public function competition(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Competitions\Competition::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Engine, $this>
+     */
     public function engine(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Engine::class);

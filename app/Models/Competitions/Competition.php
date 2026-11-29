@@ -67,49 +67,76 @@ class Competition extends ModelWithExtraTypeInfo
         'voting_close_date'
     ];
 
+    /**
+     * @return BelongsToMany<\App\Models\Engine, $this>
+     */
     public function engines(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Engine', 'competition_engines', 'competition_id', 'engine_id');
+        return $this->belongsToMany(\App\Models\Engine::class, 'competition_engines', 'competition_id', 'engine_id');
     }
 
+    /**
+     * @return BelongsToMany<\App\Models\Accounts\User, $this>
+     */
     public function judges(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Accounts\User', 'competition_judges', 'competition_id', 'user_id');
+        return $this->belongsToMany(\App\Models\Accounts\User::class, 'competition_judges', 'competition_id', 'user_id');
     }
 
+    /**
+     * @return BelongsToMany<\App\Models\Competitions\CompetitionRestriction, $this>
+     */
     public function restrictions(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Competitions\CompetitionRestriction', 'competition_rules', 'competition_id', 'restriction_id');
+        return $this->belongsToMany(\App\Models\Competitions\CompetitionRestriction::class, 'competition_rules', 'competition_id', 'restriction_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Competitions\CompetitionEntry, $this>
+     */
     public function entries(): HasMany
     {
-        return $this->hasMany('App\Models\Competitions\CompetitionEntry', 'competition_id');
+        return $this->hasMany(\App\Models\Competitions\CompetitionEntry::class, 'competition_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Competitions\CompetitionResult, $this>
+     */
     public function results(): HasMany
     {
-        return $this->hasMany('App\Models\Competitions\CompetitionResult', 'competition_id');
+        return $this->hasMany(\App\Models\Competitions\CompetitionResult::class, 'competition_id');
     }
 
+    /**
+     * @return HasMany<\App\Models\Competitions\CompetitionEntryVote, $this>
+     */
     public function votes(): HasMany
     {
-        return $this->hasMany('App\Models\Competitions\CompetitionEntryVote', 'competition_id');
+        return $this->hasMany(\App\Models\Competitions\CompetitionEntryVote::class, 'competition_id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Competitions\CompetitionStatus, $this>
+     */
     public function status(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Competitions\CompetitionStatus', 'status_id');
+        return $this->belongsTo(\App\Models\Competitions\CompetitionStatus::class, 'status_id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Competitions\CompetitionType, $this>
+     */
     public function type(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Competitions\CompetitionType', 'type_id');
+        return $this->belongsTo(\App\Models\Competitions\CompetitionType::class, 'type_id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Competitions\CompetitionJudgeType, $this>
+     */
     public function judge_type(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Competitions\CompetitionJudgeType', 'judge_type_id');
+        return $this->belongsTo(\App\Models\Competitions\CompetitionJudgeType::class, 'judge_type_id');
     }
 
     /**

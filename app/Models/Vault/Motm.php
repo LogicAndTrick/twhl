@@ -22,6 +22,9 @@ class Motm extends ModelWithExtraTypeInfo
         'item_id',
     ];
 
+    /**
+     * @return BelongsTo<\App\Models\Vault\VaultItem, $this>
+     */
     public function vault_item(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Vault\VaultItem::class, 'item_id');

@@ -106,16 +106,25 @@ class UserNotification extends ModelWithExtraTypeInfo
         return $link . $bookmark;
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Wiki\WikiRevision, $this>
+     */
     public function wiki_revision(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'article_id', 'id');
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Forums\ForumThread, $this>
+     */
     public function forum_thread(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Forums\ForumThread::class, 'article_id', 'id');

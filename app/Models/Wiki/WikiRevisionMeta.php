@@ -20,6 +20,9 @@ class WikiRevisionMeta extends ModelWithExtraTypeInfo
     public $visible = ['id', 'revision_id', 'key', 'value'];
     public $timestamps = false;
 
+    /**
+     * @return BelongsTo<\App\Models\Wiki\WikiRevision, $this>
+     */
     public function wiki_revision(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'revision_id');

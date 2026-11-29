@@ -14,16 +14,25 @@ class MessageUser extends ModelWithExtraTypeInfo
     ];
     public $timestamps = false;
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Messages\Message, $this>
+     */
     public function message(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Messages\Message::class);
     }
 
+    /**
+     * @return BelongsTo<\App\Models\Messages\MessageThread, $this>
+     */
     public function thread(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Messages\MessageThread::class);

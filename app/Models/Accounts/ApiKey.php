@@ -16,6 +16,9 @@ class ApiKey extends ModelWithExtraTypeInfo
         'ip',
     ];
 
+    /**
+     * @return BelongsTo<\App\Models\Accounts\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class);
