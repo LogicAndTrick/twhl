@@ -4,7 +4,6 @@ namespace App\Listeners;
 
 use App\Events\VaultItemCreated;
 use App\Models\Accounts\UserNotification;
-use DB;
 
 class NotifyVaultWatchers
 {

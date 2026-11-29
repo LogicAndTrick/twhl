@@ -1,9 +1,12 @@
-<?php namespace App\Models\Messages;
+<?php
+
+namespace App\Models\Messages;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class MessageUser extends ModelWithExtraTypeInfo {
-
+class MessageUser extends ModelWithExtraTypeInfo
+{
     protected $table = 'message_users';
     protected $fillable = ['user_id', 'thread_id', 'message_id', 'is_unread'];
     protected $casts = [
@@ -11,19 +14,18 @@ class MessageUser extends ModelWithExtraTypeInfo {
     ];
     public $timestamps = false;
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function message()
+    public function message(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Messages\Message');
+        return $this->belongsTo(\App\Models\Messages\Message::class);
     }
 
-    public function thread()
+    public function thread(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Messages\MessageThread');
+        return $this->belongsTo(\App\Models\Messages\MessageThread::class);
     }
-
 }

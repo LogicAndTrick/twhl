@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models\Scopes;
+
 use App\Models\Competitions\CompetitionStatus;
 
 use Illuminate\Database\Eloquent\Builder;

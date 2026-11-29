@@ -1,9 +1,11 @@
-<?php namespace App\Models\Vault;
+<?php
+
+namespace App\Models\Vault;
 
 use App\Models\ModelWithExtraTypeInfo;
 
-class VaultCategory extends ModelWithExtraTypeInfo {
-
+class VaultCategory extends ModelWithExtraTypeInfo
+{
     public $table = 'vault_categories';
     public $timestamps = false;
     public $fillable = ['name', 'description', 'orderindex'];
@@ -11,5 +13,4 @@ class VaultCategory extends ModelWithExtraTypeInfo {
     protected $casts = [
         'orderindex' => 'integer',
     ];
-
 }

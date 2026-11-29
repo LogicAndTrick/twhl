@@ -1,8 +1,11 @@
-<?php namespace App\Models;
+<?php
+
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-abstract class ModelWithExtraTypeInfo extends Model {
+abstract class ModelWithExtraTypeInfo extends Model
+{
     /**
      * OpenAPI property formats. Keys should be property names and
      * values from this table: https://spec.openapis.org/registry/format/index.html
@@ -19,7 +22,7 @@ abstract class ModelWithExtraTypeInfo extends Model {
     /**
      * Returns the specified format for an attribute
      */
-    public function getFormat(string $property): ?string
+    public function getFormat(string $property): string|null
     {
         return $this->formats[$property] ?? ($this->isDateAttribute($property) ? 'date-time' : null);
     }
@@ -36,9 +39,9 @@ abstract class ModelWithExtraTypeInfo extends Model {
     /**
      * Gets `SoftDeletes`'s `deleted_at` column name
      */
-    private function getDeletedAt(): null | string
+    private function getDeletedAt(): string|null
     {
-        return self::isSoftDeletable()
+        return self::isSoftDeletable() && method_exists($this, 'getDeletedAtColumn')
             ? $this->getDeletedAtColumn()
             : null;
     }

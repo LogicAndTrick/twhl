@@ -1,9 +1,12 @@
-<?php namespace App\Models;
+<?php
+
+namespace App\Models;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Game extends ModelWithExtraTypeInfo {
-
+class Game extends ModelWithExtraTypeInfo
+{
     public $table = 'games';
     public $timestamps = false;
     public $fillable = ['engine_id', 'name', 'name_variants', 'abbreviation', 'orderindex'];
@@ -12,13 +15,13 @@ class Game extends ModelWithExtraTypeInfo {
         'orderindex' => 'integer',
     ];
 
-    public function getIconUrl()
+    public function getIconUrl(): string
     {
         return asset('images/games/' . $this->abbreviation . '_32.svg');
     }
 
-    public function engine()
+    public function engine(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Engine');
+        return $this->belongsTo(\App\Models\Engine::class);
     }
 }

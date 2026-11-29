@@ -9,7 +9,6 @@ use App\Models\Journal;
 use App\Models\ModelWithExtraTypeInfo;
 use App\Models\News;
 use App\Models\Polls\Poll;
-use App\Models\Reactions\Reaction;
 use App\Models\Vault\VaultItem;
 use App\Models\Vault\VaultItemReview;
 use App\Models\Wiki\WikiObject;
@@ -63,7 +62,7 @@ class Comment extends ModelWithExtraTypeInfo
 
     public function reactions(): HasMany
     {
-        return $this->hasMany(Reaction::class, 'entity_id')->withAttributes(['entity_type' => Reaction::COMMENT]);
+        return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => \App\Models\Reactions\Reaction::COMMENT]);
     }
 
     public function hasRating(): bool

@@ -1,10 +1,13 @@
-<?php namespace App\Models;
+<?php
+
+namespace App\Models;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Engine extends ModelWithExtraTypeInfo {
-
-	public $table = 'engines';
+class Engine extends ModelWithExtraTypeInfo
+{
+    public $table = 'engines';
     public $timestamps = false;
     public $fillable = ['name', 'orderindex'];
     public $visible = ['id', 'name', 'orderindex'];
@@ -12,9 +15,8 @@ class Engine extends ModelWithExtraTypeInfo {
         'orderindex' => 'integer',
     ];
 
-    public function games()
+    public function games(): HasMany
     {
-        return $this->hasMany('App\Models\Game');
+        return $this->hasMany(\App\Models\Game::class);
     }
-
 }

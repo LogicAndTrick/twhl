@@ -1,9 +1,11 @@
-<?php namespace App\Models\Vault;
+<?php
+
+namespace App\Models\Vault;
 
 use App\Models\ModelWithExtraTypeInfo;
 
-class VaultType extends ModelWithExtraTypeInfo {
-
+class VaultType extends ModelWithExtraTypeInfo
+{
     public $table = 'vault_types';
     public $timestamps = false;
     public $fillable = ['name', 'orderindex'];

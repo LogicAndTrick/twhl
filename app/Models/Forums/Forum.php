@@ -1,14 +1,18 @@
-<?php namespace App\Models\Forums;
+<?php
+
+namespace App\Models\Forums;
 
 use App\Models\ModelWithExtraTypeInfo;
 use App\Models\Scopes\ForumPermissionScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ScopedBy(ForumPermissionScope::class)]
-class Forum extends ModelWithExtraTypeInfo {
-
+class Forum extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
 
     protected $casts = [
@@ -20,23 +24,23 @@ class Forum extends ModelWithExtraTypeInfo {
         'permission_id',
     ];
     protected $fillable = ['name', 'description', 'slug', 'permission_id'];
-    public $visible = [ 'id', 'slug', 'name', 'description', 'stat_threads', 'stat_posts', 'last_post_id', 'order_index', 'last_post' ];
+    public $visible = ['id', 'slug', 'name', 'description', 'stat_threads', 'stat_posts', 'last_post_id', 'order_index', 'last_post'];
 
     protected $table = 'forums';
 
-    public function last_post()
+    public function last_post(): HasOne
     {
-        return $this->hasOne('App\Models\Forums\ForumPost', 'id', 'last_post_id');
+        return $this->hasOne(\App\Models\Forums\ForumPost::class, 'id', 'last_post_id');
     }
 
-    public function threads()
+    public function threads(): HasMany
     {
-        return $this->hasMany('App\Models\Forums\ForumThread');
+        return $this->hasMany(\App\Models\Forums\ForumThread::class);
     }
 
-    public function posts()
+    public function posts(): HasMany
     {
-        return $this->hasMany('App\Models\Forums\ForumPost');
+        return $this->hasMany(\App\Models\Forums\ForumPost::class);
     }
 
     /**
@@ -44,7 +48,7 @@ class Forum extends ModelWithExtraTypeInfo {
      * session is used. Otherwise, anything less than a day old is new.
      * @return bool
      */
-    public function hasNewPosts()
+    public function hasNewPosts(): bool
     {
         if ($this->last_post == null) return false;
 
@@ -54,7 +58,7 @@ class Forum extends ModelWithExtraTypeInfo {
         return $this->last_post->updated_at > $last_access;
     }
 
-    public function getIconClasses()
+    public function getIconClasses(): string
     {
         $str = [$this->slug, 'forum'];
 

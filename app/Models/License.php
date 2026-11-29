@@ -1,9 +1,11 @@
-<?php namespace App\Models;
+<?php
+
+namespace App\Models;
 
 use App\Models\ModelWithExtraTypeInfo;
 
-class License extends ModelWithExtraTypeInfo {
-
+class License extends ModelWithExtraTypeInfo
+{
     public $table = 'licenses';
     public $timestamps = false;
     public $fillable = ['name', 'description', 'orderindex'];
@@ -11,5 +13,4 @@ class License extends ModelWithExtraTypeInfo {
     protected $casts = [
         'orderindex' => 'integer',
     ];
-
 }

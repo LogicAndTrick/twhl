@@ -1,16 +1,19 @@
-<?php namespace App\Models\Forums;
+<?php
+
+namespace App\Models\Forums;
 
 use App\Helpers\Date;
 use App\Models\ModelWithExtraTypeInfo;
-use App\Models\Reactions\Reaction;
 use App\Models\Scopes\ForumPostPermissionScope;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[ScopedBy(ForumPostPermissionScope::class)]
-class ForumPost extends ModelWithExtraTypeInfo {
-
+class ForumPost extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
     protected $fillable = ['forum_id', 'thread_id', 'user_id', 'content_text', 'content_html'];
     public $visible = ['id', 'forum_id', 'thread_id', 'user_id', 'content_text', 'content_html', 'created_at', 'updated_at', 'forum', 'thread', 'user'];
@@ -18,32 +21,32 @@ class ForumPost extends ModelWithExtraTypeInfo {
 
     protected $table = 'forum_posts';
 
-    public function forum()
+    public function forum(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Forums\Forum');
+        return $this->belongsTo(\App\Models\Forums\Forum::class);
     }
 
-    public function thread()
+    public function thread(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Forums\ForumThread', 'thread_id');
+        return $this->belongsTo(\App\Models\Forums\ForumThread::class, 'thread_id');
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function reactions()
+    public function reactions(): HasMany
     {
-        return $this->hasMany(Reaction::class, 'entity_id')->withAttributes([ 'entity_type' => Reaction::FORUM_POST ]);
+        return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => \App\Models\Reactions\Reaction::FORUM_POST]);
     }
 
     /**
      * Returns true if this post is editable by the current user.
-     * @param $thread ForumThread The thread the post belongs to. If null, the thread will be fetched.
+     * @param ForumThread|null $thread The thread the post belongs to. If null, the thread will be fetched.
      * @return bool
      */
-    public function isEditable($thread = null)
+    public function isEditable(ForumThread|null $thread = null): bool
     {
         // To edit a post:
 

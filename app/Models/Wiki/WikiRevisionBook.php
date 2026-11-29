@@ -3,6 +3,7 @@
 namespace App\Models\Wiki;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WikiRevisionBook extends ModelWithExtraTypeInfo
 {
@@ -15,8 +16,8 @@ class WikiRevisionBook extends ModelWithExtraTypeInfo
     ];
     public $timestamps = false;
 
-    public function wiki_revision()
+    public function wiki_revision(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Wiki\WikiRevision', 'revision_id');
+        return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'revision_id');
     }
 }

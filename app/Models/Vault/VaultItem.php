@@ -148,12 +148,12 @@ class VaultItem extends ModelWithExtraTypeInfo
         return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => Reaction::VAULT_ITEM]);
     }
 
-    public function hasPrimaryScreenshot()
+    public function hasPrimaryScreenshot(): bool
     {
         return $this->getPrimaryScreenshot() != null;
     }
 
-    public function getPrimaryScreenshot()
+    public function getPrimaryScreenshot(): VaultScreenshot|null
     {
         $pri = Arr::first($this->vault_screenshots, function ($x, $i) {
             return $x->is_primary > 0;
@@ -162,7 +162,7 @@ class VaultItem extends ModelWithExtraTypeInfo
         return $pri;
     }
 
-    public function getThumbnailAsset()
+    public function getThumbnailAsset(): string
     {
         $ps = $this->getPrimaryScreenshot();
         return $ps == null
@@ -170,7 +170,7 @@ class VaultItem extends ModelWithExtraTypeInfo
             : 'uploads/vault/' . $this->getPrimaryScreenshot()->image_small;
     }
 
-    public function getMediumAsset()
+    public function getMediumAsset(): string
     {
         $ps = $this->getPrimaryScreenshot();
         return $ps == null
@@ -178,19 +178,22 @@ class VaultItem extends ModelWithExtraTypeInfo
             : 'uploads/vault/' . $this->getPrimaryScreenshot()->image_medium;
     }
 
-    public function getDownloadUrl()
+    public function getDownloadUrl(): string
     {
         if ($this->is_hosted_externally) return $this->file_location;
         else return Storage::cloud()->url('uploads/vault/items/' . $this->file_location) . '?v=' . $this->version;
     }
 
-    public function getServerFilePath()
+    public function getServerFilePath(): string
     {
         if ($this->is_hosted_externally) return '';
         else return public_path('uploads/vault/items/' . $this->file_location);
     }
 
-    public function getRatingStars()
+    /**
+     * @return list<string>
+     */
+    public function getRatingStars(): array
     {
         $score = $this->stat_average_rating;
         $rounded = ceil($score * 2) / 2; // Round up to closest 0.5
@@ -208,7 +211,7 @@ class VaultItem extends ModelWithExtraTypeInfo
         return $stars;
     }
 
-    public function reviewsAllowed()
+    public function reviewsAllowed(): bool
     {
         if (!$this->flag_ratings) return false; // Can't review if you can't rate
         if ($this->category_id != 2) return false; // Only completed stuff can be reviewed
@@ -216,7 +219,7 @@ class VaultItem extends ModelWithExtraTypeInfo
         return true;
     }
 
-    public function hasReviews()
+    public function hasReviews(): bool
     {
         return $this->vault_item_reviews->count();
     }
@@ -225,7 +228,7 @@ class VaultItem extends ModelWithExtraTypeInfo
      * Returns true if this item is editable by the current user.
      * @return bool
      */
-    public function isEditable()
+    public function isEditable(): bool
     {
         $user = Auth::user();
         return $user && ($user->id == $this->user_id || permission('VaultAdmin'));
@@ -235,19 +238,19 @@ class VaultItem extends ModelWithExtraTypeInfo
      * Returns true if this item can be reviewed
      * @return bool
      */
-    public function canReview()
+    public function canReview(): bool
     {
         if (!$this->reviewsAllowed()) return false;
         $user = Auth::user();
         return $user && ($user->id != $this->user_id && permission('VaultCreate'));
     }
 
-    public function commentsIsLocked()
+    public function commentsIsLocked(): bool
     {
         return false;
     }
 
-    public function commentsCanAddMeta(string $meta)
+    public function commentsCanAddMeta(string $meta): bool
     {
         if (!Auth::check() || Auth::user()->id == $this->user_id) return false;
 

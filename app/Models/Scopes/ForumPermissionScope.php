@@ -20,14 +20,11 @@ class ForumPermissionScope implements Scope
     {
         $column = $model->qualifyColumn('permission_id');
         $user = Auth::user();
-        if (!$user)
-        {
+        if (!$user) {
             $builder->whereNull($column);
-        }
-        else
-        {
+        } else {
             $permission_ids = $user->permissions->pluck('id');
-            $builder->where(function(Builder $b) use ($column, $permission_ids) {
+            $builder->where(function (Builder $b) use ($column, $permission_ids) {
                 return $b->whereNull($column)->orWhereIn($column, $permission_ids);
             });
         }
@@ -35,7 +32,7 @@ class ForumPermissionScope implements Scope
 
     public static function CachedForumIdsForUser()
     {
-        return Cache::remember('user_forum_ids:' . (Auth::id() ?? 0), now()->addHour(), function() {
+        return Cache::remember('user_forum_ids:' . (Auth::id() ?? 0), now()->addHour(), function () {
             // this will use the scope above, so its correct for the current user.
             return Forum::withTrashed()->pluck('id');
         });

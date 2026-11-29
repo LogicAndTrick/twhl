@@ -1,9 +1,12 @@
-<?php namespace App\Models\Vault;
+<?php
+
+namespace App\Models\Vault;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class VaultInclude extends ModelWithExtraTypeInfo {
-
+class VaultInclude extends ModelWithExtraTypeInfo
+{
     public $table = 'vault_includes';
     public $timestamps = false;
     public $fillable = ['type_id', 'name', 'description', 'orderindex'];
@@ -12,9 +15,8 @@ class VaultInclude extends ModelWithExtraTypeInfo {
         'orderindex' => 'integer'
     ];
 
-    public function vault_type()
+    public function vault_type(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Vault\VaultType', 'type_id');
+        return $this->belongsTo(\App\Models\Vault\VaultType::class, 'type_id');
     }
-
 }

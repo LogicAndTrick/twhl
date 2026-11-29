@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class WikiRevision extends ModelWithExtraTypeInfo
 {
+    use SoftDeletes;
+
     protected $table = 'wiki_revisions';
     protected $fillable = ['object_id', 'user_id', 'slug', 'title', 'content_text', 'content_html', 'content_plain', 'message'];
     public $visible = ['id', 'object_id', 'user_id', 'is_active', 'slug', 'title', 'content_text', 'content_html', 'content_plain', 'message', 'created_at', 'wiki_object', 'user', 'wiki_revision_metas', 'wiki_revision_books', 'wiki_revision_credits'];
@@ -17,8 +19,6 @@ class WikiRevision extends ModelWithExtraTypeInfo
     ];
 
     public $appends = ['escaped_slug'];
-
-    use SoftDeletes;
 
     public function wiki_object(): BelongsTo
     {
@@ -45,49 +45,49 @@ class WikiRevision extends ModelWithExtraTypeInfo
         return $this->hasMany(\App\Models\Wiki\WikiRevisionCredit::class, 'revision_id');
     }
 
-    public function hasCategories()
+    public function hasCategories(): bool
     {
         return $this->getMeta(WikiRevisionMeta::CATEGORY, true) !== null;
     }
 
-    public function getCategories()
+    public function getCategories(): array
     {
         return $this->getMeta(WikiRevisionMeta::CATEGORY);
     }
 
-    public function getUpload()
+    public function getUpload(): WikiUpload|null
     {
         $id = $this->getMeta(WikiRevisionMeta::UPLOAD_ID, true);
         return $id ? WikiUpload::find($id) : null;
     }
 
-    public function getFileSize()
+    public function getFileSize(): string|null
     {
         return $this->getMeta(WikiRevisionMeta::FILE_SIZE, true);
     }
 
-    public function getImageWidth()
+    public function getImageWidth(): string|null
     {
         return $this->getMeta(WikiRevisionMeta::IMAGE_WIDTH, true);
     }
 
-    public function getImageHeight()
+    public function getImageHeight(): string|null
     {
         return $this->getMeta(WikiRevisionMeta::IMAGE_HEIGHT, true);
     }
 
-    public function getEmbedSlug()
+    public function getEmbedSlug(): string
     {
         if (substr($this->slug, 0, 7) == 'upload:') return substr($this->slug, 7);
         else return $this->slug;
     }
 
-    public function getEscapedSlugAttribute()
+    public function getEscapedSlugAttribute(): string
     {
         return rawurlencode($this->slug);
     }
 
-    private function getMeta(string $type, bool $first = false)
+    private function getMeta(string $type, bool $first = false): array|string|null
     {
         $r = [];
         foreach ($this->wiki_revision_metas as $meta) {
@@ -99,7 +99,7 @@ class WikiRevision extends ModelWithExtraTypeInfo
         return $r;
     }
 
-    public function getNiceTitle(WikiObject|null $object = null)
+    public function getNiceTitle(WikiObject|null $object = null): string
     {
         if (!$object) $object = $this->wiki_object;
         $type_id = $object->type_id;
@@ -108,7 +108,7 @@ class WikiRevision extends ModelWithExtraTypeInfo
         return $this->title;
     }
 
-    public static function CreateSlug(string $text)
+    public static function CreateSlug(string $text): string
     {
         $text = str_ireplace(' ', '_', $text);
         $text = preg_replace('/[^-$_.+!*\'"(),:;<>^{}|~0-9a-z[\]]/si', '', $text);

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class WikiObject extends ModelWithExtraTypeInfo
 {
+    use SoftDeletes;
+
     protected $table = 'wiki_objects';
     protected $fillable = ['type_id', 'permission_id'];
     public $visible = ['id', 'type_id', 'current_revision_id', 'permission_id', 'stat_comments', 'flag_locked', 'created_at', 'updated_at', 'current_revision', 'permission'];
@@ -18,8 +20,6 @@ class WikiObject extends ModelWithExtraTypeInfo
     protected $nullable = [
         "permission_id",
     ];
-
-    use SoftDeletes;
 
     public function current_revision(): BelongsTo
     {

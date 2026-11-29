@@ -7,12 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WikiRevisionMeta extends ModelWithExtraTypeInfo
 {
-    const CATEGORY = 'c';
-    const LINK = 'l';
-    const IMAGE_WIDTH = 'w';
-    const IMAGE_HEIGHT = 'h';
-    const FILE_SIZE = 's';
-    const UPLOAD_ID = 'u';
+    const string CATEGORY = 'c';
+    const string LINK = 'l';
+    const string IMAGE_WIDTH = 'w';
+    const string IMAGE_HEIGHT = 'h';
+    const string FILE_SIZE = 's';
+    const string UPLOAD_ID = 'u';
 
     //
     protected $table = 'wiki_revision_metas';

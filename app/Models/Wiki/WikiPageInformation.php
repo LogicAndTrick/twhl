@@ -1,5 +1,8 @@
-<?php namespace App\Models\Wiki;
+<?php
 
-class WikiPageInformation {
+namespace App\Models\Wiki;
+
+class WikiPageInformation
+{
     // stub for openapi spec
 }

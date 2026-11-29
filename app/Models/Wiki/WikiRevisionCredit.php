@@ -3,12 +3,13 @@
 namespace App\Models\Wiki;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WikiRevisionCredit extends ModelWithExtraTypeInfo
 {
-    const CREDIT = 'c';
-    const ARCHIVE = 'a';
-    const FULL = 'f';
+    const string CREDIT = 'c';
+    const string ARCHIVE = 'a';
+    const string FULL = 'f';
 
     protected $table = 'wiki_revision_credits';
     protected $fillable = ['type', 'revision_id', 'description', 'user_id', 'name', 'url', 'wayback_url'];
@@ -21,13 +22,13 @@ class WikiRevisionCredit extends ModelWithExtraTypeInfo
     ];
     public $timestamps = false;
 
-    public function wiki_revision()
+    public function wiki_revision(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Wiki\WikiRevision', 'revision_id');
+        return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'revision_id');
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 }

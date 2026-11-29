@@ -8,14 +8,15 @@ use App\Models\Journal;
 use App\Models\ModelWithExtraTypeInfo;
 use App\Models\News;
 use App\Models\Vault\VaultItem;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Reaction extends ModelWithExtraTypeInfo
 {
-    const NEWS = 'n';
-    const JOURNAL = 'j';
-    const FORUM_POST = 'p';
-    const COMMENT = 'c';
-    const VAULT_ITEM = 'v';
+    const string NEWS = 'n';
+    const string JOURNAL = 'j';
+    const string FORUM_POST = 'p';
+    const string COMMENT = 'c';
+    const string VAULT_ITEM = 'v';
 
     protected $table = 'reactions';
     protected $fillable = ['id', 'entity_type', 'entity_id', 'user_id', 'reaction_type_id'];
@@ -24,12 +25,12 @@ class Reaction extends ModelWithExtraTypeInfo
 
     protected $with = ['user:id,name,avatar_custom,avatar_file'];
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Accounts\User::class, 'user_id', 'id');
     }
 
-    public function getPermissionToReact(): string | bool
+    public function getPermissionToReact(): string|bool
     {
         switch ($this->entity_type) {
             case Reaction::NEWS:
@@ -47,7 +48,7 @@ class Reaction extends ModelWithExtraTypeInfo
         }
     }
 
-    public function getEntity()
+    public function getEntity(): News|Journal|ForumPost|Comment|VaultItem|null
     {
         switch ($this->entity_type) {
             case Reaction::NEWS:
@@ -68,7 +69,7 @@ class Reaction extends ModelWithExtraTypeInfo
             case Reaction::COMMENT:
                 $com = Comment::query()->find($this->entity_id);
                 if (!$com) return null;
-                
+
                 $art = $com->getArticle();
                 if (!$art) return null;
 

@@ -1,19 +1,22 @@
-<?php namespace App\Models\Wiki;
+<?php
+
+namespace App\Models\Wiki;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class WikiUpload extends ModelWithExtraTypeInfo {
-
-	//
+class WikiUpload extends ModelWithExtraTypeInfo
+{
     protected $table = 'wiki_uploads';
     protected $fillable = ['object_id', 'revision_id', 'extension'];
 
-    public function revision()
+    public function revision(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Wiki\WikiRevision', 'revision_id');
+        return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'revision_id');
     }
 
-    public function isEmbeddable() {
+    public function isEmbeddable(): bool
+    {
         return $this->extension == 'jpg'
             || $this->extension == 'jpeg'
             || $this->extension == 'png'
@@ -22,44 +25,53 @@ class WikiUpload extends ModelWithExtraTypeInfo {
             || $this->extension == 'mp4';
     }
 
-    public function isImage() {
+    public function isImage(): bool
+    {
         return $this->extension == 'jpg'
             || $this->extension == 'jpeg'
             || $this->extension == 'png'
             || $this->extension == 'gif';
     }
 
-    public function isVideo() {
+    public function isVideo(): bool
+    {
         return $this->extension == 'mp4';
     }
 
-    public function isAudio() {
+    public function isAudio(): bool
+    {
         return $this->extension == 'mp3';
     }
 
-    public function getServerFileName() {
+    public function getServerFileName(): string
+    {
         return public_path($this->getRelativePath());
     }
 
-    public function getEmbeddableFileName() {
+    public function getEmbeddableFileName(): string
+    {
         return act('wiki', 'embed', $this->revision->getEmbedSlug());
     }
 
-    public function getResourceFileName() {
+    public function getResourceFileName(): string
+    {
         return asset($this->getRelativePath());
     }
 
-    public function getRelativePath() {
+    public function getRelativePath(): string
+    {
         $sub = $this->getRelativeDirectoryName();
         $fil = $this->getFileName();
         return "{$sub}/{$fil}";
     }
 
-    public function getFileName() {
+    public function getFileName(): string
+    {
         return "{$this->id}.{$this->extension}";
     }
 
-    public function getRelativeDirectoryName() {
+    public function getRelativeDirectoryName(): string
+    {
         $sub = strval($this->id)[0];
         return "uploads/wiki/{$sub}";
     }

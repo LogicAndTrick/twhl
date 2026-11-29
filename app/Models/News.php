@@ -1,36 +1,40 @@
-<?php namespace App\Models;
+<?php
+
+namespace App\Models;
 
 use App\Models\ModelWithExtraTypeInfo;
-use App\Models\Reactions\Reaction;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class News extends ModelWithExtraTypeInfo {
-
+class News extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
 
-	protected $table = 'news';
+    protected $table = 'news';
     protected $fillable = ['user_id', 'title', 'content_text', 'content_html', 'stat_comments', 'flag_locked'];
     protected $casts = [
         'flag_locked' => 'boolean',
     ];
     protected $with = ['reactions'];
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function reactions()
+    public function reactions(): HasMany
     {
-        return $this->hasMany(Reaction::class, 'entity_id')->withAttributes([ 'entity_type' => Reaction::NEWS ]);
+        return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => \App\Models\Reactions\Reaction::NEWS]);
     }
 
-    public function commentsIsLocked() {
+    public function commentsIsLocked(): bool
+    {
         return $this->flag_locked;
     }
 
-    public function commentsCanAddMeta($meta) {
+    public function commentsCanAddMeta($meta): bool
+    {
         return true;
     }
-
 }

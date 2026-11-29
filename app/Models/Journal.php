@@ -1,15 +1,18 @@
-<?php namespace App\Models;
+<?php
+
+namespace App\Models;
 
 use App\Models\ModelWithExtraTypeInfo;
-use App\Models\Reactions\Reaction;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 
-class Journal extends ModelWithExtraTypeInfo {
-
+class Journal extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
 
-	protected $table = 'journals';
+    protected $table = 'journals';
     protected $fillable = ['user_id', 'title', 'content_text', 'content_html', 'stat_comments', 'flag_locked'];
     protected $casts = [
         'flag_locked' => 'boolean',
@@ -17,29 +20,33 @@ class Journal extends ModelWithExtraTypeInfo {
     ];
     protected $with = ['reactions'];
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function reactions()
+    public function reactions(): HasMany
     {
-        return $this->hasMany(Reaction::class, 'entity_id')->withAttributes([ 'entity_type' => Reaction::JOURNAL ]);
+        return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => \App\Models\Reactions\Reaction::JOURNAL]);
     }
 
-    public function getTitle() {
-        return $this->title ? $this->title : 'Journal #'.$this->id;
+    public function getTitle(): string
+    {
+        return $this->title ? $this->title : 'Journal #' . $this->id;
     }
 
-    public function isEditable() {
+    public function isEditable(): bool
+    {
         return Auth::user() != null && (Auth::user()->id == $this->user_id || permission('JournalAdmin'));
     }
 
-    public function commentsIsLocked() {
+    public function commentsIsLocked(): bool
+    {
         return $this->flag_locked;
     }
 
-    public function commentsCanAddMeta($meta) {
+    public function commentsCanAddMeta($meta): bool
+    {
         return true;
     }
 }

@@ -1,10 +1,13 @@
-<?php namespace App\Models\Polls;
+<?php
+
+namespace App\Models\Polls;
 
 use App\Models\ModelWithExtraTypeInfo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Poll extends ModelWithExtraTypeInfo {
-
+class Poll extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
 
     protected $table = 'polls';
@@ -15,29 +18,33 @@ class Poll extends ModelWithExtraTypeInfo {
         'stat_comments' => 'integer',
     ];
 
-    public function items()
+    public function items(): HasMany
     {
-        return $this->hasMany('App\Models\Polls\PollItem', 'poll_id');
+        return $this->hasMany(\App\Models\Polls\PollItem::class, 'poll_id');
     }
 
-    public function votes()
+    public function votes(): HasMany
     {
-        return $this->hasMany('App\Models\Polls\PollItemVote', 'poll_id');
+        return $this->hasMany(\App\Models\Polls\PollItemVote::class, 'poll_id');
     }
 
-    public function isOpen() {
+    public function isOpen(): bool
+    {
         return !$this->isClosed();
     }
 
-    public function isClosed() {
+    public function isClosed(): bool
+    {
         return $this->close_date->diffInSeconds(null, false) > 0;
     }
 
-    public function commentsIsLocked() {
+    public function commentsIsLocked(): bool
+    {
         return $this->flag_locked;
     }
 
-    public function commentsCanAddMeta($meta) {
+    public function commentsCanAddMeta($meta): bool
+    {
         return true;
     }
 }

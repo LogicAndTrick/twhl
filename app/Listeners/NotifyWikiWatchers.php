@@ -4,7 +4,6 @@ namespace App\Listeners;
 
 use App\Events\WikiRevisionCreated;
 use App\Models\Accounts\UserNotification;
-use DB;
 
 class NotifyWikiWatchers
 {

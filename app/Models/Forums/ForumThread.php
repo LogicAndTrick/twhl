@@ -1,4 +1,6 @@
-<?php namespace App\Models\Forums;
+<?php
+
+namespace App\Models\Forums;
 
 use App\Helpers\Date;
 use App\Models\ModelWithExtraTypeInfo;
@@ -7,11 +9,15 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[ScopedBy(ForumThreadPermissionScope::class)]
-class ForumThread extends ModelWithExtraTypeInfo {
-
+class ForumThread extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
+
     protected $casts = [
         'is_open' => 'boolean',
         'is_sticky' => 'boolean',
@@ -22,36 +28,37 @@ class ForumThread extends ModelWithExtraTypeInfo {
     protected $nullable = [
         'last_post_at',
     ];
-    protected $fillable = ['forum_id','user_id','title','is_open','is_sticky'];
+    protected $fillable = ['forum_id', 'user_id', 'title', 'is_open', 'is_sticky'];
     public $visible = ['id', 'forum_id', 'user_id', 'title', 'stat_views', 'stat_posts', 'last_post_id', 'is_open', 'is_sticky', 'created_at', 'updated_at', 'forum', 'user', 'last_post'];
 
-    const THREAD_LOCK_DAYS = 365;
+    const int THREAD_LOCK_DAYS = 365;
 
     protected $table = 'forum_threads';
 
-    public function forum()
+    public function forum(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Forums\Forum');
+        return $this->belongsTo(\App\Models\Forums\Forum::class);
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function posts()
+    public function posts(): HasMany
     {
-        return $this->hasMany('App\Models\Forums\ForumPost', 'thread_id');
+        return $this->hasMany(\App\Models\Forums\ForumPost::class, 'thread_id');
     }
 
-    public function last_post()
+    public function last_post(): HasOne
     {
-        return $this->hasOne('App\Models\Forums\ForumPost', 'id', 'last_post_id');
+        return $this->hasOne(\App\Models\Forums\ForumPost::class, 'id', 'last_post_id');
     }
 
-    private $firstPost = false;
+    private ForumPost|false $firstPost = false;
 
-    public function getFirstPost() {
+    public function getFirstPost(): ForumPost|null
+    {
         if ($this->firstPost === false) {
             $this->firstPost = $this->posts()->orderBy('created_at', 'asc')->first();
         }
@@ -60,10 +67,10 @@ class ForumThread extends ModelWithExtraTypeInfo {
 
     /**
      * Returns true if the thread can be posted in
-     * @param $check_forum bool Set to true to also check the forum permissions, false by default
+     * @param bool $check_forum Set to true to also check the forum permissions, false by default
      * @return bool
      */
-    public function isPostable($check_forum = false)
+    public function isPostable(bool $check_forum = false)
     {
         if ($check_forum) {
             if (!Forum::find($this->forum_id)) return false;
@@ -100,7 +107,7 @@ class ForumThread extends ModelWithExtraTypeInfo {
      * Returns the reason why the thread cannot be posted in. Doesn't check for forum access.
      * @return null|string
      */
-    public function getUnpostableReason()
+    public function getUnpostableReason(): string|null
     {
         if (!Auth::user()) return 'You must be logged in to post a response.';
         if (!permission('ForumCreate')) return 'You do not have permission to post a response.';
@@ -116,7 +123,7 @@ class ForumThread extends ModelWithExtraTypeInfo {
      * threads the user has visited recently.
      * @return bool
      */
-    public function hasNewPosts()
+    public function hasNewPosts(): bool
     {
         if ($this->last_post == null) return false;
 
@@ -132,7 +139,7 @@ class ForumThread extends ModelWithExtraTypeInfo {
         return $this->last_post->updated_at > $last_access;
     }
 
-    public function markAsRead()
+    public function markAsRead(): void
     {
         $thread_read = session('thread_persistance_data');
         if (!$thread_read || !is_array($thread_read)) $thread_read = [];
@@ -140,7 +147,7 @@ class ForumThread extends ModelWithExtraTypeInfo {
         session(['thread_persistance_data' => $thread_read]);
     }
 
-    public function getIconClasses()
+    public function getIconClasses(): string
     {
         $str = ['thread'];
 

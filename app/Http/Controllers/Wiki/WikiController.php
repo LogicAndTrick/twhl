@@ -212,7 +212,7 @@ class WikiController extends Controller
                         ->paginate(250);
 
                     $cat_pages = [
-                        array_map(fn (WikiRevision $x) => $x->toArray(), $cat_pages->items()),
+                        array_map(fn(WikiRevision $x) => $x->toArray(), $cat_pages->items()),
                         $cat_pages->total(),
                         $cat_pages->perPage(),
                     ];
@@ -232,18 +232,20 @@ class WikiController extends Controller
                         group by `value`
                     ", [WikiRevisionMeta::CATEGORY]);
 
-                    $subcats = array_map(fn ($x) => (array) $x, $subcats);
+                    $subcats = array_map(fn($x) => (array) $x, $subcats);
 
                     return [$cat_pages, $subcats];
                 }
             );
 
             $cat_pages = new LengthAwarePaginator(
-                array_map(fn ($x) => (object) $x, $cat_pages[0]),
-                $cat_pages[1], $cat_pages[2], null,
+                array_map(fn($x) => (object) $x, $cat_pages[0]),
+                $cat_pages[1],
+                $cat_pages[2],
+                null,
                 ['path' => request()->url(), 'query' => request()->query()]
             );
-            $subcats = array_map(fn ($x) => (object) $x, $subcats);
+            $subcats = array_map(fn($x) => (object) $x, $subcats);
         }
 
         $upload = null;
@@ -629,7 +631,7 @@ class WikiController extends Controller
         Validator::extend('valid_categories', function ($attribute, $value, $parameters) {
             return !preg_match('/\[cat:[^\r\n\]]*[^a-z0-9- _\'\r\n\]][^\r\n\]]*\]/i', $value);
         });
-        Validator::extend('invalid_title', function ($attribute, $value, $parameters) use ($obj, $rev) {
+        Validator::extend('invalid_title', function ($attribute, $value, $parameters) use ($obj) {
             if (WikiRevision::titleContainsDisallowedCharacters($value)) return false;
             return ($obj->type_id != WikiType::PAGE) ||
                 (substr($value, 0, 9) != 'category:' && substr($value, 0, 7) != 'upload:');
