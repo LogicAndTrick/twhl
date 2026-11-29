@@ -5,6 +5,7 @@ namespace App\Models\Vault;
 use App\Models\ModelWithExtraTypeInfo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VaultItemReview extends ModelWithExtraTypeInfo
 {
@@ -12,10 +13,18 @@ class VaultItemReview extends ModelWithExtraTypeInfo
 
     public $table = 'vault_item_reviews';
     public $fillable = [
-        'item_id', 'user_id', 'comment_id',
-        'content_text', 'content_html',
-        'score_architecture', 'score_texturing', 'score_ambience', 'score_lighting', 'score_gameplay',
-        'stat_comments', 'flag_locked'
+        'item_id',
+        'user_id',
+        'comment_id',
+        'content_text',
+        'content_html',
+        'score_architecture',
+        'score_texturing',
+        'score_ambience',
+        'score_lighting',
+        'score_gameplay',
+        'stat_comments',
+        'flag_locked'
     ];
     protected $casts = [
         'score_ambience' => 'decimal:2',
@@ -29,22 +38,23 @@ class VaultItemReview extends ModelWithExtraTypeInfo
         'comment_id',
     ];
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function vault_item()
+    public function vault_item(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Vault\VaultItem', 'item_id');
+        return $this->belongsTo(\App\Models\Vault\VaultItem::class, 'item_id');
     }
 
-    public function comment()
+    public function comment(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Comments\Comment');
+        return $this->belongsTo(\App\Models\Comments\Comment::class);
     }
 
-    public function getRating() {
+    public function getRating(): float
+    {
         return (
             $this->score_architecture +
             $this->score_texturing +
@@ -54,7 +64,8 @@ class VaultItemReview extends ModelWithExtraTypeInfo
         ) / 5;
     }
 
-    public function getStarRating() {
+    public function getStarRating(): int
+    {
         $r = ceil($this->getRating() / 2);
         return $r ? $r : 1;
     }
@@ -63,7 +74,7 @@ class VaultItemReview extends ModelWithExtraTypeInfo
      * Returns true if this review is editable by the current user.
      * @return bool
      */
-    public function isEditable()
+    public function isEditable(): bool
     {
         $user = Auth::user();
         return $user && ($user->id == $this->user_id || permission('VaultAdmin'));

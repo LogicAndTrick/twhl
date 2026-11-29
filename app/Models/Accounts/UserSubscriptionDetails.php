@@ -1,7 +1,9 @@
-<?php namespace App\Models\Accounts;
+<?php
 
-class UserSubscriptionDetails extends UserSubscription {
+namespace App\Models\Accounts;
 
+class UserSubscriptionDetails extends UserSubscription
+{
 	protected $table = 'user_subscription_details';
 	protected $casts = [
 		'is_own_article' => 'boolean',

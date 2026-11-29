@@ -1,6 +1,7 @@
 <?php namespace App\Models\Comments;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CommentArticle extends ModelWithExtraTypeInfo {
 
@@ -9,8 +10,8 @@ class CommentArticle extends ModelWithExtraTypeInfo {
         'stat_comments' => 'integer',
     ];
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 }

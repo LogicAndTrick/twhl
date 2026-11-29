@@ -1,14 +1,16 @@
-<?php namespace App\Models\Wiki;
+<?php
+
+namespace App\Models\Wiki;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class WikiObject extends ModelWithExtraTypeInfo {
-
-	//
+class WikiObject extends ModelWithExtraTypeInfo
+{
     protected $table = 'wiki_objects';
     protected $fillable = ['type_id', 'permission_id'];
-    public $visible = ['id','type_id','current_revision_id', 'permission_id','stat_comments', 'flag_locked','created_at','updated_at','current_revision','permission'];
+    public $visible = ['id', 'type_id', 'current_revision_id', 'permission_id', 'stat_comments', 'flag_locked', 'created_at', 'updated_at', 'current_revision', 'permission'];
     protected $casts = [
         'flag_locked' => 'boolean',
         'stat_comments' => 'integer',
@@ -19,34 +21,39 @@ class WikiObject extends ModelWithExtraTypeInfo {
 
     use SoftDeletes;
 
-    public function current_revision()
+    public function current_revision(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Wiki\WikiRevision', 'current_revision_id');
+        return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'current_revision_id');
     }
 
-    public function permission()
+    public function permission(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\Permission', 'permission_id');
+        return $this->belongsTo(\App\Models\Accounts\Permission::class, 'permission_id');
     }
 
-    public function commentsIsLocked() {
+    public function commentsIsLocked(): bool
+    {
         return $this->flag_locked;
     }
 
-    public function commentsCanAddMeta($meta) {
+    public function commentsCanAddMeta($meta): bool
+    {
         return true;
     }
 
-    public function canEdit() {
+    public function canEdit(): bool
+    {
         if (!$this->permission_id) return true;
         return permission('WikiCreate') && permission($this->permission->name);
     }
 
-    public function canDelete() {
+    public function canDelete(): bool
+    {
         return permission('WikiAdmin');
     }
 
-    public function isProtected() {
+    public function isProtected(): bool
+    {
         return !!$this->permission_id;
     }
 }

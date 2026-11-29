@@ -1,30 +1,62 @@
-<?php namespace App\Models\Competitions;
+<?php
+
+namespace App\Models\Competitions;
 
 use App\Models\ModelWithExtraTypeInfo;
 use App\Models\Scopes\CompetitionScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 
 #[ScopedBy(CompetitionScope::class)]
-class Competition extends ModelWithExtraTypeInfo {
-
+class Competition extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
 
     public $table = 'competitions';
     public $fillable = [
-        'status_id', 'type_id', 'judge_type_id', 'name',
-        'brief_text', 'brief_html', 'brief_attachment',
-        'open_date', 'close_date', 'voting_close_date',
-        'results_intro_text', 'results_intro_html', 'results_outro_text', 'results_outro_html'
+        'status_id',
+        'type_id',
+        'judge_type_id',
+        'name',
+        'brief_text',
+        'brief_html',
+        'brief_attachment',
+        'open_date',
+        'close_date',
+        'voting_close_date',
+        'results_intro_text',
+        'results_intro_html',
+        'results_outro_text',
+        'results_outro_html'
     ];
     public $visible = [
-        'id', 'status_id', 'type_id', 'judge_type_id', 'name', 'brief_text', 'brief_html', 'brief_attachment',
-        'open_date', 'close_date', 'voting_close_date', 'results_intro_text', 'results_intro_html', 'results_outro_text', 'results_outro_html',
-        'created_at', 'updated_at',
-        'status', 'type', 'judge_type'
+        'id',
+        'status_id',
+        'type_id',
+        'judge_type_id',
+        'name',
+        'brief_text',
+        'brief_html',
+        'brief_attachment',
+        'open_date',
+        'close_date',
+        'voting_close_date',
+        'results_intro_text',
+        'results_intro_html',
+        'results_outro_text',
+        'results_outro_html',
+        'created_at',
+        'updated_at',
+        'status',
+        'type',
+        'judge_type'
     ];
     protected $casts = [
         'close_date' => 'datetime',
@@ -35,47 +67,47 @@ class Competition extends ModelWithExtraTypeInfo {
         'voting_close_date'
     ];
 
-    public function engines()
+    public function engines(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Engine', 'competition_engines', 'competition_id', 'engine_id');
     }
 
-    public function judges()
+    public function judges(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Accounts\User', 'competition_judges', 'competition_id', 'user_id');
     }
 
-    public function restrictions()
+    public function restrictions(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Competitions\CompetitionRestriction', 'competition_rules', 'competition_id', 'restriction_id');
     }
 
-    public function entries()
+    public function entries(): HasMany
     {
         return $this->hasMany('App\Models\Competitions\CompetitionEntry', 'competition_id');
     }
 
-    public function results()
+    public function results(): HasMany
     {
         return $this->hasMany('App\Models\Competitions\CompetitionResult', 'competition_id');
     }
 
-    public function votes()
+    public function votes(): HasMany
     {
         return $this->hasMany('App\Models\Competitions\CompetitionEntryVote', 'competition_id');
     }
 
-    public function status()
+    public function status(): BelongsTo
     {
         return $this->belongsTo('App\Models\Competitions\CompetitionStatus', 'status_id');
     }
 
-    public function type()
+    public function type(): BelongsTo
     {
         return $this->belongsTo('App\Models\Competitions\CompetitionType', 'type_id');
     }
 
-    public function judge_type()
+    public function judge_type(): BelongsTo
     {
         return $this->belongsTo('App\Models\Competitions\CompetitionJudgeType', 'judge_type_id');
     }
@@ -83,7 +115,7 @@ class Competition extends ModelWithExtraTypeInfo {
     /**
      * @return Carbon
      */
-    public function getOpenTime()
+    public function getOpenTime(): Carbon
     {
         return $this->open_date;
     }
@@ -91,38 +123,39 @@ class Competition extends ModelWithExtraTypeInfo {
     /**
      * @return Carbon
      */
-    public function getCloseTime()
+    public function getCloseTime(): Carbon
     {
-        return $this->close_date->copy()->setTime(23,59,59);
+        return $this->close_date->copy()->setTime(23, 59, 59);
     }
 
     /**
      * @return Carbon
      */
-    public function getVotingOpenTime()
+    public function getVotingOpenTime(): Carbon
     {
         return $this->getEntryCloseTime()->addMinute()->second(0);
     }
 
     /**
-     * @return Carbon
+     * @return Carbon|null
      */
-    public function getVotingCloseTime()
+    public function getVotingCloseTime(): Carbon|null
     {
         if (!$this->voting_close_date) return null;
-        return $this->voting_close_date->copy()->setTime(23,59,59);
+        return $this->voting_close_date->copy()->setTime(23, 59, 59);
     }
 
     /**
      * @return Carbon
      */
-    public function getEntryCloseTime()
+    public function getEntryCloseTime(): Carbon
     {
         // People uploading or typing or whatever have a grace period of 1 hour
         return $this->getCloseTime()->addMinutes(60);
     }
 
-    public function getStatusText() {
+    public function getStatusText(): string
+    {
         if ($this->isClosed()) return 'Closed';
         if ($this->isDraft()) return 'Draft';
         if ($this->isJudging()) return 'Judging in Progress';
@@ -138,16 +171,42 @@ class Competition extends ModelWithExtraTypeInfo {
         return '';
     }
 
-    public function isDraft()   { return $this->status_id == CompetitionStatus::DRAFT;   }
-    public function isActive()  { return $this->status_id == CompetitionStatus::ACTIVE;  }
-    public function isVoting()  { return $this->status_id == CompetitionStatus::VOTING;  }
-    public function isJudging() { return $this->status_id == CompetitionStatus::JUDGING; }
-    public function isClosed()  { return $this->status_id == CompetitionStatus::CLOSED;  }
+    public function isDraft(): bool
+    {
+        return $this->status_id == CompetitionStatus::DRAFT;
+    }
 
-    public function isJudged() { return $this->judge_type_id != CompetitionJudgeType::COMMUNITY_VOTE; }
-    public function isVoted() { return $this->judge_type_id == CompetitionJudgeType::COMMUNITY_VOTE; }
+    public function isActive(): bool
+    {
+        return $this->status_id == CompetitionStatus::ACTIVE;
+    }
 
-    public function isOpen()
+    public function isVoting(): bool
+    {
+        return $this->status_id == CompetitionStatus::VOTING;
+    }
+
+    public function isJudging(): bool
+    {
+        return $this->status_id == CompetitionStatus::JUDGING;
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->status_id == CompetitionStatus::CLOSED;
+    }
+
+    public function isJudged(): bool
+    {
+        return $this->judge_type_id != CompetitionJudgeType::COMMUNITY_VOTE;
+    }
+
+    public function isVoted(): bool
+    {
+        return $this->judge_type_id == CompetitionJudgeType::COMMUNITY_VOTE;
+    }
+
+    public function isOpen(): bool
     {
         $now = Carbon::now();
         $open = $this->open_date;
@@ -155,7 +214,7 @@ class Competition extends ModelWithExtraTypeInfo {
         return $this->isActive() && $open <= $now && $close >= $now;
     }
 
-    public function isVotingOpen()
+    public function isVotingOpen(): bool
     {
         $now = Carbon::now();
         $open = $this->getVotingOpenTime();
@@ -163,7 +222,7 @@ class Competition extends ModelWithExtraTypeInfo {
         return $this->isVoting() && $open <= $now && $close >= $now;
     }
 
-    public function canEnter()
+    public function canEnter(): bool
     {
         $now = Carbon::now();
         $open = $this->getOpenTime();
@@ -174,7 +233,7 @@ class Competition extends ModelWithExtraTypeInfo {
             && $close >= $now;
     }
 
-    public function canVote()
+    public function canVote(): bool
     {
         // User must be able to vote and voting must be open
         if (!permission('CompetitionEnter') || !$this->isVotingOpen()) return false;
@@ -190,7 +249,8 @@ class Competition extends ModelWithExtraTypeInfo {
         return true;
     }
 
-    public function cantVoteReason() {
+    public function cantVoteReason(): string
+    {
         if (!Auth::user()) return 'You are not logged in.';
         if (!permission('CompetitionEnter')) return 'You do not have permission to interact with competitions.';
         if (!$this->isVotingOpen()) return 'Voting has closed for this competition';
@@ -202,12 +262,13 @@ class Competition extends ModelWithExtraTypeInfo {
         return 'Unknown';
     }
 
-    public function canJudge() {
+    public function canJudge(): bool
+    {
         if (permission('CompetitionAdmin')) return true;
         return $this->isJudging() && $this->judges->contains(Auth::user());
     }
 
-    public function hasRestriction($id)
+    public function hasRestriction(int $id): bool
     {
         foreach ($this->restrictions as $r) {
             if ($r->id == $id) return true;
@@ -215,7 +276,7 @@ class Competition extends ModelWithExtraTypeInfo {
         return false;
     }
 
-    public function hasRestrictionInGroup($id)
+    public function hasRestrictionInGroup(int $id): bool
     {
         foreach ($this->restrictions as $r) {
             if ($r->group_id == $id) return true;
@@ -223,7 +284,11 @@ class Competition extends ModelWithExtraTypeInfo {
         return false;
     }
 
-    public function getEntriesForResults() {
+    /**
+     * @return array<int, list<CompetitionEntry>>
+     */
+    public function getEntriesForResults(): array
+    {
         $entries = [0 => [], 1 => [], 2 => [], 3 => []];
         foreach ($this->entries as $entry) {
             $result = $this->results->where('entry_id', $entry->id)->first();
@@ -234,7 +299,11 @@ class Competition extends ModelWithExtraTypeInfo {
         return array_merge($entries[1], $entries[2], $entries[3], $entries[0]);
     }
 
-    public function getEntriesForWinners() {
+    /**
+     * @return array<int, list<CompetitionEntry>>
+     */
+    public function getEntriesForWinners(): array
+    {
         $entries = [1 => [], 2 => [], 3 => []];
         foreach ($this->entries as $entry) {
             $result = $this->results->where('entry_id', $entry->id)->first();
@@ -245,9 +314,13 @@ class Competition extends ModelWithExtraTypeInfo {
         return array_merge($entries[1], $entries[2], $entries[3]);
     }
 
-    public function getEntriesForJudging() {
+    /**
+     * @return array<int, CompetitionEntry>
+     */
+    public function getEntriesForJudging(): array
+    {
         $votes = $this->votes;
-        return Arr::sort($this->entries, function($e) use ($votes) {
+        return Arr::sort($this->entries, function ($e) use ($votes) {
             $count = 0;
             foreach ($votes as $v) {
                 if ($v->entry_id == $e->id) $count++;
@@ -256,7 +329,8 @@ class Competition extends ModelWithExtraTypeInfo {
         });
     }
 
-    public function countVotesFor($id) {
+    public function countVotesFor(int $id): int
+    {
         $count = 0;
         foreach ($this->votes as $v) {
             if ($v->entry_id == $id) $count++;

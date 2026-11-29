@@ -1718,7 +1718,7 @@ class ApiController extends Controller
         Validator::extend('valid_categories', function ($attribute, $value, $parameters) {
             return !preg_match('/\[cat:[^\r\n\]]*[^a-z0-9- _\'\r\n\]][^\r\n\]]*\]/i', $value);
         });
-        Validator::extend('invalid_title', function ($attribute, $value, $parameters) use ($obj, $rev) {
+        Validator::extend('invalid_title', function ($attribute, $value, $parameters) use ($obj) {
             if (WikiRevision::titleContainsDisallowedCharacters($value)) return false;
             return ($obj->type_id != WikiType::PAGE) ||
                 (substr($value, 0, 9) != 'category:' && substr($value, 0, 7) != 'upload:');

@@ -1,10 +1,15 @@
-<?php namespace App\Models\Competitions;
+<?php
+
+namespace App\Models\Competitions;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class CompetitionEntry extends ModelWithExtraTypeInfo {
-
+class CompetitionEntry extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
 
     public $table = 'competition_entries';
@@ -14,34 +19,33 @@ class CompetitionEntry extends ModelWithExtraTypeInfo {
         'is_hosted_externally' => 'boolean',
     ];
 
-    public function competition()
+    public function competition(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Competitions\Competition');
+        return $this->belongsTo(\App\Models\Competitions\Competition::class);
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function result()
+    public function result(): HasOne
     {
-        return $this->hasOne('App\Models\Competitions\CompetitionResult', 'entry_id');
+        return $this->hasOne(\App\Models\Competitions\CompetitionResult::class, 'entry_id');
     }
 
-    public function screenshots()
+    public function screenshots(): HasMany
     {
-        return $this->hasMany('App\Models\Competitions\CompetitionEntryScreenshot', 'entry_id');
+        return $this->hasMany(\App\Models\Competitions\CompetitionEntryScreenshot::class, 'entry_id');
     }
 
-    public function votes()
+    public function votes(): HasMany
     {
-        return $this->hasMany('App\Models\Competitions\CompetitionEntryVote', 'entry_id');
+        return $this->hasMany(\App\Models\Competitions\CompetitionEntryVote::class, 'entry_id');
     }
 
-    public function getLinkUrl()
+    public function getLinkUrl(): string
     {
-        return $this->is_hosted_externally ? $this->file_location : asset('uploads/competition/entries/'.$this->file_location);
+        return $this->is_hosted_externally ? $this->file_location : asset('uploads/competition/entries/' . $this->file_location);
     }
-
 }

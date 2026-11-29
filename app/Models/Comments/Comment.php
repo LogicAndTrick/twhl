@@ -2,6 +2,7 @@
 
 namespace App\Models\Comments;
 
+use App\Models\Accounts\User;
 use App\Models\Accounts\UserNotification;
 use App\Models\Accounts\UserSubscription;
 use App\Models\Journal;
@@ -15,18 +16,20 @@ use App\Models\Wiki\WikiObject;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
 use DB;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Comment extends ModelWithExtraTypeInfo
 {
+    const string NEWS = 'n';
+    const string JOURNAL = 'j';
+    const string VAULT = 'v';
+    const string REVIEW = 'r';
+    const string POLL = 'p';
+    const string WIKI = 'w';
 
-    const NEWS = 'n';
-    const JOURNAL = 'j';
-    const VAULT = 'v';
-    const REVIEW = 'r';
-    const POLL = 'p';
-    const WIKI = 'w';
-
-    public static function getSubscription($user, $article_type, $article_id, $clear = false)
+    public static function getSubscription(User|null $user, string $article_type, int $article_id, bool $clear = false): UserSubscription|null
     {
         if (!$user || !$user->id) return null;
 
@@ -48,42 +51,42 @@ class Comment extends ModelWithExtraTypeInfo
     public $visible = ['id', 'user_id', 'article_id', 'article_type', 'content_text', 'content_html', 'created_at', 'updated_at', 'comment_metas', 'user'];
     protected $with = ['reactions'];
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User', 'user_id', 'id');
+        return $this->belongsTo(\App\Models\Accounts\User::class, 'user_id', 'id');
     }
 
-    public function comment_metas()
+    public function comment_metas(): HasMany
     {
-        return $this->hasMany('App\Models\Comments\CommentMeta', 'comment_id', 'id');
+        return $this->hasMany(\App\Models\Comments\CommentMeta::class, 'comment_id', 'id');
     }
 
-    public function reactions()
+    public function reactions(): HasMany
     {
         return $this->hasMany(Reaction::class, 'entity_id')->withAttributes(['entity_type' => Reaction::COMMENT]);
     }
 
-    public function hasRating()
+    public function hasRating(): bool
     {
         return $this->getMeta(CommentMeta::RATING) != null;
     }
 
-    public function getRating()
+    public function getRating(): int
     {
         return intval($this->getMeta(CommentMeta::RATING));
     }
 
-    public function hasTemplate()
+    public function hasTemplate(): bool
     {
         return $this->getMeta(CommentMeta::TEMPLATE) != null;
     }
 
-    public function getTemplate()
+    public function getTemplate(): string|null
     {
         return $this->getMeta(CommentMeta::TEMPLATE);
     }
 
-    public function getTemplateArticleObject()
+    public function getTemplateArticleObject(): VaultItemReview|null
     {
         $d = $this->getMeta(CommentMeta::TEMPLATE_ARTICLE_ID);
         $t = $this->getMeta(CommentMeta::TEMPLATE_ARTICLE_TYPE);
@@ -97,7 +100,7 @@ class Comment extends ModelWithExtraTypeInfo
         return null;
     }
 
-    public function getRatingStars()
+    public function getRatingStars(): array
     {
         $score = $this->getRating();
         $rounded = ceil($score * 2) / 2; // Round up to closest 0.5
@@ -115,7 +118,7 @@ class Comment extends ModelWithExtraTypeInfo
         return $stars;
     }
 
-    private function getMeta($type)
+    private function getMeta(string $type): string|null
     {
         foreach ($this->comment_metas as $meta) {
             if ($meta->key == $type) return $meta->value;
@@ -123,7 +126,7 @@ class Comment extends ModelWithExtraTypeInfo
         return null;
     }
 
-    public function getArticle()
+    public function getArticle(): News|Journal|VaultItem|VaultItemReview|Poll|WikiObject
     {
         switch ($this->article_type) {
             case Comment::NEWS:
@@ -143,7 +146,7 @@ class Comment extends ModelWithExtraTypeInfo
         }
     }
 
-    public function getArticleTypeDescription()
+    public function getArticleTypeDescription(): string
     {
         switch ($this->article_type) {
             case Comment::NEWS:
@@ -163,7 +166,7 @@ class Comment extends ModelWithExtraTypeInfo
         }
     }
 
-    public function getArticleUrl()
+    public function getArticleUrl(): string
     {
         switch ($this->article_type) {
             case Comment::NEWS:
@@ -183,7 +186,7 @@ class Comment extends ModelWithExtraTypeInfo
         }
     }
 
-    public function getArticleTitle($article)
+    public function getArticleTitle(News|Journal|VaultItem|VaultItemReview|Poll|WikiObject $article): string
     {
         $title = '';
         switch ($this->article_type) {
@@ -208,7 +211,7 @@ class Comment extends ModelWithExtraTypeInfo
         return $title;
     }
 
-    public static function canCreate($type)
+    public static function canCreate(string $type): bool
     {
         // User must be logged in
         $user = Auth::user();
@@ -241,11 +244,11 @@ class Comment extends ModelWithExtraTypeInfo
     }
 
     /**
-     * @param array $comments All the comments in the article. If null, the list will be fetched from the database.
+     * @param Collection<Comment>|null $comments All the comments in the article. If null, the list will be fetched from the database.
      * @throws \Exception
      * @return bool
      */
-    public function isEditable($comments = null)
+    public function isEditable(Collection|null $comments = null): bool
     {
 
         // Templated comments can't be changed by anybody else
@@ -297,7 +300,7 @@ class Comment extends ModelWithExtraTypeInfo
         return false;
     }
 
-    public function isDeletable()
+    public function isDeletable(): bool
     {
 
         // Templated comments can't be changed by anybody else

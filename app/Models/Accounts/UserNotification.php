@@ -5,18 +5,18 @@ namespace App\Models\Accounts;
 use App\Models\Comments\Comment;
 use App\Models\ModelWithExtraTypeInfo;
 use DB;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserNotification extends ModelWithExtraTypeInfo
 {
-
-    const WIKI_OBJECT = 'wo';
-    const WIKI_REVISION = 'wr';
-    const FORUM_THREAD = 'ft';
-    const VAULT_CATEGORY = 'vc';
-    const VAULT_ITEM = 'vi';
-    const NEWS = 'ns';
-    const JOURNAL = 'jn';
-    const POLL = 'po';
+    const string WIKI_OBJECT = 'wo';
+    const string WIKI_REVISION = 'wr';
+    const string FORUM_THREAD = 'ft';
+    const string VAULT_CATEGORY = 'vc';
+    const string VAULT_ITEM = 'vi';
+    const string NEWS = 'ns';
+    const string JOURNAL = 'jn';
+    const string POLL = 'po';
 
     protected $table = 'user_notifications';
     protected $fillable = ['user_id', 'article_type', 'article_id', 'is_unread', 'is_processed', 'stat_hits'];
@@ -31,7 +31,7 @@ class UserNotification extends ModelWithExtraTypeInfo
     ];
     protected $appends = ['type_description', 'link'];
 
-    public function getTypeDescriptionAttribute()
+    public function getTypeDescriptionAttribute(): string
     {
         switch ($this->article_type) {
             case UserSubscription::WIKI_OBJECT:
@@ -55,7 +55,7 @@ class UserNotification extends ModelWithExtraTypeInfo
         }
     }
 
-    public function getLinkAttribute()
+    public function getLinkAttribute(): string
     {
         $link = '';
         $bookmark = '';
@@ -106,22 +106,22 @@ class UserNotification extends ModelWithExtraTypeInfo
         return $link . $bookmark;
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function wiki_revision()
+    public function wiki_revision(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Wiki\WikiRevision', 'article_id', 'id');
+        return $this->belongsTo(\App\Models\Wiki\WikiRevision::class, 'article_id', 'id');
     }
 
-    public function forum_thread()
+    public function forum_thread(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Forums\ForumThread', 'article_id', 'id');
+        return $this->belongsTo(\App\Models\Forums\ForumThread::class, 'article_id', 'id');
     }
 
-    public static function GetTypeFromCommentType($comment_type)
+    public static function GetTypeFromCommentType(string $comment_type): string|null
     {
         switch ($comment_type) {
             case Comment::NEWS:
@@ -142,12 +142,12 @@ class UserNotification extends ModelWithExtraTypeInfo
     /**
      * Add a notification to all subscribers
      *
-     * @param $notifying_user_id int The user who created the post. They will not be notified.
-     * @param $article_type string The article type
-     * @param $article_id int The article id
-     * @param $post_id int The post id
+     * @param int $notifying_user_id The user who created the post. They will not be notified.
+     * @param string $article_type The article type
+     * @param int $article_id The article id
+     * @param int $post_id The post id
      */
-    public static function AddNotification($notifying_user_id, $article_type, $article_id, $post_id)
+    public static function AddNotification(int $notifying_user_id, string $article_type, int $article_id, int $post_id): void
     {
         $type = $article_type;
         $id = $article_id;
@@ -186,7 +186,7 @@ class UserNotification extends ModelWithExtraTypeInfo
      * @param int $article_id The article id
      * @param int|null $post_id The post id
      */
-    public static function AddMentionNotifications(array $user_ids, string $article_type, int $article_id, int|null $post_id)
+    public static function AddMentionNotifications(array $user_ids, string $article_type, int $article_id, int|null $post_id): void
     {
         $type = $article_type;
         $id = $article_id;

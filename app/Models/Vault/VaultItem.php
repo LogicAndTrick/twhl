@@ -1,37 +1,79 @@
-<?php namespace App\Models\Vault;
+<?php
+
+namespace App\Models\Vault;
 
 use App\Models\Comments\CommentMeta;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageThread;
-use App\Models\Messages\MessageThreadUser;
-use App\Models\Messages\MessageUser;
 use App\Models\ModelWithExtraTypeInfo;
 use App\Models\Reactions\Reaction;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 
-class VaultItem extends ModelWithExtraTypeInfo {
-
+class VaultItem extends ModelWithExtraTypeInfo
+{
     use SoftDeletes;
 
     public $table = 'vault_items';
     public $fillable = [
-        'user_id', 'engine_id', 'game_id', 'category_id', 'type_id', 'license_id',
-        'name', 'content_text', 'content_html',
-        'is_hosted_externally', 'file_location', 'file_size', 'link_broken',
-        'flag_notify', 'flag_ratings',
-        'stat_views', 'stat_downloads', 'stat_ratings', 'stat_comments', 'stat_average_rating', 'version'
+        'user_id',
+        'engine_id',
+        'game_id',
+        'category_id',
+        'type_id',
+        'license_id',
+        'name',
+        'content_text',
+        'content_html',
+        'is_hosted_externally',
+        'file_location',
+        'file_size',
+        'link_broken',
+        'flag_notify',
+        'flag_ratings',
+        'stat_views',
+        'stat_downloads',
+        'stat_ratings',
+        'stat_comments',
+        'stat_average_rating',
+        'version'
     ];
     public $visible = [
-        'id', 'user_id', 'engine_id', 'game_id', 'category_id', 'type_id', 'license_id',
-        'name', 'content_text', 'content_html',
-        'is_hosted_externally', 'file_location', 'file_size', 'link_broken',
+        'id',
+        'user_id',
+        'engine_id',
+        'game_id',
+        'category_id',
+        'type_id',
+        'license_id',
+        'name',
+        'content_text',
+        'content_html',
+        'is_hosted_externally',
+        'file_location',
+        'file_size',
+        'link_broken',
         'flag_ratings',
-        'stat_views', 'stat_downloads', 'stat_ratings', 'stat_comments', 'stat_average_rating',
-        'created_at', 'updated_at',
-        'vault_screenshots', 'user', 'engine', 'game', 'license', 'vault_category', 'vault_type', 'vault_includes', 'vault_item_reviews', 'motms'
+        'stat_views',
+        'stat_downloads',
+        'stat_ratings',
+        'stat_comments',
+        'stat_average_rating',
+        'created_at',
+        'updated_at',
+        'vault_screenshots',
+        'user',
+        'engine',
+        'game',
+        'license',
+        'vault_category',
+        'vault_type',
+        'vault_includes',
+        'vault_item_reviews',
+        'motms'
     ];
     protected $casts = [
         'file_size' => 'integer',
@@ -46,64 +88,64 @@ class VaultItem extends ModelWithExtraTypeInfo {
     ];
     protected $with = ['reactions'];
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function engine()
+    public function engine(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Engine');
+        return $this->belongsTo(\App\Models\Engine::class);
     }
 
-    public function game()
+    public function game(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Game');
+        return $this->belongsTo(\App\Models\Game::class);
     }
 
-    public function license()
+    public function license(): BelongsTo
     {
-        return $this->belongsTo('App\Models\License');
+        return $this->belongsTo(\App\Models\License::class);
     }
 
-    public function vault_category()
+    public function vault_category(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Vault\VaultCategory', 'category_id');
+        return $this->belongsTo(\App\Models\Vault\VaultCategory::class, 'category_id');
     }
 
-    public function vault_type()
+    public function vault_type(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Vault\VaultType', 'type_id');
+        return $this->belongsTo(\App\Models\Vault\VaultType::class, 'type_id');
     }
 
-    public function vault_item_includes()
+    public function vault_item_includes(): HasMany
     {
-        return $this->hasMany('App\Models\Vault\VaultItemInclude', 'item_id');
+        return $this->hasMany(\App\Models\Vault\VaultItemInclude::class, 'item_id');
     }
 
-    public function vault_includes()
+    public function vault_includes(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Vault\VaultInclude', 'vault_item_includes', 'item_id', 'include_id');
+        return $this->belongsToMany(\App\Models\Vault\VaultInclude::class, 'vault_item_includes', 'item_id', 'include_id');
     }
 
-    public function vault_screenshots()
+    public function vault_screenshots(): HasMany
     {
-        return $this->hasMany('App\Models\Vault\VaultScreenshot', 'item_id');
+        return $this->hasMany(\App\Models\Vault\VaultScreenshot::class, 'item_id');
     }
 
-    public function vault_item_reviews()
+    public function vault_item_reviews(): HasMany
     {
-        return $this->hasMany('App\Models\Vault\VaultItemReview', 'item_id');
+        return $this->hasMany(\App\Models\Vault\VaultItemReview::class, 'item_id');
     }
 
-    public function motms()
+    public function motms(): HasMany
     {
-        return $this->hasMany('App\Models\Vault\Motm', 'item_id');
+        return $this->hasMany(\App\Models\Vault\Motm::class, 'item_id');
     }
 
-    public function reactions()
+    public function reactions(): HasMany
     {
-        return $this->hasMany(Reaction::class, 'entity_id')->withAttributes([ 'entity_type' => Reaction::VAULT_ITEM ]);
+        return $this->hasMany(\App\Models\Reactions\Reaction::class, 'entity_id')->withAttributes(['entity_type' => Reaction::VAULT_ITEM]);
     }
 
     public function hasPrimaryScreenshot()
@@ -113,12 +155,11 @@ class VaultItem extends ModelWithExtraTypeInfo {
 
     public function getPrimaryScreenshot()
     {
-        $pri = Arr::first($this->vault_screenshots, function($x, $i) {
+        $pri = Arr::first($this->vault_screenshots, function ($x, $i) {
             return $x->is_primary > 0;
         });
         if (!$pri && $this->vault_screenshots->count() > 0) $pri = $this->vault_screenshots[0];
         return $pri;
-
     }
 
     public function getThumbnailAsset()
@@ -140,13 +181,13 @@ class VaultItem extends ModelWithExtraTypeInfo {
     public function getDownloadUrl()
     {
         if ($this->is_hosted_externally) return $this->file_location;
-        else return Storage::cloud()->url('uploads/vault/items/'.$this->file_location) . '?v=' . $this->version;
+        else return Storage::cloud()->url('uploads/vault/items/' . $this->file_location) . '?v=' . $this->version;
     }
 
     public function getServerFilePath()
     {
         if ($this->is_hosted_externally) return '';
-        else return public_path('uploads/vault/items/'.$this->file_location);
+        else return public_path('uploads/vault/items/' . $this->file_location);
     }
 
     public function getRatingStars()
@@ -201,11 +242,13 @@ class VaultItem extends ModelWithExtraTypeInfo {
         return $user && ($user->id != $this->user_id && permission('VaultCreate'));
     }
 
-    public function commentsIsLocked() {
+    public function commentsIsLocked()
+    {
         return false;
     }
 
-    public function commentsCanAddMeta($meta) {
+    public function commentsCanAddMeta(string $meta)
+    {
         if (!Auth::check() || Auth::user()->id == $this->user_id) return false;
 
         switch ($meta) {

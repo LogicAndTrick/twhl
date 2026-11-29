@@ -1,4 +1,6 @@
-<?php namespace App\Models\Accounts;
+<?php
+
+namespace App\Models\Accounts;
 
 use App\Models\Comments\Comment;
 use App\Models\Messages\MessageUser;
@@ -12,26 +14,50 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use DB;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
 
-class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, CanResetPasswordContract {
+class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, CanResetPasswordContract
+{
+    use Notifiable, Authenticatable, CanResetPassword, SoftDeletes;
 
-	use Notifiable, Authenticatable, CanResetPassword, SoftDeletes;
+    const string DEFINITELY_OBLITERATE_THIS_USER = '79aaca79215e23a4e0c99cdaf96aeb9aa111becadb88b23b00e2b96f32c9ed90';
+    const string DEFINITELY_REMOVE_THIS_USER = '6675a05fc096806fa52ed720baea105acb2cbf30732f5ee0a967f89d7a72dcf5';
 
-    const DEFINITELY_OBLITERATE_THIS_USER = '79aaca79215e23a4e0c99cdaf96aeb9aa111becadb88b23b00e2b96f32c9ed90';
-    const DEFINITELY_REMOVE_THIS_USER = '6675a05fc096806fa52ed720baea105acb2cbf30732f5ee0a967f89d7a72dcf5';
-
-	protected $table = 'users';
-	protected $fillable = [
-        'name', 'email', 'password', 'legacy_password',
-        'show_email', 'timezone',
-        'avatar_custom', 'avatar_file',
-        'title_custom', 'title_text',
-        'info_name', 'info_pronouns', 'info_website', 'info_occupation', 'info_interests', 'info_location', 'info_languages', 'info_steam_profile', 'info_birthday', 'info_biography_text', 'info_biography_html',
-        'skill_map', 'skill_model', 'skill_code', 'skill_music', 'skill_voice', 'skill_animate', 'skill_texture'
+    protected $table = 'users';
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'legacy_password',
+        'show_email',
+        'timezone',
+        'avatar_custom',
+        'avatar_file',
+        'title_custom',
+        'title_text',
+        'info_name',
+        'info_pronouns',
+        'info_website',
+        'info_occupation',
+        'info_interests',
+        'info_location',
+        'info_languages',
+        'info_steam_profile',
+        'info_birthday',
+        'info_biography_text',
+        'info_biography_html',
+        'skill_map',
+        'skill_model',
+        'skill_code',
+        'skill_music',
+        'skill_voice',
+        'skill_animate',
+        'skill_texture'
     ];
-	protected $hidden = ['password', 'remember_token'];
-    public $visible = [ 'id', 'name', 'avatar_custom', 'avatar_file', 'title_custom', 'title_text', 'avatar_full', 'avatar_small', 'avatar_inline', 'last_login_time', 'last_access_time' ];
+    protected $hidden = ['password', 'remember_token'];
+    public $visible = ['id', 'name', 'avatar_custom', 'avatar_file', 'title_custom', 'title_text', 'avatar_full', 'avatar_small', 'avatar_inline', 'last_login_time', 'last_access_time'];
     protected $casts = [
         'avatar_custom' => 'boolean',
         'info_birthday' => 'integer',
@@ -68,72 +94,89 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         'last_login_time',
         'remember_token',
     ];
-    protected $attributes = [ 'avatar_file' => 'user_noavatar1.png' ];
+    protected $attributes = ['avatar_file' => 'user_noavatar1.png'];
 
     protected $appends = ['avatar_full', 'avatar_small', 'avatar_inline', 'info_birthday_formatted'];
 
-    public function posts()
+    public function posts(): HasMany
     {
-        return $this->hasMany('App\Models\Forums\ForumPost');
+        return $this->hasMany(\App\Models\Forums\ForumPost::class);
     }
 
-    public function name_histories()
+    public function name_histories(): HasMany
     {
-        return $this->hasMany('App\Models\Accounts\UserNameHistory');
+        return $this->hasMany(\App\Models\Accounts\UserNameHistory::class);
     }
 
-    public function api_keys()
+    public function api_keys(): HasMany
     {
-        return $this->hasMany('App\Models\Accounts\ApiKey');
+        return $this->hasMany(\App\Models\Accounts\ApiKey::class);
     }
 
-    public function getPreviousAliases()
+    /**
+     * @return list<string>
+     */
+    public function getPreviousAliases(): array
     {
         $ret = [];
-        foreach ($this->name_histories->sortByDesc(function($x) { return $x->created_at; }) as $nh) {
+        foreach (
+            $this->name_histories->sortByDesc(function ($x) {
+                return $x->created_at;
+            }) as $nh
+        ) {
             if ($this->name != $nh->name && array_search($nh->name, $ret) === false) $ret[] = $nh->name;
         }
         return $ret;
     }
 
-    public function unreadPrivateMessageCount()
+    public function unreadPrivateMessageCount(): int
     {
         return MessageUser::where('user_id', '=', $this->id)
-                    ->where('is_unread', '=', true)
-                    ->count();
-
+            ->where('is_unread', '=', true)
+            ->count();
     }
 
-    public function unreadNotificationCount()
+    public function unreadNotificationCount(): int
     {
         return UserNotification::whereUserId($this->id)->whereIsUnread(true)->sum('stat_hits');
     }
 
-    public function deleteAvatar() {
+    public function deleteAvatar(): void
+    {
         if ($this->avatar_custom) {
-            if (is_file(public_path('uploads/avatars/full/'.$this->avatar_file)))
-                unlink(public_path('uploads/avatars/full/'.$this->avatar_file));
-            if (is_file(public_path('uploads/avatars/small/'.$this->avatar_file)))
-                unlink(public_path('uploads/avatars/small/'.$this->avatar_file));
-            if (is_file(public_path('uploads/avatars/inline/'.$this->avatar_file)))
-                unlink(public_path('uploads/avatars/inline/'.$this->avatar_file));
+            if (is_file(public_path('uploads/avatars/full/' . $this->avatar_file)))
+                unlink(public_path('uploads/avatars/full/' . $this->avatar_file));
+            if (is_file(public_path('uploads/avatars/small/' . $this->avatar_file)))
+                unlink(public_path('uploads/avatars/small/' . $this->avatar_file));
+            if (is_file(public_path('uploads/avatars/inline/' . $this->avatar_file)))
+                unlink(public_path('uploads/avatars/inline/' . $this->avatar_file));
         }
         $this->avatar_custom = false;
         $this->avatar_file = 'user_noavatar1.png';
     }
 
-    public function getAvatarUrl($type = 'full')
+    public function getAvatarUrl($type = 'full'): string
     {
         $f = '/avatars/' . $type . '/' . $this->avatar_file;
         $l = $this->avatar_custom ? 'uploads' : 'images';
-        return asset($l.$f);
+        return asset($l . $f);
     }
 
-    public function getAvatarFullAttribute() { return $this->getAvatarUrl('full'); }
-    public function getAvatarSmallAttribute() { return $this->getAvatarUrl('small'); }
-    public function getAvatarInlineAttribute() { return $this->getAvatarUrl('inline'); }
+    public function getAvatarFullAttribute(): string
+    {
+        return $this->getAvatarUrl('full');
+    }
+    public function getAvatarSmallAttribute(): string
+    {
+        return $this->getAvatarUrl('small');
+    }
+    public function getAvatarInlineAttribute(): string
+    {
+        return $this->getAvatarUrl('inline');
+    }
 
-    public function getInfoBirthdayFormattedAttribute() {
+    public function getInfoBirthdayFormattedAttribute(): string
+    {
         $val = $this->info_birthday;
         if ($val == 0) return '';
         $d = $val % 100;
@@ -141,27 +184,29 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         return str_pad(strval($d), 2, '0', STR_PAD_LEFT) . '/' . str_pad(strval($m), 2, '0', STR_PAD_LEFT);
     }
 
-    public function setInfoBirthdayFormattedAttribute($value) {
+    public function setInfoBirthdayFormattedAttribute(string $value): void
+    {
         if (preg_match('%(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[012])%m', $value, $regs)) {
-        	$this->info_birthday = intval($regs[2] . $regs[1]);
+            $this->info_birthday = intval($regs[2] . $regs[1]);
         } else {
             $this->info_birthday = 0;
         }
     }
 
-    public function permissions()
+    public function permissions(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Accounts\Permission', 'user_permissions');
+        return $this->belongsToMany(\App\Models\Accounts\Permission::class, 'user_permissions');
     }
 
-    public function hasPermission($name)
+    public function hasPermission(string $name): bool
     {
-        return count($this->permissions->filter(function($p) use ($name) {
+        return count($this->permissions->filter(function ($p) use ($name) {
             return $p->name == $name;
         })) > 0;
     }
 
-    public function hasSkills() {
+    public function hasSkills(): bool
+    {
         return $this->skill_map
             || $this->skill_model
             || $this->skill_code
@@ -171,7 +216,11 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
             || $this->skill_texture;
     }
 
-    public function getSkills() {
+    /**
+     * @return list<string>
+     */
+    public function getSkills(): array
+    {
         $skills = [];
         if ($this->skill_map) $skills[] = 'Mapping';
         if ($this->skill_model) $skills[] = 'Modelling';
@@ -183,7 +232,8 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         return $skills;
     }
 
-    public function getClasses() {
+    public function getClasses(): string
+    {
         $curr = Auth::user();
         if ($curr && $this->id == $curr->id) {
             return '';
@@ -197,10 +247,10 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
 
     /**
      * Remove this user, which will delete MOST content they have ever posted, and anonymise the rest.
-     * @param $confirmation string If this value doesn't equal User::DEFINITELY_REMOVE_THIS_USER, the user will not be removed
+     * @param string $confirmation If this value doesn't equal User::DEFINITELY_REMOVE_THIS_USER, the user will not be removed
      * @return bool True if the user is removed, false otherwise
      */
-    public function remove($confirmation)
+    public function remove(string $confirmation): bool
     {
         if ($confirmation != User::DEFINITELY_REMOVE_THIS_USER) return false;
 
@@ -251,7 +301,7 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
             skill_map = 0, skill_model = 0, skill_code = 0, skill_music = 0, skill_voice = 0, skill_animate = 0, skill_texture = 0,
             stat_forum_posts = 0, stat_shouts = 0, stat_vault_items = 0, stat_journals = 0, stat_comments = 0
             WHERE id = ?
-        ", [ 'User#'.$id, $id.'@removed', $id ]);
+        ", ['User#' . $id, $id . '@removed', $id]);
 
         // Fix any statistics that were messed up by deleting the comments
         $comments = Comment::onlyTrashed()->whereUserId($id)->get();
@@ -265,10 +315,10 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
     /**
      * Obliterate this user, which will delete ALL content they have ever posted.
      * It will also PERMANENTLY ban them by IP address.
-     * @param $confirmation string If this value doesn't equal User::DEFINITELY_OBLITERATE_THIS_USER, the user will not be obliterated
+     * @param string $confirmation If this value doesn't equal User::DEFINITELY_OBLITERATE_THIS_USER, the user will not be obliterated
      * @return bool True if the user is obliterated, false otherwise
      */
-    public function obliterate($confirmation)
+    public function obliterate(string $confirmation): bool
     {
         if ($confirmation != User::DEFINITELY_OBLITERATE_THIS_USER) return false;
 

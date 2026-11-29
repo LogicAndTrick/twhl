@@ -1,20 +1,23 @@
-<?php namespace App\Models\Accounts;
+<?php
+
+namespace App\Models\Accounts;
 
 use App\Models\ModelWithExtraTypeInfo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class UserPermission extends ModelWithExtraTypeInfo {
-
+class UserPermission extends ModelWithExtraTypeInfo
+{
     protected $table = 'user_permissions';
-    protected $fillable = [ 'user_id', 'permission_id' ];
+    protected $fillable = ['user_id', 'permission_id'];
     public $timestamps = false;
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public function permission()
+    public function permission(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\Permission');
+        return $this->belongsTo(\App\Models\Accounts\Permission::class);
     }
 }

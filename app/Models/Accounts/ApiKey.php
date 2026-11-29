@@ -1,33 +1,27 @@
-<?php namespace App\Models\Accounts;
+<?php
 
-use App\Models\Comments\Comment;
-use App\Models\Messages\MessageUser;
+namespace App\Models\Accounts;
+
 use App\Models\ModelWithExtraTypeInfo;
-use App\Models\Wiki\WikiRevision;
 use Carbon\Carbon;
-use Illuminate\Auth\Authenticatable;
-use Illuminate\Auth\Passwords\CanResetPassword;
-use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
-use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use DB;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-class ApiKey extends ModelWithExtraTypeInfo {
-
-	protected $table = 'api_keys';
-	protected $fillable = [ 'user_id', 'key', 'app', 'ip' ];
-    public $visible = [ 'user_id', 'key', 'app', 'created_at' ];
+class ApiKey extends ModelWithExtraTypeInfo
+{
+    protected $table = 'api_keys';
+    protected $fillable = ['user_id', 'key', 'app', 'ip'];
+    public $visible = ['user_id', 'key', 'app', 'created_at'];
     protected $nullable = [
         'ip',
     ];
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Accounts\User');
+        return $this->belongsTo(\App\Models\Accounts\User::class);
     }
 
-    public static function GenerateKey($user_id)
+    public static function GenerateKey(int $user_id): string
     {
         $now = Carbon::now();
         $key = Str::random(60);

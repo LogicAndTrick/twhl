@@ -3,11 +3,7 @@
 namespace App\Listeners;
 
 use App\Events\WikiTitleRenamed;
-use App\Models\Wiki\WikiRevision;
 use App\Models\Wiki\WikiRevisionMeta;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Str;
 
 class UpdateWikiTitleLinks
 {
