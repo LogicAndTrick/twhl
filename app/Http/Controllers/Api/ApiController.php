@@ -578,7 +578,7 @@ class ApiController extends Controller
         }
         $info = ['type' => $type];
         if ($format) $info['format'] = $format;
-        if ($model->isNullable($property)) return ['anyOf' => [$info, ['type' => 'null']]];
+        if ($model->isNullable($property)) return ['oneOf' => [$info, ['type' => 'null']]];
         return $info;
     }
 
@@ -592,7 +592,7 @@ class ApiController extends Controller
             if ($relation instanceof Relation) {
                 $ref = '#/components/schemas/' . class_basename($relation->getRelated());
                 if ($relation instanceof BelongsTo || $relation instanceof HasOne) {
-                    return ['anyOf' => [['$ref' => $ref], ['type' => 'null']]];
+                    return ['oneOf' => [['$ref' => $ref], ['type' => 'null']]];
                 }
                 if ($relation instanceof BelongsToMany || $relation instanceof HasMany) {
                     return [
@@ -601,7 +601,7 @@ class ApiController extends Controller
                     ];
                 }
                 // Unrecognized relation type, could be any object or array of objects
-                return ['anyOf' => [['type' => 'array'], ['type' => 'null'], ['type' => 'object']]];
+                return ['oneOf' => [['type' => 'array'], ['type' => 'null'], ['type' => 'object']]];
             }
         }
         return null;
@@ -632,12 +632,15 @@ class ApiController extends Controller
                 $props[$prop] = $this->getRelationTypeInfo($obj, $prop);
                 if (!$props[$prop]) {
                     $props[$prop] = $this->getAttributeTypeInfo($obj, $prop);
-                    $required[] = $prop;
+                    if (!$obj->isNullable($prop)) {
+                        $required[] = $prop;
+                    }
                 }
             }
             $objectSchemas[$name] = [
                 'type' => 'object',
                 'properties' => count($props) == 0 ? new \stdClass() : $props,
+                'additionalProperties' => false
             ];
             if ($required) {
                 $objectSchemas[$name]['required'] = $required;
