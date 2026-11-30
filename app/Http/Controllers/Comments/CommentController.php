@@ -85,7 +85,7 @@ class CommentController extends Controller
         else $bookmark .= '-' . $comment->id;
 
         $str = $url;
-        $str = str_ireplace('{id}', $comment->article_id, $str);
+        $str = str_ireplace('{id}', (string) $comment->article_id, $str);
         $str = str_ireplace('{bookmark}', $bookmark, $str);
         return $str;
     }
@@ -307,6 +307,8 @@ class CommentController extends Controller
         return redirect($this->replaceUrlVars($config['redirect'], $comment));
     }
 
+    /*
+    // not implemented
     public function getRestore(int $id)
     {
         $comment = Comment::with(['user'])->onlyTrashed()->findOrFail($id);
@@ -334,4 +336,5 @@ class CommentController extends Controller
 
         return redirect($this->replaceUrlVars($config['redirect'], $comment));
     }
+    */
 }

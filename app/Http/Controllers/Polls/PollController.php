@@ -170,6 +170,8 @@ class PollController extends Controller
         return redirect('poll/index');
     }
 
+    /*
+    // not implemented
     public function getRestore(int $id)
     {
         $poll = Poll::onlyTrashed()->findOrFail($id);
@@ -185,4 +187,5 @@ class PollController extends Controller
         $poll->restore();
         return redirect('poll/view/' . $id);
     }
+    */
 }

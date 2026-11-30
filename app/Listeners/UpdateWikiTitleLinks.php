@@ -38,15 +38,15 @@ class UpdateWikiTitleLinks
             $rev = $m->wiki_revision;
             $text = $rev->content_text;
 
-            $text = preg_replace_callback('/\[file:' . preg_quote($oldTitle) . '(?:(\|[^\]]*?))?\]/im', function ($groups) use ($newTitle) {
+            $text = preg_replace_callback('/\[file:' . preg_quote($oldTitle, '/') . '(?:(\|[^\]]*?))?\]/im', function ($groups) use ($newTitle) {
                 return '[file:' . $newTitle . (isset($groups[1]) ? $groups[1] : '') . ']';
             }, $text);
 
-            $text = preg_replace_callback('/\[\[' . preg_quote($oldTitle) . '(?:(\|[^\]]*?))?\]\]/im', function ($groups) use ($newTitle) {
+            $text = preg_replace_callback('/\[\[' . preg_quote($oldTitle, '/') . '(?:(\|[^\]]*?))?\]\]/im', function ($groups) use ($newTitle) {
                 return '[[' . $newTitle . (isset($groups[1]) ? $groups[1] : '') . ']]';
             }, $text);
 
-            $text = preg_replace_callback('/\[\[upload:' . preg_quote($oldTitle) . '(?:(\|[^\]]*?))?\]\]/im', function ($groups) use ($newTitle) {
+            $text = preg_replace_callback('/\[\[upload:' . preg_quote($oldTitle, '/') . '(?:(\|[^\]]*?))?\]\]/im', function ($groups) use ($newTitle) {
                 return '[[upload:' . $newTitle . (isset($groups[1]) ? $groups[1] : '') . ']]';
             }, $text);
 

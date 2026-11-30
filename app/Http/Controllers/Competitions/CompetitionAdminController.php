@@ -196,6 +196,8 @@ class CompetitionAdminController extends Controller
         return redirect('competition/brief/' . $comp->id);
     }
 
+    /*
+    // not implemented
     public function getDelete(int $id)
     {
         $comp = Competition::findOrFail($id);
@@ -211,4 +213,5 @@ class CompetitionAdminController extends Controller
             'comp' => $comp
         ]);
     }
+    */
 }

@@ -245,6 +245,8 @@ class CompetitionEntryController extends Controller
         return redirect('competition/brief/' . $comp->id);
     }
 
+    /*
+    // not implemented
     public function getRestore(int $id)
     {
         $entry = CompetitionEntry::withTrashed()->findOrFail($id);
@@ -255,4 +257,5 @@ class CompetitionEntryController extends Controller
             'comp' => $comp
         ]);
     }
+    */
 }

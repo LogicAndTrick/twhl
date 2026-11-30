@@ -20,8 +20,8 @@ class ReactionController extends Controller
     {
         $this->validate($request, [
             'type' => Rule::in([Reaction::NEWS, Reaction::JOURNAL, Reaction::FORUM_POST, Reaction::COMMENT, Reaction::VAULT_ITEM]),
-            'id' => Rule::numeric()->integer()->greaterThan(0),
-            'react' => Rule::numeric()->integer()->greaterThan(0)
+            'id' => Rule::numeric()->integer()->greaterThan('0'),
+            'react' => Rule::numeric()->integer()->greaterThan('0')
         ]);
         $reaction = new Reaction([
             'entity_type' => $request->input('type'),
@@ -44,10 +44,8 @@ class ReactionController extends Controller
         $found = $existing->where('user_id', '=', $reaction->user_id)->first();
         if (!$found) {
             $reaction->save();
-            $existing->add([
-                ...$reaction->toArray(),
-                'user' => Auth::user()
-            ]);
+            $reaction->setRelation('user', Auth::user());
+            $existing->add($reaction);
         }
 
         return response()->json($existing, $found ? 202 : 200);
@@ -57,8 +55,8 @@ class ReactionController extends Controller
     {
         $this->validate($request, [
             'type' => Rule::in([Reaction::NEWS, Reaction::JOURNAL, Reaction::FORUM_POST, Reaction::COMMENT, Reaction::VAULT_ITEM]),
-            'id' => Rule::numeric()->integer()->greaterThan(0),
-            'react' => Rule::numeric()->integer()->greaterThan(0),
+            'id' => Rule::numeric()->integer()->greaterThan('0'),
+            'react' => Rule::numeric()->integer()->greaterThan('0'),
         ]);
         $reaction = new Reaction([
             'entity_type' => $request->input('type'),

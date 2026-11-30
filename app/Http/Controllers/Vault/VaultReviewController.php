@@ -197,6 +197,8 @@ class VaultReviewController extends Controller
 
     // Administrative Tasks
 
+    /*
+    // not implemented
     public function getRestore(int $id)
     {
         $rev = VaultItemReview::onlyTrashed()->findOrFail($id);
@@ -212,4 +214,5 @@ class VaultReviewController extends Controller
         $rev->restore();
         return redirect('vault/view/' . $rev->item_id);
     }
+    */
 }
