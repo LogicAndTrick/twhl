@@ -21,9 +21,25 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
+/**
+ * @phpstan-type CommentConfig array{
+ *     model: class-string,
+ *     redirect: string,
+ *     auth_create: string,
+ *     auth_moderate: string,
+ *     meta?: array<string, array{
+ *         key: string,
+ *         one_per_user?: bool,
+ *         valid: string
+ *     }>
+ * }
+ */
 #[TypedRouting]
 class CommentController extends Controller
 {
+    /**
+    * @var array<string, CommentConfig>
+     */
     public static array $comment_config = [
         Comment::NEWS => array(
             'model' => '\App\Models\News',
@@ -154,7 +170,7 @@ class CommentController extends Controller
             'content_text' => $request->input('text'),
             'content_html' => to_html($result),
         ]);
-        if (array_key_exists('meta', $config) && is_array($config['meta'])) {
+        if (array_key_exists('meta', $config)) {
             $metas = [];
             foreach ($config['meta'] as $key => $meta) {
                 if (!$article->commentsCanAddMeta($key)) continue;
@@ -213,7 +229,7 @@ class CommentController extends Controller
         ]);
 
         DB::statement('DELETE FROM comment_metas WHERE comment_id = ?', [$comment->id]);
-        if (array_key_exists('meta', $config) && is_array($config['meta'])) {
+        if (array_key_exists('meta', $config)) {
             $metas = [];
             foreach ($config['meta'] as $key => $meta) {
                 if (!$article->commentsCanAddMeta($key)) continue;

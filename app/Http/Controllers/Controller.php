@@ -7,14 +7,19 @@ abstract class Controller extends BaseController {
 
 	use ValidatesRequests;
 
+    /**
+     * @var array<string, list<string>>
+     */
     private array $defined_permissions = [];
 
     public function hasPermissionDefined(string $action) {
         return isset($this->defined_permissions[$action])
-            && is_array($this->defined_permissions[$action])
             && count($this->defined_permissions[$action]) > 0;
     }
 
+    /**
+     * @param string|list<string> $action
+     */
     protected function anonymous(string|array $action) {
         if (!is_array($action)) $action = [$action];
         foreach ($action as $a) {
@@ -27,6 +32,10 @@ abstract class Controller extends BaseController {
         }
     }
 
+    /**
+     * @param string|list<string> $action
+     * @param string|bool $permission
+     */
     protected function permission(string|array $action, string|bool $permission) {
         $per = $permission === true ? 'LoggedIn' : $permission;
 

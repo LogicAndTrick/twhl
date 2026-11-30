@@ -2,6 +2,9 @@
 
 namespace App\Helpers;
 
+/**
+ * @phpstan-type ImageSize array{ width: int, height: int, prefix?: string, suffix?: string, force?: bool, 'force-size'?: bool }
+ */
 class Image
 {
     /**
@@ -12,6 +15,9 @@ class Image
         \IMAGETYPE_PNG => 'png',
     );
 
+    /**
+     * @var array<mixed>
+     */
     private array $_info = array(0, 0, 0);
     private bool $_lossily_compressed = false;
     private \GdImage | null $_image = null;
@@ -99,7 +105,7 @@ class Image
     }
 
     /**
-     * @var array<int, array<string, mixed>>
+     * @var list<ImageSize>
      */
     static array $vault_image_sizes = array(
         array('width' => 160, 'height' => 160, 'prefix' => 'thumb/', 'suffix' => ''),
@@ -110,7 +116,7 @@ class Image
     );
 
     /**
-     * @var array<int, array<string, mixed>>
+     * @var list<ImageSize>
      */
     static array $comp_image_sizes = array(
         array('width' => 320, 'height' => 320, 'prefix' => 'thumb/', 'suffix' => ''),
@@ -118,7 +124,7 @@ class Image
     );
 
     /**
-     * @var array<int, array<string, mixed>>
+     * @var list<ImageSize>
      */
     static array $avatar_image_sizes = array(
         array('width' => 20, 'height' => 20, 'prefix' => 'inline/', 'suffix' => '', 'force' => true, 'force-size' => true),
@@ -133,17 +139,25 @@ class Image
      * @param int $height The height of the current image
      * @param int $max_width The maximum width of the resized image
      * @param int $max_height The maximum height of the resized image
-     * @return array the new width and height values to resize to
+     * @return array{0: int, 1: int} the new width and height values to resize to
      */
     static function GetResizeDimensions(int $width, int $height, int $max_width, int $max_height): array
     {
         $xr = $max_width / $width;
         $yr = $max_height / $height;
         if ($width <= $max_width && $height <= $max_height) return array($width, $height); // No resize needed
-        else if ($width <= $max_width || $yr < $xr) return array(ceil($yr * $width), $max_height); // Too high, scale width to keep aspect ratio
-        else return array($max_width, ceil($xr * $height)); // Too wide, scale height to keep aspect ratio
+        else if ($width <= $max_width || $yr < $xr) return array(intval(ceil($yr * $width)), intval($max_height)); // Too high, scale width to keep aspect ratio
+        else return array(intval($max_width), intval(ceil($xr * $height))); // Too wide, scale height to keep aspect ratio
     }
 
+    /**
+     * @param string $image_location
+     * @param list<ImageSize> $image_sizes
+     * @param string $destination_folder
+     * @param string $filename
+     * @param bool $delete_existing
+     * @return list<string>
+     */
     static function MakeThumbnails(string $image_location, array $image_sizes, string $destination_folder, string $filename, bool $delete_existing = false): array
     {
         if (count($image_sizes) == 0) $image_sizes = Image::$vault_image_sizes;

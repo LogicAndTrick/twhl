@@ -11,6 +11,7 @@ class BlockAi
     // https://raw.githubusercontent.com/ai-robots-txt/ai.robots.txt/refs/heads/main/robots.txt
     // https://github.com/ai-robots-txt/ai.robots.txt
     // https://robotstxt.com/ai
+    /** @var list<string> */
     protected array $aiUserAgents = [
         'AddSearchBot',
         'AgentDataBot',

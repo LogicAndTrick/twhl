@@ -10,8 +10,15 @@ use Illuminate\Translation\PotentiallyTranslatedString;
 
 class StopForumSpam implements ValidationRule, DataAwareRule
 {
+    /**
+     * @var array<string, mixed>
+     */
     protected array $data = [];
 
+    /**
+     * @param array<string, mixed> $data
+     * @return static
+     */
     public function setData(array $data): static
     {
         $this->data = $data;

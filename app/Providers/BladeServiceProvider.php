@@ -389,6 +389,13 @@ class BladeServiceProvider extends ServiceProvider
         return '/(?<!\w)(\s*)@' . $name . '\s*?(?:\(([^)]*)\))?(?: ?= ?([^\r\n]*))?(?!\w)/';
     }
 
+    /**
+     * @param array<int|string, mixed> $matches
+     * @param list<string> $required
+     * @param array<string, mixed> $named
+     * @param string|false $eq
+     * @return array<string, mixed>
+     */
     private function parseBladeTemplatePattern(array $matches, array $required = [], array $named = [], string|false $eq = false): array
     {
         $ret = [
@@ -416,6 +423,11 @@ class BladeServiceProvider extends ServiceProvider
         return $ret;
     }
 
+    /**
+     * @param ViewErrorBag $errors
+     * @param list<string>|string $names
+     * @return string|null
+     */
     public static function FirstErrorMessage(ViewErrorBag $errors, array|string $names): string|null
     {
         if (!is_array($names)) $names = [$names];
@@ -426,12 +438,22 @@ class BladeServiceProvider extends ServiceProvider
         return null;
     }
 
+    /**
+     * @param ViewErrorBag $errors
+     * @param list<string>|string $names
+     * @return string
+     */
     public static function ErrorMessageIfExists(ViewErrorBag $errors, array|string $names): string
     {
         $message = BladeServiceProvider::FirstErrorMessage($errors, $names);
         return $message ? '<p class="text-danger help-block">' . BladeServiceProvider::esc($message) . "</p>" : '';
     }
 
+    /**
+     * @param ViewErrorBag $errors
+     * @param list<string>|string $names
+     * @return string
+     */
     public static function ErrorClass(ViewErrorBag $errors, array|string $names): string
     {
         $message = BladeServiceProvider::FirstErrorMessage($errors, $names);
@@ -471,6 +493,11 @@ class BladeServiceProvider extends ServiceProvider
         return str_replace("'", '&#39;', htmlspecialchars($value));
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     * @param string $attributeName
+     * @return string
+     */
     private function evaluatedBooleanAttribute(array $parameters, string $attributeName): string
     {
         $expression = (string) ($parameters[$attributeName] ?? '');

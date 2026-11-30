@@ -15,6 +15,19 @@ use Illuminate\Support\Arr;
  * Class Routing
  * Because Laravel devs decided this useful thing isn't useful...
  * @package App\Helpers
+ * 
+ * @phpstan-type MethodDataParam array{index: int, name: string, optional: bool, type: string|null}
+ * @phpstan-type MethodData array{
+ *     name: string,
+ *     verb: string,
+ *     plain: string,
+ *     uri: string,
+ *     prefix: string,
+ *     method: string,
+ *     parameters: list<MethodDataParam>,
+ *     typed: bool,
+ *     routeName?: string
+ * }
  */
 class Routing
 {
@@ -22,6 +35,9 @@ class Routing
      * Borrowed from: Illuminate\Routing\Router @5.2
      */
 
+    /**
+     * @param array<string, string> $controllers
+     */
     public static function controllers(array $controllers)
     {
         foreach ($controllers as $uri => $controller) {
@@ -29,6 +45,11 @@ class Routing
         }
     }
 
+    /**
+     * @param string $uri
+     * @param string $controller
+     * @param list<string> $names
+     */
     public static function controller(string $uri, string $controller, array $names = [])
     {
         /**
@@ -69,6 +90,11 @@ class Routing
 
     /**
      * Register the controller method with the router
+     * @param Router $router
+     * @param MethodData $route
+     * @param string $controller
+     * @param string $method
+     * @param list<string> $names
      */
     private static function registerInspected(Router $router, array $route, string $controller, string $method, array &$names): void
     {
@@ -98,7 +124,7 @@ class Routing
     /**
      * An array of HTTP verbs.
      *
-     * @var array
+     * @var list<string>
      */
     private static $verbs = [
         'any',
@@ -114,11 +140,11 @@ class Routing
     /**
      * Get the routable methods for a controller.
      *
-     * @param  string  $controller
-     * @param  string  $prefix
-     * @return array
+     * @param string $controller
+     * @param string $prefix
+     * @return array<string, list<MethodData>>
      */
-    private static function getRoutable(string $controller, string $prefix)
+    private static function getRoutable(string $controller, string $prefix): array
     {
         $routable = [];
 
@@ -159,10 +185,10 @@ class Routing
     /**
      * Determine if the given controller method is routable.
      *
-     * @param  \ReflectionMethod  $method
+     * @param ReflectionMethod  $method
      * @return bool
      */
-    private static function isRoutable(ReflectionMethod $method)
+    private static function isRoutable(ReflectionMethod $method): bool
     {
         if ($method->class == 'Illuminate\Routing\Controller') {
             return false;
@@ -175,9 +201,13 @@ class Routing
      * Get the method data for a given method.
      * 
      * @param ReflectionClass<object> $class
+     * @param ReflectionMethod $method
+     * @param string $prefix
+     * @return MethodData
      */
     private static function getMethodData(ReflectionClass $class, ReflectionMethod $method, string $prefix): array
     {
+        /** @var MethodDataParam[] $params */
         $params = collect($method->getParameters())
             ->filter(Routing::isBindableParameter(...))
             ->map(function (ReflectionParameter $value) {
@@ -185,7 +215,6 @@ class Routing
                 if (!$type instanceof ReflectionNamedType) {
                     throw new \Exception('Invalid type for bindable parameter');
                 }
-
                 return [
                     'index' => $value->getPosition(),
                     'name' => $value->getName(),
@@ -218,7 +247,7 @@ class Routing
     /**
      * Check if a parameter is bindable to the route (i.e. must be a primitive)
      */
-    private static function isBindableParameter(ReflectionParameter $param)
+    private static function isBindableParameter(ReflectionParameter $param): bool
     {
         $type = $param->getType();
         if (!$type instanceof ReflectionNamedType) return false;
@@ -230,11 +259,11 @@ class Routing
     /**
      * Get the routable data for an index method.
      *
-     * @param  array   $data
-     * @param  string  $prefix
-     * @return array
+     * @param MethodData $data
+     * @param string $prefix
+     * @return MethodData
      */
-    private static function getIndexData($data, $prefix)
+    private static function getIndexData($data, $prefix): array
     {
         return [
             'name' => 'index',
@@ -254,7 +283,7 @@ class Routing
      * @param  string  $name
      * @return string
      */
-    private static function getVerb($name)
+    private static function getVerb($name): string
     {
         return head(explode('_', Str::snake($name)));
     }
@@ -266,7 +295,7 @@ class Routing
      * @param  string  $prefix
      * @return string
      */
-    private static function getPlainUri($name, $prefix)
+    private static function getPlainUri($name, $prefix): string
     {
         return $prefix . '/' . implode('-', array_slice(explode('_', Str::snake($name)), 1));
     }
@@ -281,6 +310,8 @@ class Routing
 
     /**
      * Add typed parameters to the URI
+     * @param string $uri
+     * @param MethodDataParam[] $params
      */
     private static function addUriParameters(string $uri, array $params): string
     {
@@ -291,6 +322,10 @@ class Routing
         return $ret;
     }
 
+    /**
+     * @param \Illuminate\Routing\Route $route
+     * @param MethodDataParam $par
+     */
     private static function bindParameter(\Illuminate\Routing\Route $route, array $par): void
     {
         $name = $par['name'];

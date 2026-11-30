@@ -14,4 +14,3 @@ parameters:
                 - instanceof.alwaysTrue
                 - missingType.return
                 - missingType.parameter
-                - missingType.iterableValue

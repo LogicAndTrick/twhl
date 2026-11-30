@@ -65,6 +65,9 @@ class WikiRevision extends ModelWithExtraTypeInfo
         return $this->getMeta(WikiRevisionMeta::CATEGORY, true) !== null;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getCategories(): array
     {
         return $this->getMeta(WikiRevisionMeta::CATEGORY);
@@ -102,6 +105,11 @@ class WikiRevision extends ModelWithExtraTypeInfo
         return rawurlencode($this->slug);
     }
 
+    /**
+     * @param string $type
+     * @param bool $first
+     * @return ($first is true ? string|null : list<string>)
+     */
     private function getMeta(string $type, bool $first = false): array|string|null
     {
         $r = [];

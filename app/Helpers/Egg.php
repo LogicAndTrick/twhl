@@ -32,11 +32,20 @@ class Egg
         return implode(' ', $classes);
     }
 
-    static function random(int $number, array $egg) {
+    /**
+     * @param int $number
+     * @param array<string, mixed> $egg
+     * @return bool
+     */
+    static function random(int $number, array $egg): bool {
         return $egg['match'] == $number;
     }
     
-    static function date(array $egg) {
+    /**
+     * @param array<string, mixed> $egg
+     * @return bool
+     */
+    static function date(array $egg): bool {
         return gmdate($egg['format']) == $egg['match'];
 
     }

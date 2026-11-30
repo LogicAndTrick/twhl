@@ -180,6 +180,9 @@ class AuthController extends Controller
 
     /**
      * Get a validator for converting a legacy account.
+     * @param User $user
+     * @param array<string, mixed> $data
+     * @return \Illuminate\Contracts\Validation\Validator
      */
     private function convertValidator(User $user, array $data): \Illuminate\Contracts\Validation\Validator
     {
@@ -202,6 +205,8 @@ class AuthController extends Controller
 
     /**
      * Get a validator for an incoming registration request.
+     * @param array<string, mixed> $data
+     * @return \Illuminate\Contracts\Validation\Validator
      */
     private function registrationValidator(array $data): \Illuminate\Contracts\Validation\Validator
     {

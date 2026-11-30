@@ -55,8 +55,69 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * @phpstan-type HttpMethod 'get'|'post'|'put'|'delete'
+ * @phpstan-type ApiParameter array{
+ *     type: 'string'|'integer'|'array',
+ *     description: string,
+ *     required?: bool,
+ *     enum?: list<int|string>,
+ *     format?: string,
+ *     items?: array{type: string},
+ *     file?: bool|string
+ * }
+ * @phpstan-type ApiAdditionalMethod array{
+ *     method: HttpMethod,
+ *     operationId: string,
+ *     parameters: array<string, ApiParameter>,
+ *     response: array{description: string, schema: array<string, mixed>},
+ *     multipart?: bool
+ * }
+ * @phpstan-type ApiDescriptor array{
+ *     description: string,
+ *     object: class-string,
+ *     expand?: list<string>,
+ *     methods?: list<HttpMethod>,
+ *     auth?: array<HttpMethod, string>,
+ *     parameters?: array<HttpMethod, array<string, ApiParameter>>,
+ *     multipart?: list<HttpMethod>,
+ *     object_names?: array{string, string},
+ *     filter_columns?: list<string>,
+ *     exact_match_columns?: list<string>,
+ *     fulltext_filtering?: bool,
+ *     sort_column?: string|list<string>,
+ *     sort_descending?: bool,
+ *     allowed_sort_columns?: list<string>,
+ *     additional_methods?: array<string, ApiAdditionalMethod>,
+ *     allow_unauthenticated?: bool
+ * }
+ * 
+ * @phpstan-type SchemaRefType array{'$ref': string}
+ * @phpstan-type SchemaNullType array{type: 'null'}
+ * @phpstan-type SchemaObjectType array{type: 'object'}
+ * @phpstan-type SchemaRefArrayType array{type: 'array', items?: SchemaRefType}
+ * @phpstan-type SchemaUnknownArrayType array{type: 'array'}
+ * @phpstan-type SchemaPrimitiveType array{type: 'string'|'integer'|'boolean'|'number', format?: string}
+ * @phpstan-type SchemaType SchemaRefType|SchemaObjectType|SchemaNullType|SchemaRefArrayType|SchemaUnknownArrayType|SchemaPrimitiveType
+ * @phpstan-type SchemaOneOfType array{oneOf: list<SchemaType>}
+ * @phpstan-type ObjectSchema array{
+ *     type: 'object',
+ *     properties: \stdClass|array<string, SchemaType|SchemaOneOfType>,
+ *     additionalProperties?: bool,
+ *     required?: list<string>
+ * }
+ * 
+ * @phpstan-type RequestBody array{
+ *     content: array<string, array{schema: ObjectSchema, encoding?: mixed}>,
+ *     description: string,
+ *     required: bool
+ * }
+ * 
+ * // arrgh there's so many, maybe you can tell I got bored partway through
+ */
 class ApiController extends Controller
 {
+    /** @var array<string, ApiDescriptor> */
     private array $descriptors = [
         'engines' => [
             'description' => 'Game Engines',
@@ -554,6 +615,9 @@ class ApiController extends Controller
 
     /**
      * Returns the OpenAPI type and format for an attribute
+     * @param ModelWithExtraTypeInfo $model
+     * @param string $property
+     * @return SchemaPrimitiveType|SchemaOneOfType
      */
     private function getAttributeTypeInfo(ModelWithExtraTypeInfo $model, string $property): array
     {
@@ -585,6 +649,9 @@ class ApiController extends Controller
 
     /**
      * Returns the OpenAPI type and format for a relation, or `null` if it's not a relation
+     * @param ModelWithExtraTypeInfo $model
+     * @param string $property
+     * @return SchemaRefArrayType|SchemaOneOfType|null
      */
     private function getRelationTypeInfo(ModelWithExtraTypeInfo $model, string $property): ?array
     {
@@ -608,6 +675,10 @@ class ApiController extends Controller
         return null;
     }
 
+    /**
+     * @param ApiDescriptor $descriptor
+     * @return array{string, string}
+     */
     private function objectNamesFromDescriptor(array $descriptor): array
     {
         if (isset($descriptor['object_names'])) {
@@ -619,6 +690,9 @@ class ApiController extends Controller
         return [$single, $plural];
     }
 
+    /**
+     * @return array<string, ObjectSchema>
+     */
     private function objectSchemasFromDescriptors(): array
     {
         $objectSchemas = [];
@@ -651,6 +725,10 @@ class ApiController extends Controller
         return $objectSchemas;
     }
 
+    /**
+     * @param array<string, ApiParameter> $parameters
+     * @return ObjectSchema
+     */
     private function objectShemaFromParameterDescription(array $parameters): array
     {
         $required = [];
@@ -680,7 +758,9 @@ class ApiController extends Controller
         return $result;
     }
 
-
+    /**
+     * @return array<string, mixed>
+     */
     private function responsesFromDescriptors(): array
     {
         $responses = [];
@@ -782,6 +862,10 @@ class ApiController extends Controller
         return $responses;
     }
 
+    /**
+     * @param ApiDescriptor $desc
+     * @return array<string, mixed>
+     */
     private function getPathItems(string $key, array $desc): array
     {
         $items = [];
@@ -929,7 +1013,7 @@ class ApiController extends Controller
         }
 
         foreach ($desc['additional_methods'] ?? [] as $op => $add) {
-            $params = $add['parameters'] ?? [];
+            $params = $add['parameters'];
             $httpMethod = $add['method'];
             $responseName = $this->responseName($add['operationId'], $name);
             $parameterSet = $this->makeParameterSet($httpMethod === 'get' ? $params : []);
@@ -992,12 +1076,21 @@ class ApiController extends Controller
         return "{$prefix}Result";
     }
 
+    /**
+     * @param ApiParameter $def
+     * @return bool
+     */
     private function isFileParameter(array $def): bool
     {
         $file = $def['file'] ?? false;
         return $file !== false;
     }
 
+    /**
+     * @param array<string, ApiParameter> $params
+     * @param bool $multipart
+     * @return RequestBody
+     */
     private function makeRequestBodyObject(array $params, bool $multipart): array
     {
         $bodyRequired = array_any($params, fn($p) => $p['required'] ?? false);
@@ -1028,6 +1121,9 @@ class ApiController extends Controller
         ];
     }
 
+    /**
+     * @return array<string, RequestBody>
+     */
     private function getRequestBodies(): array
     {
         $requestBodies = [];
@@ -1050,7 +1146,7 @@ class ApiController extends Controller
                     continue;
                 }
 
-                $params = $add['parameters'] ?? [];
+                $params = $add['parameters'];
                 $requestBodyName = $this->requestBodyName($add['operationId'], $name);
                 $requestBodies[$requestBodyName] = $this->makeRequestBodyObject($params, $add['multipart'] ?? false);
             }
@@ -1060,6 +1156,10 @@ class ApiController extends Controller
         return $requestBodies;
     }
 
+    /**
+     * @param array<string, ApiParameter> $params
+     * @return list<array<string, mixed>>
+     */
     private function makeParameterSet(array $params): array
     {
         $parameterSet = [];
@@ -1232,6 +1332,11 @@ class ApiController extends Controller
         return response()->json($openapi, 200, [], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     }
 
+    /**
+     * @param ApiDescriptor $desc
+     * @param string $method
+     * @return list<mixed>
+     */
     public function securityForMethod(array $desc, string $method): array
     {
         $security = [[ 'httpBearerToken' => []]];
@@ -1242,6 +1347,9 @@ class ApiController extends Controller
         return $security;
     }
 
+    /**
+     * @param ApiDescriptor $desc
+     */
     public function methodRequiresAuthentication(array $desc, string $method): bool
     {
         $allowUnauthenticatedFlag = $desc['allow_unauthenticated'] ?? false;
@@ -1329,6 +1437,12 @@ class ApiController extends Controller
     /**
      * @template TModel of \Illuminate\Database\Eloquent\Model
      * @param Builder<TModel> $query
+     * @param list<string> $filter_cols
+     * @param list<string> $exact_match_cols
+     * @param list<string> $sort_cols
+     * @param bool $sort_desc
+     * @param bool $fulltext_filtering
+     * @param bool $sort_by_specified
      * @return Builder<TModel>
      */
     private function filter(Builder $query, array $filter_cols, array $exact_match_cols, array $sort_cols, bool $sort_desc, bool $fulltext_filtering, bool $sort_by_specified): Builder
@@ -1382,6 +1496,8 @@ class ApiController extends Controller
     /**
      * @template TModel of \Illuminate\Database\Eloquent\Model
      * @param Builder<TModel> $query
+     * @param bool $force_plain
+     * @return list<mixed>|array{ items: list<mixed>, total: int, pages: int, page: int }
      */
     private function toArray(Builder $query, bool $force_plain = false): array
     {
@@ -1512,7 +1628,7 @@ class ApiController extends Controller
             'content_text' => Request::input('content_text'),
             'content_html' => bbcode(Request::input('content_text')),
         ]);
-        if (array_key_exists('meta', $config) && is_array($config['meta'])) {
+        if (array_key_exists('meta', $config)) {
             $metas = [];
             foreach ($config['meta'] as $key => $meta) {
                 if (!$article->commentsCanAddMeta($key)) continue;
@@ -1563,7 +1679,7 @@ class ApiController extends Controller
         ]);
 
         DB::statement('DELETE FROM comment_metas WHERE comment_id = ?', [$comment->id]);
-        if (array_key_exists('meta', $config) && is_array($config['meta'])) {
+        if (array_key_exists('meta', $config)) {
             $metas = [];
             foreach ($config['meta'] as $key => $meta) {
                 if (!$article->commentsCanAddMeta($key)) continue;
@@ -1654,6 +1770,9 @@ class ApiController extends Controller
         return $shout;
     }
 
+    /**
+     * @return array<string, bool>
+     */
     private function delete_shouts(): array
     {
         if (!permission('ForumAdmin')) throw new \Exception();
@@ -1809,6 +1928,9 @@ class ApiController extends Controller
         return $revision->fresh();
     }
 
+    /**
+     * @return array<string, object>
+     */
     private function post_wiki_objects_page_information(): array
     {
         $this->validate(Request::instance(), [
@@ -1859,6 +1981,9 @@ class ApiController extends Controller
         ];
     }
 
+    /**
+     * @return array{url: string}
+     */
     private function post_image_upload(): array
     {
         $allowed_mimetypes = [

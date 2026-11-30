@@ -12,7 +12,7 @@ class TwhlUserProvider extends EloquentUserProvider
 	/**
 	 * Retrieve a user by the given credentials.
 	 *
-	 * @param array $credentials
+	 * @param array<string, mixed> $credentials
 	 * @return Authenticatable|null
 	 */
 	public function retrieveByCredentials(array $credentials): Authenticatable|null
@@ -36,7 +36,7 @@ class TwhlUserProvider extends EloquentUserProvider
 	 * Validate a user against the given credentials.
 	 *
 	 * @param User $user
-	 * @param array $credentials
+	 * @param array<string, mixed> $credentials
 	 * @return bool
 	 */
 	public function validateCredentials(Authenticatable $user, array $credentials): bool

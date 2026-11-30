@@ -19,11 +19,19 @@ class UsersMentioned extends Event
     use SerializesModels;
 
     public int $notifyingUserId;
+    /** @var list<int> */
     public array $userIds;
     public string $articleType;
     public int $articleId;
     public int $postId;
 
+    /**
+     * @param int $notifyingUserId
+     * @param list<int> $notifiedUserIds
+     * @param string $articleType
+     * @param int $articleId
+     * @param int $postId
+     */
     public function __construct(int $notifyingUserId, array $notifiedUserIds, string $articleType, int $articleId, int $postId)
     {
         $this->notifyingUserId = $notifyingUserId;

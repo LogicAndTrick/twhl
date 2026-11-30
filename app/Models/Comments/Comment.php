@@ -108,6 +108,9 @@ class Comment extends ModelWithExtraTypeInfo
         return null;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getRatingStars(): array
     {
         $score = $this->getRating();
