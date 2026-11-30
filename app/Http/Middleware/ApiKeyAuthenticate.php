@@ -20,7 +20,7 @@ class ApiKeyAuthenticate
                 ?? $request->json('api_key')
                 ?? $request->bearerToken()
                 ?? $request->header('Authorization');
-            if ($api_key != null && is_string($api_key) && strlen($api_key) > 0) {
+            if ($api_key && is_string($api_key)) {
                 $key = ApiKey::where('key', '=', $api_key)
                     ->leftJoin('users as u', 'u.id', '=', 'api_keys.user_id')
                     ->whereNull('u.deleted_at')

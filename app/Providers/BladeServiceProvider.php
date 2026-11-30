@@ -1,4 +1,6 @@
-<?php namespace App\Providers;
+<?php
+
+namespace App\Providers;
 
 use App\Models\Wiki\WikiRevision;
 use Blade;
@@ -8,17 +10,19 @@ use Request;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Arr;
+use Illuminate\Support\ViewErrorBag;
 
-class BladeServiceProvider extends ServiceProvider {
+class BladeServiceProvider extends ServiceProvider
+{
 
     public function register()
-   	{
-           //
-   	}
-
-    public function createSensibleOpenMatcher($function)
     {
-        return '/(?<!\w)(\s*)@'.$function.'\s*\((.*)\)/';
+        //
+    }
+
+    public function createSensibleOpenMatcher(string $function): string
+    {
+        return '/(?<!\w)(\s*)@' . $function . '\s*\((.*)\)/';
     }
 
     /*
@@ -27,18 +31,18 @@ class BladeServiceProvider extends ServiceProvider {
      });
     */
 
-	public function boot()
-	{
+    public function boot()
+    {
         // {? code ?}
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             return preg_replace('/\{\?(.*?)\?\}/is', '<?php $1 ?>', $view);
         });
 
         // @avatar(user type show_name show_title show_border)
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('avatar');
-            return preg_replace_callback($pattern, function($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['user', 'type'], ['show_image' => 'true', 'show_name' => 'true', 'show_title' => 'true', 'show_border' => 'false', 'link' => 'true', 'classes' => '' ]);
+            return preg_replace_callback($pattern, function ($matches) {
+                $parameters = $this->parseBladeTemplatePattern($matches, ['user', 'type'], ['show_image' => 'true', 'show_name' => 'true', 'show_title' => 'true', 'show_border' => 'false', 'link' => 'true', 'classes' => '']);
                 $user = $parameters['user'];
                 $class = $parameters['type'];
                 $border = $parameters['show_border'] == 'true' ? 'border' : '';
@@ -51,19 +55,19 @@ class BladeServiceProvider extends ServiceProvider {
                     "data-user-id=\"<?php echo e({$user}->id); ?>\" " .
                     "data-avatar-file=\"<?php echo e({$user}->avatar_file); ?>\" " .
                     "data-avatar-custom=\"<?php echo e({$user}->avatar_custom); ?>\">" .
-                ($link ? "\n<a href=\"<?php echo e(act('user', 'view', {$user}->id)); ?>\">" : '') .
-                ($img ? "\n<img src=\"<?php echo e({$user}->getAvatarUrl('$class')); ?>\" alt=\"<?php echo e({$user}->name); ?>\"/>" : '') .
-                ($name ? "\n<span class=\"name\"><?php echo e({$user}->name); ?></span>" : "") .
-                ($link ? "</a>" : '').
-                ($title ? "<?php if ({$user}->title_custom) { ?><span class=\"title\"><?php echo e({$user}->title_text); ?></span><?php } ?>" : "") .
-                "</span>";
+                    ($link ? "\n<a href=\"<?php echo e(act('user', 'view', {$user}->id)); ?>\">" : '') .
+                    ($img ? "\n<img src=\"<?php echo e({$user}->getAvatarUrl('$class')); ?>\" alt=\"<?php echo e({$user}->name); ?>\"/>" : '') .
+                    ($name ? "\n<span class=\"name\"><?php echo e({$user}->name); ?></span>" : "") .
+                    ($link ? "</a>" : '') .
+                    ($title ? "<?php if ({$user}->title_custom) { ?><span class=\"title\"><?php echo e({$user}->title_text); ?></span><?php } ?>" : "") .
+                    "</span>";
             }, $view);
         });
 
         // @date(date)
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('date');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['date'], ['format' => 'nice']);
                 $date = $parameters['date'];
                 $format = $parameters['format'];
@@ -75,18 +79,18 @@ class BladeServiceProvider extends ServiceProvider {
         });
 
         // @title(page_title)
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = '/(?<!\w)\s*@title\((.*)\)(?!\w)/';
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $page_title = $matches[1];
-                return '<?php $page_title = ('. $page_title .'); ?>';
+                return '<?php $page_title = (' . $page_title . '); ?>';
             }, $view);
         });
 
         // @form(url)
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('form');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['url'], ['method' => 'post', 'upload' => false]);
                 $url = $parameters['url'];
                 $method = $parameters['method'];
@@ -96,15 +100,15 @@ class BladeServiceProvider extends ServiceProvider {
         });
 
         // @endform
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = '/(?<!\w)(\s*)@endform(\s*)/';
             return preg_replace($pattern, '$1</form>$2', $view);
         });
 
         // @hidden(name:mapped_name $model)
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('hidden');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['name']);
 
                 $expl_name = explode(':', $parameters['name']);
@@ -120,9 +124,9 @@ class BladeServiceProvider extends ServiceProvider {
         });
 
         // @text(name:mapped_name $model) = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('text');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['name'], ['format' => null, 'pattern_name' => '', 'placeholder' => '', 'required' => 'false'], 'label');
 
                 $expl_name = explode(':', $parameters['name']);
@@ -131,14 +135,14 @@ class BladeServiceProvider extends ServiceProvider {
                 $name_array = "['$name', '$mapped_name']";
                 $format = $parameters['format'];
                 $required = $this->evaluatedBooleanAttribute($parameters, 'required');
-                $type = in_array($format, [ 'url' ]) ? $format : 'text';
+                $type = in_array($format, ['url']) ? $format : 'text';
                 $pattern_attributes = BladeServiceProvider::inputPatternByName($parameters['pattern_name']);
 
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', $name) );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
                 $id = $this->generateHtmlId($name);
                 $var = Arr::get($parameters, '$', 'null');
                 $var = Arr::get($parameters, 'value', $var);
-                $placeholder = BladeServiceProvider::esc( $parameters['placeholder'] );
+                $placeholder = BladeServiceProvider::esc($parameters['placeholder']);
                 if (!$placeholder) $placeholder = $label;
 
                 $collect = "<?php echo \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name', '$format'); ?>";
@@ -146,15 +150,15 @@ class BladeServiceProvider extends ServiceProvider {
                 $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
 
                 return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                "<input type='$type' class='form-control' id='$id' name='$mapped_name' value='$collect' placeholder='$placeholder' $pattern_attributes $required />" .
-                "$error_message</div>";
+                    "<input type='$type' class='form-control' id='$id' name='$mapped_name' value='$collect' placeholder='$placeholder' $pattern_attributes $required />" .
+                    "$error_message</div>";
             }, $view);
         });
 
         // @password(name:mapped_name $model) = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('password');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['name'], ['format' => null, 'placeholder' => 'Password'], 'label');
 
                 $expl_name = explode(':', $parameters['name']);
@@ -163,7 +167,7 @@ class BladeServiceProvider extends ServiceProvider {
                 $name_array = "['$name', '$mapped_name']";
                 $format = $parameters['format'];
 
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', $name) );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
                 $id = $this->generateHtmlId($name);
                 $var = Arr::get($parameters, '$', 'null');
                 $var = Arr::get($parameters, 'value', $var);
@@ -173,15 +177,15 @@ class BladeServiceProvider extends ServiceProvider {
                 $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
 
                 return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                "<input type='password' class='form-control' id='$id' name='$mapped_name' value='$collect' placeholder='${parameters['placeholder']}' />" .
-                "$error_message</div>";
+                    "<input type='password' class='form-control' id='$id' name='$mapped_name' value='$collect' placeholder='${parameters['placeholder']}' />" .
+                    "$error_message</div>";
             }, $view);
         });
 
         // @select(name:mapped_name $model items=$values) = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('select');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['name', 'items'], ['name_key' => null, 'value_key' => null], 'label');
 
                 $expl_name = explode(':', $parameters['name']);
@@ -193,13 +197,13 @@ class BladeServiceProvider extends ServiceProvider {
                 $name_key = $parameters['name_key'];
                 $value_key = $parameters['value_key'];
 
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', $name) );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
                 $id = $this->generateHtmlId($name);
                 $var = Arr::get($parameters, '$', 'null');
                 $var = Arr::get($parameters, 'value', $var);
 
                 $print =
-                "<?php
+                    "<?php
                     \$selected_value = \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name');
                     foreach ($items as \$k => \$v) {
                         \$key = '$name_key' ? \$v['$name_key'] : \$k;
@@ -211,15 +215,15 @@ class BladeServiceProvider extends ServiceProvider {
                 $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
 
                 return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                "<select class='form-select' id='$id' name='$mapped_name'>$print</select>" .
-                "$error_message</div>";
+                    "<select class='form-select' id='$id' name='$mapped_name'>$print</select>" .
+                    "$error_message</div>";
             }, $view);
         });
 
         // @checkbox(name:mapped_name $model) = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('checkbox');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['name'], [], 'label');
 
                 $expl_name = explode(':', $parameters['name']);
@@ -227,7 +231,7 @@ class BladeServiceProvider extends ServiceProvider {
                 $mapped_name = Arr::get($expl_name, 1, $name);
                 $name_array = "['$name', '$mapped_name']";
 
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', $name) );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
                 $id = $this->generateHtmlId($name);
                 $var = Arr::get($parameters, '$', 'null');
                 $var = Arr::get($parameters, 'value', $var);
@@ -237,15 +241,15 @@ class BladeServiceProvider extends ServiceProvider {
                 $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
 
                 return "{$matches[1]}<div class='checkbox $error_class'><label for='$id'>" .
-                "<input type='checkbox' id='$id' name='$mapped_name' $collect />" .
-                " $label</label>$error_message</div>";
+                    "<input type='checkbox' id='$id' name='$mapped_name' $collect />" .
+                    " $label</label>$error_message</div>";
             }, $view);
         });
 
         // @radio(name:mapped_name $model) = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('radio');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['name'], [], 'label');
 
                 $expl_name = explode(':', $parameters['name']);
@@ -253,7 +257,7 @@ class BladeServiceProvider extends ServiceProvider {
                 $mapped_name = Arr::get($expl_name, 1, $name);
                 $name_array = "['$name', '$mapped_name']";
 
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', $name) );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
                 $id = $this->generateHtmlId($name);
                 $var = Arr::get($parameters, '$', 'null');
                 $var = Arr::get($parameters, 'value', $var);
@@ -263,15 +267,15 @@ class BladeServiceProvider extends ServiceProvider {
                 $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
 
                 return "{$matches[1]}<div class='radio $error_class'><label for='$id'>" .
-                "<input type='radio' id='$id' name='$mapped_name' $collect />" .
-                " $label</label>$error_message</div>";
+                    "<input type='radio' id='$id' name='$mapped_name' $collect />" .
+                    " $label</label>$error_message</div>";
             }, $view);
         });
 
         // @textarea(name:mapped_name $model) = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('textarea');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['name'], ['class' => '', 'required' => 'false'], 'label');
 
                 $expl_name = explode(':', $parameters['name']);
@@ -281,7 +285,7 @@ class BladeServiceProvider extends ServiceProvider {
                 $class = $parameters['class'];
                 $required = $this->evaluatedBooleanAttribute($parameters, 'required');
 
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', $name) );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
                 $id = $this->generateHtmlId($name);
                 $var = Arr::get($parameters, '$', 'null');
                 $var = Arr::get($parameters, 'value', $var);
@@ -291,15 +295,15 @@ class BladeServiceProvider extends ServiceProvider {
                 $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
 
                 return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                "<textarea class='form-control $class' id='$id' name='$mapped_name' $required>$collect</textarea>" .
-                "$error_message</div>";
+                    "<textarea class='form-control $class' id='$id' name='$mapped_name' $required>$collect</textarea>" .
+                    "$error_message</div>";
             }, $view);
         });
 
         // @autocomplete(name:mapped_name url $model) = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('autocomplete');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['model_name', 'url'], ['clearable' => false, 'multiple' => false, 'placeholder' => '', 'required' => 'false', 'id' => 'id', 'text' => 'name'], 'label');
 
                 $expl_name = explode(':', $parameters['model_name']);
@@ -309,14 +313,14 @@ class BladeServiceProvider extends ServiceProvider {
 
                 $parameters['url'] = "<?php echo url('{$parameters['url']}') ?>";
                 //if (!$parameters['placeholder']) $parameters['placeholder'] = Arr::get($parameters, 'label', $name);
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', $name) );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
                 $id = $this->generateHtmlId($name);
                 $var = Arr::get($parameters, '$', 'null');
                 $var = Arr::get($parameters, 'value', $var);
 
                 $collect = "<?php \$sel_value = \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name'); " .
-                'if (!is_array($sel_value)) $sel_value = [$sel_value]; ' .
-                'foreach ($sel_value as $sv) { if ($sv) echo "<option value=\'$sv\' selected=\'selected\'>$sv</option>"; } ?>';
+                    'if (!is_array($sel_value)) $sel_value = [$sel_value]; ' .
+                    'foreach ($sel_value as $sv) { if ($sv) echo "<option value=\'$sv\' selected=\'selected\'>$sv</option>"; } ?>';
                 $error_class = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorClass(\$errors, $name_array); ?>";
                 $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
 
@@ -326,17 +330,17 @@ class BladeServiceProvider extends ServiceProvider {
                 $multiple = $parameters['multiple'] ? 'multiple' : '';
 
                 return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                "<div class='controls'><select class='autocomplete' id='$id' name='$mapped_name' $multiple $required>$collect</select></div>" .
-                "$error_message</div><script type='text/javascript'>document.addEventListener('DOMContentLoaded', () => {" .
-                "initAutocomplete(document.getElementById('$id'), $json_args)" .
-                "});</script>";
+                    "<div class='controls'><select class='autocomplete' id='$id' name='$mapped_name' $multiple $required>$collect</select></div>" .
+                    "$error_message</div><script type='text/javascript'>document.addEventListener('DOMContentLoaded', () => {" .
+                    "initAutocomplete(document.getElementById('$id'), $json_args)" .
+                    "});</script>";
             }, $view);
         });
 
         // @file(name:mapped_name) = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('file');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, ['name'], ['required' => 'false', 'accept' => '', 'maxsize' => ''], 'label');
 
                 $expl_name = explode(':', $parameters['name']);
@@ -348,7 +352,7 @@ class BladeServiceProvider extends ServiceProvider {
                 $accept = $parameters['accept'] ? "accept='" . BladeServiceProvider::esc($parameters['accept']) . "'" : '';
                 $maxsize = $parameters['maxsize'] ? "data-maxsize='" . BladeServiceProvider::esc($parameters['maxsize']) . "'" : '';
 
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', $name) );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
                 $id = $this->generateHtmlId($name);
                 $var = Arr::get($parameters, '$', 'null');
                 $var = Arr::get($parameters, 'value', $var);
@@ -357,33 +361,36 @@ class BladeServiceProvider extends ServiceProvider {
                 $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
 
                 return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                "<input type='file' id='$id' name='$mapped_name' class='form-control' $accept $maxsize $required />" .
-                "$error_message</div>";
+                    "<input type='file' id='$id' name='$mapped_name' class='form-control' $accept $maxsize $required />" .
+                    "$error_message</div>";
             }, $view);
         });
 
         // @submit = Label
-        Blade::extend(function($view, $compiler) {
+        Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('submit');
-            return preg_replace_callback($pattern, function($matches) {
+            return preg_replace_callback($pattern, function ($matches) {
                 $parameters = $this->parseBladeTemplatePattern($matches, [], [], 'label');
 
-                $label = BladeServiceProvider::esc( Arr::get($parameters, 'label', 'Submit') );
+                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', 'Submit'));
 
                 return "{$matches[1]}<button type='submit' class='btn btn-primary'>$label</button>";
             }, $view);
         });
-	}
-
-    private function generateHtmlId($name) {
-        return BladeServiceProvider::esc( preg_replace('/[^a-z0-9]/i', '_', $name) ) . '_' . rand(10000, 99999);
     }
 
-    private function createBladeTemplatePattern($name) {
+    private function generateHtmlId(string $name): string
+    {
+        return BladeServiceProvider::esc(preg_replace('/[^a-z0-9]/i', '_', $name)) . '_' . rand(10000, 99999);
+    }
+
+    private function createBladeTemplatePattern(string $name): string
+    {
         return '/(?<!\w)(\s*)@' . $name . '\s*?(?:\(([^)]*)\))?(?: ?= ?([^\r\n]*))?(?!\w)/';
     }
 
-    private function parseBladeTemplatePattern($matches, $required = [], $named = [], mixed $eq = false) {
+    private function parseBladeTemplatePattern(array $matches, array $required = [], array $named = [], string|false $eq = false): array
+    {
         $ret = [
             '_' => []
         ];
@@ -409,7 +416,8 @@ class BladeServiceProvider extends ServiceProvider {
         return $ret;
     }
 
-    public static function FirstErrorMessage($errors, $names) {
+    public static function FirstErrorMessage(ViewErrorBag $errors, array|string $names): string|null
+    {
         if (!is_array($names)) $names = [$names];
         foreach ($names as $n) {
             $n = str_replace('[]', '', $n);
@@ -418,17 +426,20 @@ class BladeServiceProvider extends ServiceProvider {
         return null;
     }
 
-    public static function ErrorMessageIfExists($errors, $names) {
+    public static function ErrorMessageIfExists(ViewErrorBag $errors, array|string $names): string
+    {
         $message = BladeServiceProvider::FirstErrorMessage($errors, $names);
         return $message ? '<p class="text-danger help-block">' . BladeServiceProvider::esc($message) . "</p>" : '';
     }
 
-    public static function ErrorClass($errors, $names) {
+    public static function ErrorClass(ViewErrorBag $errors, array|string $names): string
+    {
         $message = BladeServiceProvider::FirstErrorMessage($errors, $names);
         return $message ? 'has-error' : '';
     }
 
-    public static function CollectValue($value, $req_name, $model_name, $format = null) {
+    public static function CollectValue(mixed $value, string $req_name, string $model_name, string|null $format = null): mixed
+    {
         $val = null;
         $req_name = str_replace('[]', '', $req_name);
         $model_name = str_replace('[]', '', $model_name);
@@ -437,7 +448,9 @@ class BladeServiceProvider extends ServiceProvider {
         else $val = $value;
 
         if ($val instanceof Collection) {
-            $val = $val->map(function($x) { return $x->id; })->toArray();
+            $val = $val->map(function ($x) {
+                return $x->getKey();
+            })->toArray();
         }
         if ($val instanceof Carbon && $format) {
             $val = $val->format($format);
@@ -446,7 +459,8 @@ class BladeServiceProvider extends ServiceProvider {
         return BladeServiceProvider::esc($val);
     }
 
-    private static function esc($value) {
+    private static function esc(mixed $value): mixed
+    {
         if (!$value) return $value;
         if (is_array($value)) {
             $esc = [];
@@ -457,14 +471,16 @@ class BladeServiceProvider extends ServiceProvider {
         return str_replace("'", '&#39;', htmlspecialchars($value));
     }
 
-    private function evaluatedBooleanAttribute(array $parameters, string $attributeName): string {
+    private function evaluatedBooleanAttribute(array $parameters, string $attributeName): string
+    {
         $expression = (string) ($parameters[$attributeName] ?? '');
         if (!$expression || $expression === 'false') return '';
         if ($expression === 'true') return $attributeName;
         return "<?php if ($expression) echo '$attributeName'; ?>";
     }
 
-    private static function inputPatternByName(string $pattern_name): string {
+    private static function inputPatternByName(string $pattern_name): string
+    {
         $description = null;
         $pattern = null;
 

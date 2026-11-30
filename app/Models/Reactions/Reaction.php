@@ -74,6 +74,7 @@ class Reaction extends ModelWithExtraTypeInfo
                 if (!$com) return null;
 
                 $art = $com->getArticle();
+                // @phpstan-ignore booleanNot.alwaysFalse
                 if (!$art) return null;
 
                 return $com;

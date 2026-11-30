@@ -14,9 +14,8 @@ class Errors
         if (!($exception instanceof \TypeError)) return false;
         $trace = $exception->getTrace();
         $source = $trace[1] ?? [];
-        return is_array($source)
-            && isset($source['class']) && $source['class'] === 'Illuminate\Routing\Controller'
+        return isset($source['class']) && $source['class'] === 'Illuminate\Routing\Controller'
             && isset($source['type']) && $source['type'] === '->'
-            && isset($source['function']) && $source['function'] === 'callAction';
+            && $source['function'] === 'callAction';
     }
 }

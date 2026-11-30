@@ -159,7 +159,7 @@ class DeployFormat extends Command
                         if ($target_plain !== null) $q->$target_plain = $parse_result->ToPlainText();
                         $q->timestamps = false;
                         $q->save();
-                        if ($callback && is_callable($callback)) {
+                        if (is_callable($callback)) {
                             call_user_func($callback, $q, $parse_result);
                         }
                     } catch (\Exception $ex) {

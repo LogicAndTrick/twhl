@@ -1315,7 +1315,7 @@ class ApiController extends Controller
                 if (Request::input('sort_descending') === 'true') $sort_desc = true;
                 else if (Request::input('sort_descending') === 'false') $sort_desc = false;
 
-                $filtered = $this->filter($q, $desc['filter_columns'], $desc['exact_match_columns'] ?? [], $sort, $sort_desc, $desc['fulltext_filtering'] ?? false, $sort_by_specified);
+                $filtered = $this->filter($q, $desc['filter_columns'] ?? [], $desc['exact_match_columns'] ?? [], $sort, $sort_desc, $desc['fulltext_filtering'] ?? false, $sort_by_specified);
                 $array = $this->toArray($filtered, count($parameters) < 2 || $parameters[1] != 'paged');
                 return response()->json($array);
             }
@@ -1340,14 +1340,13 @@ class ApiController extends Controller
 
         foreach ($exact_match_cols as $col) {
             $val = Request::input($col);
-            if ($val && is_array($val) && count($val) > 0 && array_all($val, fn($x) => is_string($x))) {
+            if ($val !== null && is_array($val) && count($val) > 0 && array_all($val, fn($x) => is_string($x))) {
                 $val = array_slice($val, 0, 100);
                 $query = $query->whereIn($col, $val);
             }
         }
 
-        if ($sort_cols && !is_array($sort_cols)) $sort_cols = [$sort_cols];
-        if (!$sort_cols || !is_array($sort_cols) || count($sort_cols) == 0) $sort_cols = $filter_cols;
+        if (count($sort_cols) == 0) $sort_cols = $filter_cols;
 
         $filter = Request::input('filter');
         $fulltext_match = '';
@@ -1733,6 +1732,7 @@ class ApiController extends Controller
         $max_size = 1024 * 4;
         $allowed_extensions = 'jpeg,jpg,png,gif,mp3,mp4';
         $allowed_mimes = 'image/jpeg,image/png,image/gif,audio/mpeg,audio/mp3,video/mp4,application/mp4';
+        // @phpstan-ignore if.alwaysTrue
         if (permission('Admin')) {
             $max_size = 1024 * 64;
             $allowed_extensions .= ',zip,rar,7z,exe,msi';
@@ -1776,6 +1776,7 @@ class ApiController extends Controller
         $max_size = 1024 * 4;
         $allowed_extensions = 'jpeg,jpg,png,gif,mp3,mp4';
         $allowed_mimes = 'image/jpeg,image/png,image/gif,audio/mpeg,audio/mp3,video/mp4,application/mp4';
+        // @phpstan-ignore if.alwaysTrue
         if (permission('Admin')) {
             $max_size = 1024 * 64;
             $allowed_extensions .= ',zip,rar,7z,exe,msi';
@@ -1835,10 +1836,10 @@ class ApiController extends Controller
             $s = substr($rev->slug, 7);
             $res['embeds'][strtolower($s)] = [
                 'slug' => $s,
-                'exists' => !!$rev && !!$upload,
+                'exists' => !!$upload,
                 'revision' => $rev,
                 'upload' => $upload,
-                'meta' => $rev ? $rev->wiki_revision_metas : null
+                'meta' => $rev->wiki_revision_metas
             ];
         }
 

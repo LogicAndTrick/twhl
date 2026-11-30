@@ -2,14 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Helpers\Image;
-use App\Models\Accounts\Permission;
-use App\Models\Accounts\User;
-use App\Models\Competitions\Competition;
-use App\Models\Competitions\CompetitionEntry;
-use App\Models\Competitions\CompetitionEntryScreenshot;
-use App\Models\Vault\VaultItem;
-use App\Models\Vault\VaultScreenshot;
 use App\Models\Wiki\WikiObject;
 use App\Models\Wiki\WikiRevision;
 use App\Models\Wiki\WikiRevisionMeta;
@@ -65,7 +57,10 @@ class DeployTutorialImages extends Command
 
         $tutpics_path = $path . DIRECTORY_SEPARATOR . 'tutpics'; // tutorial images - done
 
-        if (!is_dir($tutpics_path)) { $this->comment('Couldn\'t find the "tutpics" folder.'); return; }
+        if (!is_dir($tutpics_path)) {
+            $this->comment('Couldn\'t find the "tutpics" folder.');
+            return;
+        }
 
 
         /**
@@ -90,12 +85,13 @@ class DeployTutorialImages extends Command
 
                 try {
                     $info = getimagesize($file_name);
+                    // @phpstan-ignore catch.neverThrown
                 } catch (\ErrorException $ex) {
                     $info = null;
                 }
 
                 // Find an entry in the wiki for this
-                $rev = WikiRevision::where('slug', '=', 'upload:'.$name)->where('is_active', '=', 1)->first();
+                $rev = WikiRevision::where('slug', '=', 'upload:' . $name)->where('is_active', '=', 1)->first();
                 if (!$rev && is_file($file_name) && !!$info) {
                     // No wiki entry found, create a new one
                     $rev_desc = "[cat:Tutorial Images]\nThis is an image for: [[{$revis->title}]]";
@@ -110,7 +106,7 @@ class DeployTutorialImages extends Command
                         'object_id' => $obj->id,
                         'user_id' => $revis->user_id,
                         'is_active' => true,
-                        'slug' => 'upload:'.$name,
+                        'slug' => 'upload:' . $name,
                         'title' => $name,
                         'content_text' => $rev_desc,
                         'content_html' => $parsed_description->ToHtml(html_sanitise(...)),
@@ -131,13 +127,14 @@ class DeployTutorialImages extends Command
 
                     try {
                         $info = getimagesize($path);
+                        // @phpstan-ignore catch.neverThrown
                     } catch (\ErrorException $ex) {
                         $info = null;
                     }
                     $size = filesize($path);
 
                     $rev->wiki_revision_metas()->saveMany([
-                        new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => 'Tutorial_Images' ]),
+                        new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => 'Tutorial_Images']),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::UPLOAD_ID, 'value' => $upload->id]),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::FILE_SIZE, 'value' => $size]),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::IMAGE_WIDTH, 'value' => $info ? $info[0] : 0]),
@@ -153,7 +150,8 @@ class DeployTutorialImages extends Command
         }
     }
 
-    private function report($type, $total, $count, $last_reported) {
+    private function report(string $type, int $total, int $count, int $last_reported)
+    {
         if ($count - $last_reported >= $total / 10) {
             $this->comment("{$type} {$count}/{$total}");
             return $count;

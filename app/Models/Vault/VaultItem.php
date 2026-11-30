@@ -257,7 +257,7 @@ class VaultItem extends ModelWithExtraTypeInfo
 
     public function hasReviews(): bool
     {
-        return $this->vault_item_reviews->count();
+        return $this->vault_item_reviews->count() > 0;
     }
 
     /**

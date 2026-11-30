@@ -312,7 +312,7 @@ class Competition extends ModelWithExtraTypeInfo
     }
 
     /**
-     * @return array<int, list<CompetitionEntry>>
+     * @return list<CompetitionEntry>
      */
     public function getEntriesForResults(): array
     {
@@ -327,7 +327,7 @@ class Competition extends ModelWithExtraTypeInfo
     }
 
     /**
-     * @return array<int, list<CompetitionEntry>>
+     * @return list<CompetitionEntry>
      */
     public function getEntriesForWinners(): array
     {

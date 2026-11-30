@@ -92,12 +92,30 @@ class DeployImages extends Command
         $tutpics_path = $path . DIRECTORY_SEPARATOR . 'tutpics'; // tutorial images - done
         $uploads_path = $path . DIRECTORY_SEPARATOR . 'uploads'; // competition entries - done
 
-        if (!is_dir($avatars_path)) { $this->comment('Couldn\'t find the "avatars" folder.'); return; }
-        if (!is_dir($compodl_path)) { $this->comment('Couldn\'t find the "compodl" folder.'); return; }
-        if (!is_dir($compopics_path)) { $this->comment('Couldn\'t find the "compopics" folder.'); return; }
-        if (!is_dir($mapvault_path)) { $this->comment('Couldn\'t find the "mapvault" folder.'); return; }
-        if (!is_dir($tutpics_path)) { $this->comment('Couldn\'t find the "tutpics" folder.'); return; }
-        if (!is_dir($uploads_path)) { $this->comment('Couldn\'t find the "uploads" folder.'); return; }
+        if (!is_dir($avatars_path)) {
+            $this->comment('Couldn\'t find the "avatars" folder.');
+            return;
+        }
+        if (!is_dir($compodl_path)) {
+            $this->comment('Couldn\'t find the "compodl" folder.');
+            return;
+        }
+        if (!is_dir($compopics_path)) {
+            $this->comment('Couldn\'t find the "compopics" folder.');
+            return;
+        }
+        if (!is_dir($mapvault_path)) {
+            $this->comment('Couldn\'t find the "mapvault" folder.');
+            return;
+        }
+        if (!is_dir($tutpics_path)) {
+            $this->comment('Couldn\'t find the "tutpics" folder.');
+            return;
+        }
+        if (!is_dir($uploads_path)) {
+            $this->comment('Couldn\'t find the "uploads" folder.');
+            return;
+        }
 
 
         /**
@@ -117,7 +135,7 @@ class DeployImages extends Command
 
         foreach ($users as $user) {
 
-            if (is_file(public_path('uploads/avatars/full/'.$user->avatar_file))) {
+            if (is_file(public_path('uploads/avatars/full/' . $user->avatar_file))) {
                 // Skip if this user already has an avatar
                 $count++;
                 continue;
@@ -210,8 +228,11 @@ class DeployImages extends Command
                 $temp_path = $temp . DIRECTORY_SEPARATOR . $shot->id . '_temp.' . $info['extension'];
                 copy($path, $temp_path);
                 $thumbs = Image::MakeThumbnails(
-                    $temp_path, Image::$comp_image_sizes,
-                    public_path('uploads/competition/'), strval($shot->id), true
+                    $temp_path,
+                    Image::$comp_image_sizes,
+                    public_path('uploads/competition/'),
+                    strval($shot->id),
+                    true
                 );
                 unlink($temp_path);
 
@@ -247,10 +268,10 @@ class DeployImages extends Command
             preg_match_all('/\[img:(.*?)(\]|\|)/', $text, $result, PREG_SET_ORDER);
             for ($i = 0; $i < count($result); $i++) {
                 $name = $result[$i][1];
-            	$file_name = $compopics_path . DIRECTORY_SEPARATOR . str_ireplace('competition', 'compo', $result[$i][1]);
+                $file_name = $compopics_path . DIRECTORY_SEPARATOR . str_ireplace('competition', 'compo', $result[$i][1]);
 
                 // Find an entry in the wiki for this
-                $rev = WikiRevision::where('slug', '=', 'upload:'.$name)->where('is_active', '=', 1)->first();
+                $rev = WikiRevision::where('slug', '=', 'upload:' . $name)->where('is_active', '=', 1)->first();
                 if (!$rev && is_file($file_name)) {
                     // No wiki entry found, create a new one
                     $rev_desc = "[cat:Competition Images]\nThis is the image for competition #{$comp->id}: {$comp->name}";
@@ -266,7 +287,7 @@ class DeployImages extends Command
                         'object_id' => $obj->id,
                         'user_id' => 1983,
                         'is_active' => true,
-                        'slug' => 'upload:'.$name,
+                        'slug' => 'upload:' . $name,
                         'title' => $name,
                         'content_text' => $rev_desc,
                         'content_html' => $parsed_description->ToHtml(html_sanitise(...)),
@@ -289,7 +310,7 @@ class DeployImages extends Command
                     $size = filesize($path);
 
                     $rev->wiki_revision_metas()->saveMany([
-                        new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => 'Competition_Images' ]),
+                        new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => 'Competition_Images']),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::UPLOAD_ID, 'value' => $upload->id]),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::FILE_SIZE, 'value' => $size]),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::IMAGE_WIDTH, 'value' => $info ? $info[0] : 0]),
@@ -330,7 +351,7 @@ class DeployImages extends Command
             }
 
             //$this->comment($item->vault_screenshots->count());
-            if ($item->vault_screenshots == null || $item->vault_screenshots->count() == 0) {
+            if ($item->vault_screenshots->count() == 0) {
                 $path = $mapvault_path . DIRECTORY_SEPARATOR . $item->id . '.jpg';
                 if (!is_file($path)) $path = $mapvault_path . DIRECTORY_SEPARATOR . $item->id . '.png';
                 if (is_file($path)) {
@@ -350,8 +371,11 @@ class DeployImages extends Command
                     $temp_path = $temp . DIRECTORY_SEPARATOR . $shot->id . '_temp.' . $info['extension'];
                     copy($path, $temp_path);
                     $thumbs = Image::MakeThumbnails(
-                        $temp_path, Image::$vault_image_sizes,
-                        public_path('uploads/vault/'), strval($shot->id), true
+                        $temp_path,
+                        Image::$vault_image_sizes,
+                        public_path('uploads/vault/'),
+                        strval($shot->id),
+                        true
                     );
                     unlink($temp_path);
 
@@ -362,10 +386,10 @@ class DeployImages extends Command
                         'image_medium' => $thumbs[2] ? $thumbs[2] : $thumbs[4],
                         'image_large' => $thumbs[3] ? $thumbs[3] : $thumbs[4],
                         'image_full' => $thumbs[4],
-                        'image_size' => filesize(public_path('uploads/vault/'.$thumbs[4]))
+                        'image_size' => filesize(public_path('uploads/vault/' . $thumbs[4]))
                     ]);
                 } else {
-                    $this->comment('not found: '.$path);
+                    $this->comment('not found: ' . $path);
                 }
             }
 
@@ -393,10 +417,10 @@ class DeployImages extends Command
             for ($i = 0; $i < count($result); $i++) {
 
                 $name = $result[$i][1];
-            	$file_name = $tutorialdl_path . DIRECTORY_SEPARATOR . $result[$i][1];
+                $file_name = $tutorialdl_path . DIRECTORY_SEPARATOR . $result[$i][1];
 
                 // Find an entry in the wiki for this
-                $rev = WikiRevision::where('slug', '=', 'upload:'.$name)->where('is_active', '=', 1)->first();
+                $rev = WikiRevision::where('slug', '=', 'upload:' . $name)->where('is_active', '=', 1)->first();
                 if (!$rev && is_file($file_name)) {
                     // No wiki entry found, create a new one
                     $rev_desc = "[cat:Tutorial Attachments]\nThis is the attachment for: [[{$revis->title}]]";
@@ -411,7 +435,7 @@ class DeployImages extends Command
                         'object_id' => $obj->id,
                         'user_id' => $revis->user_id,
                         'is_active' => true,
-                        'slug' => 'upload:'.$name,
+                        'slug' => 'upload:' . $name,
                         'title' => $name,
                         'content_text' => $rev_desc,
                         'content_html' => $parsed_description->ToHtml(html_sanitise(...)),
@@ -433,7 +457,7 @@ class DeployImages extends Command
                     $size = filesize($path);
 
                     $rev->wiki_revision_metas()->saveMany([
-                        new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => 'Tutorial_Attachments' ]),
+                        new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => 'Tutorial_Attachments']),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::UPLOAD_ID, 'value' => $upload->id]),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::FILE_SIZE, 'value' => $size])
                     ]);
@@ -449,12 +473,13 @@ class DeployImages extends Command
 
                 try {
                     $info = getimagesize($path);
+                    // @phpstan-ignore catch.neverThrown
                 } catch (\ErrorException $ex) {
                     $info = null;
                 }
 
                 // Find an entry in the wiki for this
-                $rev = WikiRevision::where('slug', '=', 'upload:'.$name)->where('is_active', '=', 1)->first();
+                $rev = WikiRevision::where('slug', '=', 'upload:' . $name)->where('is_active', '=', 1)->first();
                 if (!$rev && is_file($file_name) && !!$info) {
                     // No wiki entry found, create a new one
                     $rev_desc = "[cat:Tutorial Images]\nThis is an image for: [[{$revis->title}]]";
@@ -469,7 +494,7 @@ class DeployImages extends Command
                         'object_id' => $obj->id,
                         'user_id' => $revis->user_id,
                         'is_active' => true,
-                        'slug' => 'upload:'.$name,
+                        'slug' => 'upload:' . $name,
                         'title' => $name,
                         'content_text' => $rev_desc,
                         'content_html' => $parsed_description->ToHtml(html_sanitise(...)),
@@ -490,13 +515,14 @@ class DeployImages extends Command
 
                     try {
                         $info = getimagesize($path);
+                        // @phpstan-ignore catch.neverThrown
                     } catch (\ErrorException $ex) {
                         $info = null;
                     }
                     $size = filesize($path);
 
                     $rev->wiki_revision_metas()->saveMany([
-                        new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => 'Tutorial_Images' ]),
+                        new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => 'Tutorial_Images']),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::UPLOAD_ID, 'value' => $upload->id]),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::FILE_SIZE, 'value' => $size]),
                         new WikiRevisionMeta(['key' => WikiRevisionMeta::IMAGE_WIDTH, 'value' => $info ? $info[0] : 0]),
@@ -512,7 +538,8 @@ class DeployImages extends Command
         }
     }
 
-    private function report($type, $total, $count, $last_reported) {
+    private function report(string $type, int $total, int $count, int $last_reported)
+    {
         if ($count - $last_reported >= $total / 10) {
             $this->comment("{$type} {$count}/{$total}");
             return $count;

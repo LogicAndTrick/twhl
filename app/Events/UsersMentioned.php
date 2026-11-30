@@ -77,7 +77,7 @@ class UsersMentioned extends Event
             $postId = $model->id;
         }
 
-        if ($articleType === null || $articleId === null || $postId === null) return null;
+        if (!$articleType || !$articleId) return null;
 
         $usernames = [];
         foreach ($result->GetMetadata() as $md) {

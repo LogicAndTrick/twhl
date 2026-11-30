@@ -175,7 +175,7 @@ class CompetitionEntryController extends Controller
                 'mimetypes:image/jpeg,image/png',
                 Rule::dimensions()->maxWidth(3000)->maxHeight(3000),
                 function ($attr, $value, Closure $fail) use ($entry) {
-                    if ($entry && $entry->screenshots->count() >= 10) {
+                    if ($entry->screenshots->count() >= 10) {
                         $fail('You can\'t add more than 10 screenshots to a competition entry');
                     }
                 }

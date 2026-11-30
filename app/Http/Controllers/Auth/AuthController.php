@@ -127,6 +127,7 @@ class AuthController extends Controller
         $token = $request->input('_token');
 
         if (
+            // @phpstan-ignore function.alreadyNarrowedType
             is_string($request->session()->token()) &&
             is_string($token) &&
             hash_equals($request->session()->token(), $token)

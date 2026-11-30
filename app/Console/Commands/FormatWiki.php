@@ -34,7 +34,6 @@ class FormatWiki extends Command
             default:
                 $this->error("Unknown scope: $scope.");
                 return;
-                break;
         }
 
         $chunk_size = 100;
@@ -44,7 +43,7 @@ class FormatWiki extends Command
 
         $query->chunk($chunk_size, function ($revisions) use (&$current, $total, $slugs_only) {
             /** @var WikiRevision $rev */
-            foreach ($revisions as $rev ) {
+            foreach ($revisions as $rev) {
 
                 $trim_title = mb_substr($rev->title, 0, 50);
                 if (mb_strlen($rev->title) > mb_strlen($trim_title)) $trim_title = mb_substr($trim_title, 0, 47) . '...';
@@ -52,7 +51,7 @@ class FormatWiki extends Command
                 $current++;
 
                 $rev->slug = WikiRevision::CreateSlug($rev->title);
-                if ($rev->wiki_object && $rev->wiki_object->type_id == WikiType::UPLOAD) $rev->slug = 'upload:'.$rev->slug;
+                if ($rev->wiki_object && $rev->wiki_object->type_id == WikiType::UPLOAD) $rev->slug = 'upload:' . $rev->slug;
 
                 if (!$slugs_only) {
                     $result = bbcode_result($rev->content_text);
