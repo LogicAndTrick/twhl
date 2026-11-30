@@ -1356,7 +1356,7 @@ class ApiController extends Controller
         return $method !== 'get' && !$allowUnauthenticatedFlag;
     }
 
-    public function missingMethod($parameters = [])
+    public function missingMethod(mixed $parameters = [])
     {
         if (!is_array($parameters)) {
             $parameters = explode('/', $parameters);

@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class Permission
 {
-    public function handle(Request $request, Closure $next, $permission)
+    public function handle(Request $request, Closure $next, mixed $permission)
     {
         $user = $request->user();
         if ($permission == 'LoggedIn') {

@@ -13,4 +13,3 @@ parameters:
             identifiers:
                 - instanceof.alwaysTrue
                 - missingType.return
-                - missingType.parameter

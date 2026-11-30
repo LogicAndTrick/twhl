@@ -5,10 +5,17 @@ use LogicAndTrick\WikiCodeParser\ParseResult;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 
 if (!function_exists('tag')) {
-    function tag($type, $arguments, $content)
+    /**
+     * @param string $type
+     * @param list<array<string, mixed>> $arguments
+     * @param string|null $content
+     * @return string
+     */
+    function tag(string $type, array $arguments, string|null $content): string
     {
         $str = '<' . $type;
         foreach ($arguments as $a) {
+            // @phpstan-ignore function.alreadyNarrowedType
             if (is_array($a)) {
                 foreach ($a as $key => $val) {
                     $str .= ' ' . $key . '="' . $val . '"';
@@ -22,11 +29,16 @@ if (!function_exists('tag')) {
 }
 
 if (!function_exists('act')) {
-    function act($controller, $action)
+    /**
+     * @param string $controller
+     * @param string $action
+     * @param int|string|array<int|string, mixed> ...$args
+     * @return string
+     */
+    function act(string $controller, string $action, int|string|array ...$args): string
     {
-        $arr = array();
-        for ($i = 2; $i < func_num_args(); $i++) {
-            $arg = func_get_arg($i);
+        $arr = [];
+        foreach ($args as $arg) {
             if (!is_array($arg)) $arr[] = $arg;
             else foreach ($arg as $k => $v) $arr[$k] = $v;
         }
@@ -35,18 +47,18 @@ if (!function_exists('act')) {
 }
 
 if (!function_exists('actlink')) {
-    function actlink($text, $controller, $action)
+    /**
+     * @param int|string|array<int|string, mixed> ...$args
+     */
+    function actlink(string $text, string $controller, string $action, int|string|array ...$args): string
     {
-        $args = func_get_args();
-        array_splice($args, 0, 1);
-        $args[] = array('href' => call_user_func_array('act', $args));
-        array_splice($args, 0, 2);
+        $args[] = ['href' => act($controller, $action, ...$args)];
         return tag('a', $args, $text);
     }
 }
 
 if (!function_exists('permission')) {
-    function permission($permission = true)
+    function permission(string|bool $permission = true): bool
     {
         $user = Auth::user();
         if ($permission === true && !$user) return false;
@@ -56,7 +68,7 @@ if (!function_exists('permission')) {
 }
 
 if (!function_exists('format_filesize')) {
-    function format_filesize($bytes)
+    function format_filesize(string|int $bytes): string
     {
         if ($bytes < 1024) return $bytes . 'b';
         $kbytes = $bytes / 1024;
@@ -73,21 +85,21 @@ if (!function_exists('format_filesize')) {
 }
 
 if (!function_exists('egg')) {
-    function egg()
+    function egg(): string
     {
         return \App\Helpers\Egg::GetEggClass();
     }
 }
 
 if (!function_exists('render_time')) {
-    function render_time()
+    function render_time(): string
     {
         return \App\Helpers\Egg::GetRenderTime();
     }
 }
 
 if (!function_exists('ordinal')) {
-    function ordinal($number, $include_number = true)
+    function ordinal(int $number, bool $include_number = true): string
     {
         $ends = array('th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th');
         $n = $include_number ? $number : '';
@@ -97,9 +109,11 @@ if (!function_exists('ordinal')) {
 }
 
 if (!function_exists('header_data')) {
-    function header_data()
+    /**
+     * @return array<string, mixed>
+     */
+    function header_data(): array
     {
-
         return \Illuminate\Support\Facades\Cache::remember('header_data', now()->addHour(), function () {
 
             $user = \App\Models\Accounts\User::orderBy('created_at', 'desc')->first();
@@ -114,7 +128,7 @@ if (!function_exists('header_data')) {
 }
 
 if (!function_exists('html_sanitise')) {
-    function html_sanitise(string $string)
+    function html_sanitise(string $string): string
     {
         $sanitiser = app(HtmlSanitizer::class);
         return $sanitiser->sanitize($string);
@@ -122,7 +136,7 @@ if (!function_exists('html_sanitise')) {
 }
 
 if (!function_exists('bbcode')) {
-    function bbcode(string $text, string $scope = '')
+    function bbcode(string $text, string $scope = ''): string
     {
         /** @var LogicAndTrick\WikiCodeParser\Parser $parser */
         $parser = app('bbcode');
@@ -132,7 +146,7 @@ if (!function_exists('bbcode')) {
 }
 
 if (!function_exists('bbcode_result')) {
-    function bbcode_result(string $text, string $scope = '')
+    function bbcode_result(string $text, string $scope = ''): ParseResult
     {
         /** @var LogicAndTrick\WikiCodeParser\Parser $parser */
         $parser = app('bbcode');
@@ -142,14 +156,14 @@ if (!function_exists('bbcode_result')) {
 }
 if (!function_exists('to_html')) {
     /** Convert a ParseResult to sanitized HTML */
-    function to_html(ParseResult $result)
+    function to_html(ParseResult $result): string
     {
         return $result->ToHtml(html_sanitise(...));
     }
 }
 
 if (!function_exists('bbcode_excerpt')) {
-    function bbcode_excerpt(string $text, int $length = 200, string $scope = 'excerpt')
+    function bbcode_excerpt(string $text, int $length = 200, string $scope = 'excerpt'): string
     {
         /** @var LogicAndTrick\WikiCodeParser\Parser $parser */
         $parser = app('bbcode');
@@ -162,7 +176,10 @@ if (!function_exists('bbcode_excerpt')) {
 }
 
 if (!function_exists('all_reaction_types')) {
-    function all_reaction_types()
+    /**
+     * @return list<mixed>
+     */
+    function all_reaction_types(): array
     {
         return Cache::remember('all_reaction_types', 60 * 60, function () {
             return App\Models\Reactions\ReactionType::query()->orderBy('orderindex')->get()->toArray();

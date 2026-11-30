@@ -57,7 +57,7 @@ abstract class Controller extends BaseController {
         $this->middleware('permission:'.$per, ['only' => $actions]);
     }
 
-    protected function missingMethod($parameters = []) {
+    protected function missingMethod(mixed $parameters = []) {
         abort(404);
     }
 }

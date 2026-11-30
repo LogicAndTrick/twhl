@@ -6,10 +6,10 @@ use App\Models\ModelWithExtraTypeInfo;
 
 class CommentMeta extends ModelWithExtraTypeInfo
 {
-    const RATING = 'r';
-    const TEMPLATE = 't';
-    const TEMPLATE_ARTICLE_TYPE = 'a';
-    const TEMPLATE_ARTICLE_ID = 'i';
+    const string RATING = 'r';
+    const string TEMPLATE = 't';
+    const string TEMPLATE_ARTICLE_TYPE = 'a';
+    const string TEMPLATE_ARTICLE_ID = 'i';
 
     protected $table = 'comment_metas';
     protected $fillable = ['comment_id', 'key', 'value'];

@@ -42,7 +42,7 @@ class WikiObject extends ModelWithExtraTypeInfo
         return $this->flag_locked;
     }
 
-    public function commentsCanAddMeta($meta): bool
+    public function commentsCanAddMeta(string $meta): bool
     {
         return true;
     }

@@ -164,7 +164,7 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         $this->avatar_file = 'user_noavatar1.png';
     }
 
-    public function getAvatarUrl($type = 'full'): string
+    public function getAvatarUrl(string $type = 'full'): string
     {
         $f = '/avatars/' . $type . '/' . $this->avatar_file;
         $l = $this->avatar_custom ? 'uploads' : 'images';

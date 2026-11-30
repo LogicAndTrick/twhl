@@ -54,7 +54,7 @@ class LimitGuestPagination
         return true;
     }
 
-    public static function pageResolver($pageName = 'page'): int
+    public static function pageResolver(mixed $pageName = 'page'): int
     {
         $page = request()->query($pageName);
 

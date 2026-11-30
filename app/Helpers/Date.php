@@ -2,50 +2,50 @@
 
 class Date
 {
-    public static function Now()
+    public static function Now(): string
     {
         return gmdate('Y-m-d H:i:s');
     }
 
-    public static function AddSeconds($date, $seconds)
+    public static function AddSeconds(string $date, int $seconds): string
     {
         return gmdate('Y-m-d H:i:s', strtotime($date) + $seconds);
     }
 
-    public static function Format($date, $format)
+    public static function Format(string $date, string $format): string
     {
         return gmdate($format, strtotime($date));
     }
 
-    public static function Timezone($date, $timezone = 0)
+    public static function Timezone(string $date, int $timezone = 0): string
     {
         $time = strtotime($date);
         $time += $timezone * 3600;
         return gmdate('Y-m-d H:i:s', $time);
     }
 
-    public static function DiffDays($date1, $date2)
+    public static function DiffDays(string $date1, string $date2): int
     {
-        return abs(floor((strtotime($date1) - strtotime($date2)) / (60 * 60 * 24)));
+        return intval(abs(floor((strtotime($date1) - strtotime($date2)) / (60 * 60 * 24))));
     }
 
-    public static function DiffMinutes($date1, $date2)
+    public static function DiffMinutes(string $date1, string $date2): int
     {
-        return abs(floor((strtotime($date1) - strtotime($date2)) / (60)));
+        return intval(abs(floor((strtotime($date1) - strtotime($date2)) / (60))));
     }
 
-    public static function NowBetween($start, $end)
+    public static function NowBetween(string $start, string $end): bool
     {
         return Date::Between(Date::Now(), $start, $end);
     }
 
-    public static function Between($date, $start, $end)
+    public static function Between(string $date, string $start, string $end): bool
     {
         $d = strtotime($date);
         return strtotime($start) < $d && strtotime($end) > $d;
     }
 
-    public static function TimeAgo($date)
+    public static function TimeAgo(string $date): string
     {
         $time = strtotime($date);
         $now = strtotime(Date::Now());

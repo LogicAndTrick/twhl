@@ -549,7 +549,7 @@ class WikiController extends Controller
         return $revision;
     }
 
-    public function getCreate($page = null)
+    public function getCreate(string|null $page = null)
     {
         return view('wiki/edit/create', [
             'slug' => $page,
@@ -765,7 +765,7 @@ class WikiController extends Controller
 
     // Uploads
 
-    public function getCreateUpload($name = null)
+    public function getCreateUpload(string|null $name = null)
     {
         return view('wiki/edit/create-upload', [
             'slug' => $name,
