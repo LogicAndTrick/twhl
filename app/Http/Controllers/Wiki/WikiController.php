@@ -202,7 +202,7 @@ class WikiController extends Controller
 
                     DB::unprepared('drop temporary table if exists temp_cat_ids; create temporary table temp_cat_ids (primary key (revision_id)) ' . $catpage_query);
 
-                    /** @var \Illuminate\Pagination\LengthAwarePaginator $cat_pages */
+                    /** @var \Illuminate\Pagination\LengthAwarePaginator<int, WikiRevision> $cat_pages */
                     $cat_pages = WikiRevision::whereIsActive(true)
                         ->join('wiki_objects as o', 'o.id', '=', 'wiki_revisions.object_id')
                         ->join('temp_cat_ids as tci', 'tci.revision_id', '=', 'wiki_revisions.id')

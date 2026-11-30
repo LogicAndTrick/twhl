@@ -136,6 +136,10 @@ class DeployFormat extends Command
             END;");
     }
 
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     * @param Builder<TModel> $query
+     */
     private function process(string $entity, string $type, Builder $query, string $source = 'content_text', string $target_html = 'content_html', null | string $target_plain = null, callable | null $callback = null)
     {
         $filteredEntity = $this->argument('entity');

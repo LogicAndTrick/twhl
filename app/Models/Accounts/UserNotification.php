@@ -207,7 +207,7 @@ class UserNotification extends ModelWithExtraTypeInfo
         // limit number of notifications in a single post
         $user_ids = array_slice($user_ids, 0, 25);
 
-        /** @var \Illuminate\Database\Eloquent\Collection $existing */
+        /** @var \Illuminate\Database\Eloquent\Collection<int, UserNotification> $existing */
         $existing = UserNotification::query()
             ->where('article_id', $id)
             ->where('article_type', $type)

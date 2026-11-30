@@ -2,11 +2,14 @@
 
 class TwhlHeader
 {
-    static function IsChristmas() {
+    static function IsChristmas(): bool {
         return gmdate('m') == '12';
     }
 
-    static function HeaderInfo() {
+    /**
+     * @return array<string, string>
+     */
+    static function HeaderInfo(): array {
         $conditional = [
             'christmas' => TwhlHeader::IsChristmas()
         ];
@@ -16,7 +19,10 @@ class TwhlHeader
         return $headers[array_rand($headers)];
     }
 
-    static $headers = [
+    /**
+     * @var list<array<string, string>>
+     */
+    static array $headers = [
         [ 'image' => 'bridgethegap2.jpg'    , 'type' => 'map' , 'name' => 'Bridge the Gap 2.0', 'name_link' => 'https://twhl.info/vault/view/6453'              , 'author' => 'UrbaNebula'    , 'author_link' => 'https://twhl.info/user/view/1127' ],
         [ 'image' => 'cenodrome.jpg'        , 'type' => 'map' , 'name' => 'Cenodrome'         , 'name_link' => 'https://twhl.info/vault/view/6300'              , 'author' => 'Unq'           , 'author_link' => 'https://twhl.info/user/view/5225' ],
         [ 'image' => 'dm_alpestrine.jpg'    , 'type' => 'map' , 'name' => 'dm_alpestrine'     , 'name_link' => 'https://twhl.info/vault/view/4574'              , 'author' => 'Rimrook'       , 'author_link' => 'https://twhl.info/user/view/1120' ],
@@ -48,5 +54,3 @@ class TwhlHeader
         [ 'image' => 'kitten.jpg'           , 'type' => 'map' , 'name' => 'Kitten'            , 'name_link' => 'https://twhl.info/vault/view/6466'              , 'author' => 'Alabastor_Twob', 'author_link' => 'https://twhl.info/user/view/3920', 'conditional' => 'christmas' ],
     ];
 }
-
-?>

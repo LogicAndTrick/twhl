@@ -4,7 +4,10 @@ namespace App\Helpers;
 
 class Image
 {
-    const OUTPUT_FILE_EXTENSIONS = array(
+    /**
+     * @var array<int, string>
+     */
+    const array OUTPUT_FILE_EXTENSIONS = array(
         \IMAGETYPE_JPEG => 'jpg',
         \IMAGETYPE_PNG => 'png',
     );
@@ -13,7 +16,7 @@ class Image
     private bool $_lossily_compressed = false;
     private \GdImage | null $_image = null;
 
-    function __construct($image_location)
+    function __construct(string $image_location)
     {
         $this->_info = getimagesize($image_location);
         if ($this->_info[2] === \IMAGETYPE_AVIF) {
@@ -37,7 +40,7 @@ class Image
             );
         }
         if ($this->_image) {
-           imagealphablending($this->_image, true);
+            imagealphablending($this->_image, true);
         }
     }
 
@@ -56,7 +59,8 @@ class Image
         return ($this->_info['channels'] ?? 4) !== 3;
     }
 
-    private function PickOutputFormat() {
+    private function PickOutputFormat(): int
+    {
         if ($this->HasAlphaChannel() || !$this->_lossily_compressed) {
             return \IMAGETYPE_PNG;
         }
@@ -94,7 +98,10 @@ class Image
         imagedestroy($this->_image);
     }
 
-    static $vault_image_sizes = array(
+    /**
+     * @var array<int, array<string, mixed>>
+     */
+    static array $vault_image_sizes = array(
         array('width' => 160, 'height' => 160, 'prefix' => 'thumb/', 'suffix' => ''),
         array('width' => 320, 'height' => 320, 'prefix' => 'small/', 'suffix' => ''),
         array('width' => 640, 'height' => 640, 'prefix' => 'medium/', 'suffix' => ''),
@@ -102,12 +109,18 @@ class Image
         array('width' => 1920, 'height' => 1920, 'prefix' => 'full/', 'suffix' => '', 'force' => true),
     );
 
-    static $comp_image_sizes = array(
+    /**
+     * @var array<int, array<string, mixed>>
+     */
+    static array $comp_image_sizes = array(
         array('width' => 320, 'height' => 320, 'prefix' => 'thumb/', 'suffix' => ''),
         array('width' => 1920, 'height' => 1920, 'prefix' => 'full/', 'suffix' => '', 'force' => true),
     );
 
-    static $avatar_image_sizes = array(
+    /**
+     * @var array<int, array<string, mixed>>
+     */
+    static array $avatar_image_sizes = array(
         array('width' => 20, 'height' => 20, 'prefix' => 'inline/', 'suffix' => '', 'force' => true, 'force-size' => true),
         array('width' => 45, 'height' => 45, 'prefix' => 'small/', 'suffix' => '', 'force' => true, 'force-size' => true),
         array('width' => 100, 'height' => 100, 'prefix' => 'full/', 'suffix' => '', 'force' => true),
@@ -122,7 +135,7 @@ class Image
      * @param int $max_height The maximum height of the resized image
      * @return array the new width and height values to resize to
      */
-    static function GetResizeDimensions($width, $height, $max_width, $max_height)
+    static function GetResizeDimensions(int $width, int $height, int $max_width, int $max_height): array
     {
         $xr = $max_width / $width;
         $yr = $max_height / $height;
@@ -131,7 +144,7 @@ class Image
         else return array($max_width, ceil($xr * $height)); // Too wide, scale height to keep aspect ratio
     }
 
-    static function MakeThumbnails(string $image_location, array $image_sizes, string $destination_folder, string $filename, bool $delete_existing = false)
+    static function MakeThumbnails(string $image_location, array $image_sizes, string $destination_folder, string $filename, bool $delete_existing = false): array
     {
         if (count($image_sizes) == 0) $image_sizes = Image::$vault_image_sizes;
         $image = new Image($image_location);

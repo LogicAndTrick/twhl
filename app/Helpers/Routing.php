@@ -173,6 +173,8 @@ class Routing
 
     /**
      * Get the method data for a given method.
+     * 
+     * @param ReflectionClass<object> $class
      */
     private static function getMethodData(ReflectionClass $class, ReflectionMethod $method, string $prefix): array
     {

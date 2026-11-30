@@ -1285,6 +1285,7 @@ class ApiController extends Controller
                     ])->setStatusCode(404);
                 }
             } else if ($method == 'get') {
+                /** @var \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model> $q */
                 $q = call_user_func($desc['object'] . '::query');
 
                 $exp = explode(',', Request::input('expand'));
@@ -1325,6 +1326,11 @@ class ApiController extends Controller
         ])->setStatusCode(404);
     }
 
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     * @param Builder<TModel> $query
+     * @return Builder<TModel>
+     */
     private function filter(Builder $query, array $filter_cols, array $exact_match_cols, array $sort_cols, bool $sort_desc, bool $fulltext_filtering, bool $sort_by_specified): Builder
     {
         $ids = Request::input('id');
@@ -1373,6 +1379,10 @@ class ApiController extends Controller
         return $query;
     }
 
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     * @param Builder<TModel> $query
+     */
     private function toArray(Builder $query, bool $force_plain = false): array
     {
         $page = Request::input('page');

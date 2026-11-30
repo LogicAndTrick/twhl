@@ -12,6 +12,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * - ForumController - see all threads in a forum
  * - ThreadController - see all posts in a thread
  * - WikiController - see all pages in a category
+ * 
+ * @template TKey of array-key
+ * @template TValue
+ * @extends LengthAwarePaginator<TKey, TValue>
  */
 class LimitedLengthAwarePaginator extends LengthAwarePaginator
 {

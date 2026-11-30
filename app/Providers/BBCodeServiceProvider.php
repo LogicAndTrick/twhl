@@ -6,7 +6,7 @@ use LogicAndTrick\WikiCodeParser\ParserConfiguration;
 
 class BBCodeServiceProvider extends ServiceProvider {
 
-    protected $defer = true;
+    protected bool $defer = true;
 
     public function register()
     {

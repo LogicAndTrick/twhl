@@ -1,7 +1,5 @@
 <?php namespace App\Helpers;
 
-use Carbon\Carbon;
-
 class Egg
 {
     static function GetEggClass()
@@ -34,16 +32,19 @@ class Egg
         return implode(' ', $classes);
     }
 
-    static function random($number, $egg) {
+    static function random(int $number, array $egg) {
         return $egg['match'] == $number;
     }
-
-    static function date($egg) {
+    
+    static function date(array $egg) {
         return gmdate($egg['format']) == $egg['match'];
 
     }
 
-    static $eggs = [
+    /**
+     * @var array<string, array<string, mixed>>
+     */
+    static array $eggs = [
         'ant' => [ // Ant's birthday Feb 29
             'groups' => ['background'],
             'type' => 'date',
@@ -88,7 +89,10 @@ class Egg
         return 'Processed in ' . $adv[array_rand($adv)] . ' ' . $adj[array_rand($adj)] . ' ' . $time . ' ' . $uni[array_rand($uni)] . '.';
     }
 
-    static $words = [
+    /**
+     * @var array<string, list<string>>
+     */
+    static array $words = [
         'adverbs' => [
             'a blindingly',
             'a reasonably',

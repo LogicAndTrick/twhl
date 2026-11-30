@@ -68,7 +68,7 @@ class HomeController extends Controller
 
         // Onliners section
         $onliners = Cache::remember('onliners', now()->addMinutes(1), function () {
-            /** @var \Illuminate\Support\Collection $users */
+            /** @var \Illuminate\Support\Collection<int, User> $users */
             $users = User::query()
                 ->whereNotNull('last_access_time')
                 ->orderBy('last_access_time', 'desc')

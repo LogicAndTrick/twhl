@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Scope;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
+/**
+ * @implements Scope<\App\Models\Forums\Forum>
+ */
 class ForumPermissionScope implements Scope
 {
     /**

@@ -462,7 +462,10 @@ class PanelController extends Controller
         return redirect('/user/view/' . $id);
     }
 
-    private static $preset_avatars = [
+    /**
+     * @var array<string, list<string>>
+     */
+    private static array $preset_avatars = [
         'Lambda Logo' => [
             'user_noavatar1.png',
             'user_noavatar2.png',

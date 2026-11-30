@@ -252,7 +252,7 @@ class Comment extends ModelWithExtraTypeInfo
     }
 
     /**
-     * @param Collection<Comment>|null $comments All the comments in the article. If null, the list will be fetched from the database.
+     * @param Collection<int, Comment>|null $comments All the comments in the article. If null, the list will be fetched from the database.
      * @throws \Exception
      * @return bool
      */
