@@ -1073,18 +1073,6 @@ class ApiController extends Controller
             }
             $parameterSet[] = $p;
         }
-
-        // This header stops the API key owner from showing up in the "Active Users" after
-        // every API request
-        $parameterSet[] = [
-            'example' => 'XMLHttpRequest',
-            'in' => 'header',
-            'name' => 'X-Requested-With',
-            'schema' => [
-                'enum' => ['XMLHttpRequest'],
-                'type' => 'string'
-            ]
-        ];
         return $parameterSet;
     }
 
