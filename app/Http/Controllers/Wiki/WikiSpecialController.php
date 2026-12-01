@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Wiki;
 
+use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Accounts\User;
 use App\Models\Wiki\WikiRevision;
@@ -9,11 +10,17 @@ use App\Models\Wiki\WikiRevisionMeta;
 use App\Models\Wiki\WikiType;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
 
+#[TypedRouting]
 class WikiSpecialController extends Controller
 {
-    public function __construct() {}
+    public function __construct()
+    {
+        $this->anonymous(['index', 'maintenanceCategories', 'maintenanceLinks', 'maintenanceUploads', 'maintenanceContent', 'maintenanceCredits', 'maintenanceInsecure']);
+        $this->anonymous(['reportChanges', 'reportLinks', 'reportPages', 'reportUsers']);
+        $this->anonymous(['queryLinks', 'querySearch']);
+    }
 
     public function getIndex(): View
     {
@@ -313,9 +320,9 @@ class WikiSpecialController extends Controller
 
     // Queries
 
-    public function getQueryLinks(): View
+    public function getQueryLinks(Request $request): View
     {
-        $title = Request::input('title');
+        $title = $request->input('title');
         $links_to = DB::select("
 	        select distinct wr.title
 	        from wiki_revision_metas wrm
@@ -341,9 +348,9 @@ class WikiSpecialController extends Controller
         ]);
     }
 
-    public function getQuerySearch(): View
+    public function getQuerySearch(Request $request): View
     {
-        $search = Request::input('search');
+        $search = $request->input('search');
         $pages = WikiRevision::with([])
             ->where('is_active', '=', 1)
             ->whereRaw("content_text like concat('%', ?, '%')", [$search])

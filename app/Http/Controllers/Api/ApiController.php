@@ -1824,7 +1824,7 @@ class ApiController extends Controller
         $type = WikiType::PAGE;
         if (substr(Request::input('title'), 0, 9) == 'category:') $type = WikiType::CATEGORY;
         $object = WikiObject::Create(['type_id' => $type]);
-        $revision = WikiController::createRevision($object);
+        $revision = WikiController::createRevision(Request::instance(), $object);
         return $revision->fresh();
     }
 
@@ -1887,7 +1887,7 @@ class ApiController extends Controller
             'invalid_title' => "A page title cannot start with ':category' or ':upload' and cannot contain any of these characters: " . WikiRevision::disallowedTitleCharacters(),
             'valid_extension' => 'Only the following file formats are allowed: jpg, png, gif'
         ]);
-        $revision = WikiController::createRevision($obj, $rev);
+        $revision = WikiController::createRevision(Request::instance(), $obj, $rev);
         return $revision->fresh();
     }
 
@@ -1929,7 +1929,7 @@ class ApiController extends Controller
         ]);
         $type = WikiType::UPLOAD;
         $object = WikiObject::Create(['type_id' => $type]);
-        $revision = WikiController::createRevision($object);
+        $revision = WikiController::createRevision(Request::instance(), $object);
         return $revision->fresh();
     }
 

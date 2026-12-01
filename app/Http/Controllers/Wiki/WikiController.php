@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Wiki;
 
 use App\Events\WikiRevisionCreated;
 use App\Events\WikiTitleRenamed;
+use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Accounts\UserSubscription;
 use App\Models\Comments\Comment;
@@ -21,7 +22,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
@@ -29,18 +30,21 @@ use Illuminate\Support\Str;
 use LogicAndTrick\WikiCodeParser\ParseResult;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
+#[TypedRouting]
 class WikiController extends Controller
 {
     public function __construct()
     {
+        $this->anonymous(['bookInfo', 'categories', 'embedInfo', 'embed', 'history', 'index', 'page', 'pages', 'uploads', 'viewRevision', 'view']);
+        $this->permission(['subscribe', 'unsubscribe'], true);
         $this->permission(['create', 'createUpload'], 'WikiCreate');
         $this->permission(['edit', 'revert'], 'WikiCreate');
         $this->permission(['delete'], 'WikiAdmin');
     }
 
-    public function getIndex(): View|RedirectResponse
+    public function getIndex(Request $request): View|RedirectResponse
     {
-        return $this->getPage('Home');
+        return $this->getPage($request, 'Home');
     }
 
     // Listings
@@ -75,7 +79,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function getCategories(): View
+    public function getCategories(Request $request): View
     {
         $sql = 'from wiki_revision_metas as m
                 inner join wiki_revisions as r on m.revision_id = r.id
@@ -84,7 +88,7 @@ class WikiController extends Controller
         $param = [true, WikiRevisionMeta::CATEGORY, WikiType::PAGE];
         $count = DB::select("select COUNT(distinct m.value) as count $sql", $param)[0]->count;
 
-        $page = intval(Request::get('page')) ?: 1;
+        $page = intval($request->integer('page')) ?: 1;
         $offset = ($page - 1) * 50;
 
         $cats = DB::select("select distinct m.value as value $sql order by m.value limit 50 offset $offset", $param);
@@ -132,16 +136,16 @@ class WikiController extends Controller
     const int MAX_COMBINED_CATEGORIES_UNAUTHENTICATED = 1;
     const int MAX_COMBINED_CATEGORIES_AUTHENTICATED = 3;
 
-    public function getPage(string $page, int $revision = 0): View|RedirectResponse
+    public function getPage(Request $request, string $page, int $revision = 0): View|RedirectResponse
     {
         $rev = null;
         if (!$revision) {
             $rev = WikiRevision::with(['wiki_revision_metas', 'wiki_revision_books', 'wiki_revision_credits', 'wiki_revision_credits.user', 'wiki_object', 'user'])->where('is_active', '=', 1)->where('slug', '=', $page)->first();
-            if (!$rev && !Request::input('no_redirect')) {
+            if (!$rev && !$request->input('no_redirect')) {
                 // Try to find a page that had this slug but was renamed
                 $redirect = WikiRevision::with(['wiki_object', 'wiki_object.current_revision'])->where('is_active', '=', 0)->where('slug', '=', $page)->first();
                 if ($redirect && $redirect->wiki_object && !$redirect->wiki_object->deleted_at && $redirect->wiki_object->current_revision && $redirect->wiki_object->current_revision->is_active) {
-                    Request::session()->flash('wiki.redirected', $page);
+                    $request->session()->flash('wiki.redirected', $page);
                     return redirect('wiki/page/' . $redirect->wiki_object->current_revision->escaped_slug);
                 }
             }
@@ -173,7 +177,7 @@ class WikiController extends Controller
             }
 
             $version = Cache::remember('wiki/category_cache_time', now()->addDays(1), fn() => strval(microtime(true)));
-            $pageNum = max(1, intval(Request::input('page')));
+            $pageNum = max(1, $request->integer('page'));
             [$cat_pages, $subcats] = Cache::remember(
                 "wiki/getPage:{$pageNum}/categories:{$max_combined_cats}:{$version}/{$cat_name}",
                 now()->addDays(1),
@@ -308,9 +312,9 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postSubscribe(): RedirectResponse
+    public function postSubscribe(Request $request): RedirectResponse
     {
-        $id = Request::input('id');
+        $id = $request->integer('id');
         $sub = UserSubscription::getSubscription(Auth::user(), UserSubscription::WIKI_REVISION, $id);
         if (!$sub) {
             $sub = UserSubscription::Create([
@@ -324,9 +328,9 @@ class WikiController extends Controller
         return redirect('wiki/view/' . $id);
     }
 
-    public function postUnsubscribe(): RedirectResponse
+    public function postUnsubscribe(Request $request): RedirectResponse
     {
-        $id = Request::input('id');
+        $id = $request->integer('id');
         $sub = UserSubscription::getSubscription(Auth::user(), UserSubscription::WIKI_REVISION, $id);
         if ($sub) {
             $sub->delete();
@@ -334,9 +338,9 @@ class WikiController extends Controller
         return redirect('wiki/view/' . $id);
     }
 
-    public function getBookInfo(): JsonResponse
+    public function getBookInfo(Request $request): JsonResponse
     {
-        $book = Request::input('book');
+        $book = $request->input('book');
         $books = DB::table('wiki_revision_books as wrb')
             ->join('wiki_revisions as wr', 'wr.id', '=', 'revision_id')
             ->where('book_name', '=', $book)
@@ -466,13 +470,13 @@ class WikiController extends Controller
      * @param WikiRevision|null $existing_revision
      * @return WikiRevision
      */
-    public static function createRevision($object, $existing_revision = null): WikiRevision
+    public static function createRevision(Request $request, $object, $existing_revision = null): WikiRevision
     {
-        $parse_result = bbcode_result(Request::input('content_text'));
+        $parse_result = bbcode_result($request->input('content_text'));
 
         // The title can only change for standard/upload pages
-        $title = Request::input('title');
-        $slug = WikiRevision::CreateSlug(Request::input('title'));
+        $title = $request->input('title');
+        $slug = WikiRevision::CreateSlug($request->input('title'));
         if ($object->type_id == WikiType::UPLOAD) {
             $slug = 'upload:' . $slug;
         }
@@ -492,10 +496,10 @@ class WikiController extends Controller
             'user_id' => Auth::user()->id,
             'slug' => $slug,
             'title' => $title,
-            'content_text' => Request::input('content_text'),
+            'content_text' => $request->input('content_text'),
             'content_html' => $parse_result->ToHtml(html_sanitise(...)),
             'content_plain' => $parse_result->ToPlainText(),
-            'message' => Request::input('message') ?: ''
+            'message' => $request->input('message') ?: ''
         ]);
 
         // Parse meta from the content
@@ -503,7 +507,7 @@ class WikiController extends Controller
 
         if ($object->type_id == WikiType::UPLOAD) {
             // Check if we need to upload a new file
-            $file = Request::file('file');
+            $file = $request->file('file');
 
             if ($file) {
                 $upload = WikiUpload::Create([
@@ -560,7 +564,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postCreate(): RedirectResponse
+    public function postCreate(Request $request): RedirectResponse
     {
         Validator::extend('unique_wiki_slug', function ($attribute, $value, $parameters) {
             $s = WikiRevision::CreateSlug($value);
@@ -580,7 +584,7 @@ class WikiController extends Controller
             if (WikiRevision::titleContainsDisallowedCharacters($value)) return false;
             return substr($value, 0, 7) != 'upload:';
         });
-        $this->validate(Request::instance(), [
+        $this->validate($request, [
             'title' => 'required|max:200|unique_wiki_slug|category_name_must_exist|invalid_title',
             'content_text' => 'required|max:65536|valid_categories',
             'message' => 'max:200'
@@ -591,9 +595,9 @@ class WikiController extends Controller
             'category_name_must_exist' => 'This category name doesn\'t exist. Apply this category to at least one object before creating the category page.'
         ]);
         $type = WikiType::PAGE;
-        if (substr(Request::input('title'), 0, 9) == 'category:') $type = WikiType::CATEGORY;
+        if (substr($request->input('title'), 0, 9) == 'category:') $type = WikiType::CATEGORY;
         $object = WikiObject::Create(['type_id' => $type]);
-        $revision = $this->createRevision($object);
+        $revision = $this->createRevision($request, $object);
         return redirect('wiki/page/' . $revision->escaped_slug);
     }
 
@@ -609,9 +613,9 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postEdit(): RedirectResponse
+    public function postEdit(Request $request): RedirectResponse
     {
-        $id = intval(Request::input('id'));
+        $id = $request->integer('id');
         $rev = WikiRevision::findOrFail($id);
         $obj = WikiObject::findOrFail($rev->object_id);
 
@@ -625,11 +629,11 @@ class WikiController extends Controller
             $rev = WikiRevision::where('is_active', '=', 1)->where('slug', '=', $s)->where('object_id', '!=', $obj->id)->first();
             return $rev == null;
         });
-        Validator::extend('must_change', function ($attribute, $value, $parameters) use ($rev, $obj) {
-            return trim($rev->content_text) != trim(Request::input('content_text'))
-                || trim($rev->title) != trim(Request::input('title'))
-                || ($obj->type_id == WikiType::UPLOAD && Request::file('file')
-                    || (permission('WikiAdmin') && $obj->permission_id != Request::input('permission_id')));
+        Validator::extend('must_change', function ($attribute, $value, $parameters) use ($rev, $obj, $request) {
+            return trim($rev->content_text) != trim($request->input('content_text'))
+                || trim($rev->title) != trim($request->input('title'))
+                || ($obj->type_id == WikiType::UPLOAD && $request->file('file')
+                    || (permission('WikiAdmin') && $obj->permission_id != $request->input('permission_id')));
         });
         Validator::extend('valid_categories', function ($attribute, $value, $parameters) {
             return !preg_match('/\[cat:[^\r\n\]]*[^a-z0-9- _\'\r\n\]][^\r\n\]]*\]/i', $value);
@@ -658,17 +662,17 @@ class WikiController extends Controller
         if ($obj->type_id == WikiType::PAGE || $obj->type_id == WikiType::UPLOAD) {
             $rules['title'] = 'required|max:200|unique_wiki_slug|invalid_title';
         }
-        $this->validate(Request::instance(), $rules, [
+        $this->validate($request, $rules, [
             'must_change' => 'At least one field must be changed to apply an edit.',
             'unique_wiki_slug' => 'The URL of this page is not unique, change the title to create a URL that doesn\'t already exist.',
             'valid_categories' => 'Category names must only contain letters, numbers, and spaces. Example: [cat:Name]',
             'invalid_title' => "A page title cannot start with ':category' or ':upload' and cannot contain any characters: " . WikiRevision::disallowedTitleCharacters(),
             'valid_extension' => 'Only the following file formats are allowed: jpg, png, gif'
         ]);
-        $revision = $this->createRevision($obj, $rev);
+        $revision = $this->createRevision($request, $obj, $rev);
 
         if (permission('WikiAdmin')) {
-            $obj->permission_id = Request::input('permission_id');
+            $obj->permission_id = $request->input('permission_id');
             $obj->save();
         }
 
@@ -689,15 +693,15 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postRevert(): RedirectResponse
+    public function postRevert(Request $request): RedirectResponse
     {
-        $id = intval(Request::input('id'));
+        $id = $request->integer('id');
         $rev = WikiRevision::with(['wiki_object', 'user'])->where('is_active', '=', false)->findOrFail($id);
         $obj = $rev->wiki_object;
 
         if (!$obj->canEdit()) return abort(404);
 
-        $this->validate(Request::instance(), [
+        $this->validate($request, [
             'reason' => 'max:200'
         ]);
 
@@ -716,7 +720,7 @@ class WikiController extends Controller
             'content_plain' => $parse_result->ToPlainText(),
             'message' => 'Reverting to revision #' . $rev->id .
                 ($rev->message ? " ({$rev->message})" : '') .
-                (Request::input('reason') ? ' - ' . Request::input('reason') : '')
+                ($request->input('reason') ? ' - ' . $request->input('reason') : '')
         ]);
         $meta = WikiController::wikiMetasFromResult($parse_result);
         foreach ($rev->wiki_revision_metas as $m) {
@@ -752,9 +756,9 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postDelete(): RedirectResponse
+    public function postDelete(Request $request): RedirectResponse
     {
-        $id = intval(Request::input('id'));
+        $id = $request->integer('id');
         $obj = WikiObject::findOrFail($id);
         if (!$obj->canDelete()) abort(404);
 
@@ -776,7 +780,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postCreateUpload(): RedirectResponse
+    public function postCreateUpload(Request $request): RedirectResponse
     {
         Validator::extend('unique_wiki_slug', function ($attribute, $value, $parameters) {
             $s = WikiRevision::CreateSlug('upload:' . $value);
@@ -799,7 +803,7 @@ class WikiController extends Controller
             $allowed_mimes .= ',application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-msdownload,application/x-dosexec,application/x-ole-storage';
         }
 
-        $this->validate(Request::instance(), [
+        $this->validate($request, [
             'title' => 'required|max:200|unique_wiki_slug',
             'file' => "required|max:{$max_size}|valid_extension:{$allowed_extensions}|mimetypes:{$allowed_mimes}",
             'content_text' => 'required|max:65536|valid_categories',
@@ -811,7 +815,7 @@ class WikiController extends Controller
         ]);
         $type = WikiType::UPLOAD;
         $object = WikiObject::Create(['type_id' => $type]);
-        $revision = $this->createRevision($object);
+        $revision = $this->createRevision($request, $object);
         return redirect('wiki/page/' . $revision->escaped_slug);
     }
 
