@@ -9,6 +9,8 @@ use App\Models\Polls\Poll;
 use App\Models\Polls\PollItem;
 use App\Models\Polls\PollItemVote;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +25,7 @@ class PollController extends Controller
         $this->permission(['create', 'edit', 'delete', 'restore'], 'PollAdmin');
     }
 
-    public function getIndex()
+    public function getIndex(): View
     {
         $polls = Poll::with(['items'])->orderBy('close_date', 'desc')->orderBy('id', 'desc')->paginate(5);
         $user_votes = [];
@@ -47,7 +49,7 @@ class PollController extends Controller
         ]);
     }
 
-    public function getView(int $id)
+    public function getView(int $id): View
     {
         $poll = Poll::with(['items'])->findOrFail($id);
         $comments = Comment::with(['comment_metas', 'user'])->whereArticleType(Comment::POLL)->whereArticleId($id)->get();
@@ -65,7 +67,7 @@ class PollController extends Controller
         ]);
     }
 
-    public function postVote(Request $request)
+    public function postVote(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'id' => ['required', 'integer'],
@@ -85,12 +87,12 @@ class PollController extends Controller
         return redirect('poll/view/' . $poll->id);
     }
 
-    public function getCreate()
+    public function getCreate(): View
     {
         return view('polls/create');
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'title' => ['required', 'max:100'],
@@ -115,7 +117,7 @@ class PollController extends Controller
         return redirect('poll/view/' . $poll->id);
     }
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $poll = Poll::with(['items'])->findOrFail($id);
         $items = implode("\n", $poll['items']->map(function ($x) {
@@ -127,7 +129,7 @@ class PollController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'id' => ['required', 'integer'],
@@ -154,7 +156,7 @@ class PollController extends Controller
         return redirect('poll/view/' . $poll->id);
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $poll = Poll::with(['items'])->findOrFail($id);
         return view('polls/delete', [
@@ -162,7 +164,7 @@ class PollController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $poll = Poll::findOrFail($id);

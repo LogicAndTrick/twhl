@@ -47,9 +47,9 @@ class DeployImages extends Command
     /**
      * Execute the console command.
      *
-     * @return mixed
+     * @return void
      */
-    public function handle()
+    public function handle(): void
     {
         $path = $this->argument('path');
         if (!is_dir($path)) $path = realpath($this->laravel->basePath() . DIRECTORY_SEPARATOR . $path);
@@ -538,7 +538,7 @@ class DeployImages extends Command
         }
     }
 
-    private function report(string $type, int $total, int $count, int $last_reported)
+    private function report(string $type, int $total, int $count, int $last_reported): int
     {
         if ($count - $last_reported >= $total / 10) {
             $this->comment("{$type} {$count}/{$total}");

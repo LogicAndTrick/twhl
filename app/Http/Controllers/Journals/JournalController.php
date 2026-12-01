@@ -9,6 +9,8 @@ use App\Models\Accounts\User;
 use App\Models\Accounts\UserSubscription;
 use App\Models\Comments\Comment;
 use App\Models\Journal;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -21,7 +23,7 @@ class JournalController extends Controller
         $this->permission(['create', 'edit', 'delete', 'restore'], 'JournalCreate');
     }
 
-    public function getIndex(Request $request)
+    public function getIndex(Request $request): View
     {
         $query = Journal::with(['user'])->orderBy('created_at', 'desc');
 
@@ -36,7 +38,7 @@ class JournalController extends Controller
         ]);
     }
 
-    public function getView(int $id)
+    public function getView(int $id): View
     {
         $journal = Journal::findOrFail($id);
         $comments = Comment::with(['comment_metas', 'user'])->whereArticleType(Comment::JOURNAL)->whereArticleId($id)->get();
@@ -47,12 +49,12 @@ class JournalController extends Controller
         ]);
     }
 
-    public function getCreate()
+    public function getCreate(): View
     {
         return view('journal/create');
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'title' => ['required', 'max:150'],
@@ -79,7 +81,7 @@ class JournalController extends Controller
         return redirect('journal/view/' . $journal->id);
     }
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $journal = Journal::findOrFail($id);
         if (!$journal->isEditable()) abort(404);
@@ -88,7 +90,7 @@ class JournalController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $journal = Journal::findOrFail($id);
@@ -105,7 +107,7 @@ class JournalController extends Controller
         return redirect('journal/view/' . $journal->id);
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $journal = Journal::findOrFail($id);
         if (!$journal->isEditable()) abort(404);
@@ -114,7 +116,7 @@ class JournalController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $journal = Journal::findOrFail($id);
@@ -123,7 +125,7 @@ class JournalController extends Controller
         return redirect('journal/index');
     }
 
-    public function getRestore(int $id)
+    public function getRestore(int $id): View
     {
         $journal = Journal::onlyTrashed()->findOrFail($id);
         if (!$journal->isEditable()) abort(404);
@@ -132,7 +134,7 @@ class JournalController extends Controller
         ]);
     }
 
-    public function postRestore(Request $request)
+    public function postRestore(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $journal = Journal::onlyTrashed()->findOrFail($id);

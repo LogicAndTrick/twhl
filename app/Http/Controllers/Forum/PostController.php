@@ -10,6 +10,8 @@ use App\Models\Accounts\User;
 use App\Models\Forums\Forum;
 use App\Models\Forums\ForumPost;
 use App\Models\Forums\ForumThread;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,7 +26,7 @@ class PostController extends Controller
         $this->permission(['delete', 'restore'], 'ForumAdmin');
     }
 
-    public function getIndex(Request $request)
+    public function getIndex(Request $request): View
     {
         $query = ForumPost::with(['thread', 'user'])
             ->orderBy('created_at', 'desc');
@@ -41,7 +43,7 @@ class PostController extends Controller
         ]);
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $id = $request->integer('thread_id');
         $thread = ForumThread::findOrFail($id);
@@ -63,7 +65,7 @@ class PostController extends Controller
         return redirect('thread/view/' . $thread->id . '?page=last#post-' . $post->id);
     }
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $post = ForumPost::with(['user'])->findOrFail($id);
         $thread = ForumThread::findOrFail($post->thread_id);
@@ -77,7 +79,7 @@ class PostController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $post = ForumPost::findOrFail($id);
@@ -101,7 +103,7 @@ class PostController extends Controller
 
     // Administrative Tasks
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $post = ForumPost::with(['user'])->findOrFail($id);
         $thread = ForumThread::findOrFail($post->thread_id);
@@ -113,7 +115,7 @@ class PostController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $post = ForumPost::findOrFail($id);
@@ -123,7 +125,7 @@ class PostController extends Controller
         return redirect('thread/view/' . $thread->id . '?page=last');
     }
 
-    public function getRestore(int $id)
+    public function getRestore(int $id): View
     {
         $post = ForumPost::with(['user'])->onlyTrashed()->findOrFail($id);
         $thread = ForumThread::findOrFail($post->thread_id);
@@ -135,7 +137,7 @@ class PostController extends Controller
         ]);
     }
 
-    public function postRestore(Request $request)
+    public function postRestore(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $post = ForumPost::onlyTrashed()->findOrFail($id);

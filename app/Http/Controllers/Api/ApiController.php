@@ -47,6 +47,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Request;
@@ -1356,7 +1358,7 @@ class ApiController extends Controller
         return $method !== 'get' && !$allowUnauthenticatedFlag;
     }
 
-    public function missingMethod(mixed $parameters = [])
+    public function missingMethod(mixed $parameters = []): JsonResponse
     {
         if (!is_array($parameters)) {
             $parameters = explode('/', $parameters);
@@ -1529,7 +1531,7 @@ class ApiController extends Controller
 
     // Post/put
 
-    private function post_posts()
+    private function post_posts(): ForumPost
     {
         if (!permission('ForumCreate')) throw new \Exception();
 
@@ -1550,7 +1552,7 @@ class ApiController extends Controller
         return $post;
     }
 
-    private function put_posts()
+    private function put_posts(): ForumPost
     {
         if (!permission('ForumCreate')) throw new \Exception();
 
@@ -1577,7 +1579,7 @@ class ApiController extends Controller
         return bbcode($text);
     }
 
-    private function post_threads()
+    private function post_threads(): ForumThread
     {
         if (!permission('ForumCreate')) throw new \Exception();
 
@@ -1603,7 +1605,7 @@ class ApiController extends Controller
         return $thread->fresh();
     }
 
-    private function post_comments()
+    private function post_comments(): Comment
     {
         $comment_config = CommentController::$comment_config;
         $type = Request::input('article_type');
@@ -1652,7 +1654,7 @@ class ApiController extends Controller
         return $comment;
     }
 
-    private function put_comments()
+    private function put_comments(): Comment
     {
         $comment_config = CommentController::$comment_config;
 
@@ -1702,7 +1704,10 @@ class ApiController extends Controller
         return $comment;
     }
 
-    private function get_shouts_from()
+    /**
+     * @return Collection<int, Shout>
+     */
+    private function get_shouts_from(): Collection
     {
         $last = intval(Request::input('timestamp'));
 
@@ -1739,7 +1744,7 @@ class ApiController extends Controller
         return $shouts;
     }
 
-    private function post_shouts()
+    private function post_shouts(): Shout
     {
         $this->validate(Request::instance(), [
             'text' => 'required|max:250'
@@ -1754,7 +1759,7 @@ class ApiController extends Controller
         return $shout;
     }
 
-    private function put_shouts()
+    private function put_shouts(): Shout
     {
         if (!permission('ForumAdmin')) throw new \Exception();
 

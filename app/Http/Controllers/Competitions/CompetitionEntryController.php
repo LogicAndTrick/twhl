@@ -10,6 +10,8 @@ use App\Models\Competitions\Competition;
 use App\Models\Competitions\CompetitionEntry;
 use App\Models\Competitions\CompetitionEntryScreenshot;
 use Closure;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +20,6 @@ use Illuminate\Validation\Rule;
 #[TypedRouting]
 class CompetitionEntryController extends Controller
 {
-
     public function __construct()
     {
         $this->permission(['submit', 'manage', 'delete', 'addScreenshot', 'deleteScreenshot'], 'CompetitionEnter');
@@ -136,7 +137,7 @@ class CompetitionEntryController extends Controller
         return $shot;
     }
 
-    public function postSubmit(Request $request)
+    public function postSubmit(Request $request): RedirectResponse
     {
         $id = $request->input('id');
         $comp = Competition::findOrFail($id);
@@ -146,7 +147,7 @@ class CompetitionEntryController extends Controller
         return redirect('competition/brief/' . $id);
     }
 
-    public function getManage(int $id)
+    public function getManage(int $id): View
     {
         $entry = CompetitionEntry::with(['screenshots'])->findOrFail($id);
         $comp = Competition::findOrFail($entry->competition_id);
@@ -160,7 +161,7 @@ class CompetitionEntryController extends Controller
         ]);
     }
 
-    public function postAddScreenshot(Request $request)
+    public function postAddScreenshot(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $entry = CompetitionEntry::findOrFail($id);
@@ -198,7 +199,7 @@ class CompetitionEntryController extends Controller
         return redirect('competition-entry/manage/' . $entry->id);
     }
 
-    public function postDeleteScreenshot(Request $request)
+    public function postDeleteScreenshot(Request $request): RedirectResponse
     {
         $id = $request->input('id');
         $shot = CompetitionEntryScreenshot::findOrFail($id);
@@ -218,7 +219,7 @@ class CompetitionEntryController extends Controller
         return redirect('competition-entry/manage/' . $entry->id);
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $entry = CompetitionEntry::findOrFail($id);
         $comp = Competition::findOrFail($entry->competition_id);
@@ -231,7 +232,7 @@ class CompetitionEntryController extends Controller
             'comp' => $comp
         ]);
     }
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
 

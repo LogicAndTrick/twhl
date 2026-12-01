@@ -10,6 +10,7 @@ use App\Models\Forums\ForumThread;
 use App\Models\Vault\VaultItem;
 use App\Models\Wiki\WikiRevision;
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -25,7 +26,7 @@ class SearchController extends Controller
         $this->anonymous(['index']);
     }
 
-    public function getIndex(Request $request)
+    public function getIndex(Request $request): View
     {
         $errors = new ViewErrorBag();
 
@@ -123,7 +124,7 @@ class SearchController extends Controller
         ]);
     }
 
-    protected function throttleKey(Request $request)
+    protected function throttleKey(Request $request): string
     {
         return Str::transliterate(Str::lower(SearchController::class . '|search|' . $request->ip()));
     }

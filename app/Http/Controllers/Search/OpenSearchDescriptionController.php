@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Search;
 
 use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Response;
 
 #[TypedRouting]
 class OpenSearchDescriptionController extends Controller
@@ -14,7 +15,7 @@ class OpenSearchDescriptionController extends Controller
 		$this->anonymous(['index']);
 	}
 
-	public function getIndex()
+	public function getIndex(): Response
 	{
 		return response()
 			->view('search/opensearchdescription', [])

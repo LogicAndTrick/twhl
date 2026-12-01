@@ -14,8 +14,7 @@ use Illuminate\Support\ViewErrorBag;
 
 class BladeServiceProvider extends ServiceProvider
 {
-
-    public function register()
+    public function register(): void
     {
         //
     }
@@ -31,7 +30,7 @@ class BladeServiceProvider extends ServiceProvider
      });
     */
 
-    public function boot()
+    public function boot(): void
     {
         // {? code ?}
         Blade::extend(function ($view, $compiler) {

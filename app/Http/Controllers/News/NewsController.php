@@ -7,6 +7,8 @@ use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Comments\Comment;
 use App\Models\News;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,7 +21,7 @@ class NewsController extends Controller
         $this->permission(['create', 'edit', 'delete', 'restore'], 'NewsAdmin');
     }
 
-    public function getIndex()
+    public function getIndex(): View
     {
         $newses = News::with(['user', 'reactions'])->orderBy('created_at', 'desc')->paginate();
         return view('news/index', [
@@ -27,7 +29,7 @@ class NewsController extends Controller
         ]);
     }
 
-    public function getView(int $id)
+    public function getView(int $id): View
     {
         $news = News::query()->with(['reactions'])->findOrFail($id);
         $comments = Comment::with(['comment_metas', 'user'])->whereArticleType(Comment::NEWS)->whereArticleId($id)->get();
@@ -40,12 +42,12 @@ class NewsController extends Controller
 
     // Administrative Tasks
 
-    public function getCreate()
+    public function getCreate(): View
     {
         return view('news/create');
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'title' => ['required', 'max:255'],
@@ -64,7 +66,7 @@ class NewsController extends Controller
         return redirect('news/view/' . $news->id);
     }
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $news = News::findOrFail($id);
         return view('news/edit', [
@@ -72,7 +74,7 @@ class NewsController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $news = News::findOrFail($id);
@@ -88,7 +90,7 @@ class NewsController extends Controller
         return redirect('news/view/' . $news->id);
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $news = News::findOrFail($id);
         return view('news/delete', [
@@ -96,7 +98,7 @@ class NewsController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $news = News::findOrFail($id);
@@ -104,7 +106,7 @@ class NewsController extends Controller
         return redirect('news/index');
     }
 
-    public function getRestore(int $id)
+    public function getRestore(int $id): View
     {
         $news = News::onlyTrashed()->findOrFail($id);
         return view('news/restore', [
@@ -112,7 +114,7 @@ class NewsController extends Controller
         ]);
     }
 
-    public function postRestore(Request $request)
+    public function postRestore(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $news = News::onlyTrashed()->findOrFail($id);

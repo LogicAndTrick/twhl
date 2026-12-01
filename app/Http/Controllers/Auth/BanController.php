@@ -8,6 +8,8 @@ use Auth;
 use Request;
 use Carbon\Carbon;
 use App\Models\Accounts\Ban;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 #[TypedRouting]
 class BanController extends Controller
@@ -17,7 +19,7 @@ class BanController extends Controller
         $this->anonymous(['index']);
     }
 
-    public function getIndex()
+    public function getIndex(): View|RedirectResponse
     {
         $id = !Auth::user() ? -1 : Auth::id();
         $ip = Request::ip();

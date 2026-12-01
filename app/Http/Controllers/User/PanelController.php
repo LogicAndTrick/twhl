@@ -14,6 +14,8 @@ use App\Models\Accounts\UserPermission;
 use App\Models\Accounts\UserSubscription;
 use App\Models\Accounts\UserSubscriptionDetails;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -43,14 +45,14 @@ class PanelController extends Controller
         $this->permission(['obliterate', 'remove'], 'ObliterateAdmin');
     }
 
-    private static function GetUser(int|null $id)
+    private static function GetUser(int|null $id): User
     {
         if (!Auth::check()) return abort(404);
         if (!permission('Admin') || !$id) $id = Auth::user()->id;
         return User::findOrFail($id);
     }
 
-    public function getIndex(int|null $id = null)
+    public function getIndex(int|null $id = null): View
     {
         $user = PanelController::GetUser($id);
         return view('user/panel/index', [
@@ -58,7 +60,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function getEditProfile(int|null $id = null)
+    public function getEditProfile(int|null $id = null): View
     {
         $user = PanelController::GetUser($id);
         return view('user/panel/edit-profile', [
@@ -66,7 +68,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postEditProfile(Request $request)
+    public function postEditProfile(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -112,7 +114,7 @@ class PanelController extends Controller
         return redirect('panel/index/' . $id);
     }
 
-    public function getEditSettings(int|null $id = null)
+    public function getEditSettings(int|null $id = null): View
     {
         $user = PanelController::GetUser($id);
 
@@ -130,7 +132,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postEditSettings(Request $request)
+    public function postEditSettings(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -146,7 +148,7 @@ class PanelController extends Controller
         return redirect('panel/index/' . $id);
     }
 
-    public function getEditPassword(int|null $id = null)
+    public function getEditPassword(int|null $id = null): View
     {
         $user = PanelController::GetUser($id);
         return view('user/panel/edit-password', [
@@ -155,7 +157,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postEditPassword(Request $request)
+    public function postEditPassword(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -179,7 +181,7 @@ class PanelController extends Controller
         return redirect('panel/index/' . $id);
     }
 
-    public function getEditAvatar(int|null $id = null)
+    public function getEditAvatar(int|null $id = null): View
     {
         $user = PanelController::GetUser($id);
         return view('user/panel/edit-avatar', [
@@ -188,7 +190,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postEditAvatar(Request $request)
+    public function postEditAvatar(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -231,7 +233,7 @@ class PanelController extends Controller
         return redirect('panel/index/' . $id);
     }
 
-    public function getEditKeys(int|null $id = null)
+    public function getEditKeys(int|null $id = null): View
     {
         $user = PanelController::GetUser($id);
         return view('user/panel/edit-keys', [
@@ -239,7 +241,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postAddKey(Request $request)
+    public function postAddKey(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -258,7 +260,7 @@ class PanelController extends Controller
         return redirect('panel/edit-keys/' . $user->id);
     }
 
-    public function postDeleteKey(Request $request)
+    public function postDeleteKey(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $key = ApiKey::findOrFail($id);
@@ -268,7 +270,7 @@ class PanelController extends Controller
         return redirect('panel/edit-keys/' . $user->id);
     }
 
-    public function getNotifications(int|null $id = null)
+    public function getNotifications(int|null $id = null): View
     {
         $user = PanelController::GetUser($id);
         $notifications = UserNotificationDetails::whereUserId($user->id)->whereIsUnread(true)->get();
@@ -280,7 +282,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postClearNotifications(Request $request)
+    public function postClearNotifications(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -288,7 +290,7 @@ class PanelController extends Controller
         return redirect('panel/notifications/' . $id);
     }
 
-    public function postDeleteSubscription(Request $request)
+    public function postDeleteSubscription(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $sub = UserSubscription::findOrFail($id);
@@ -300,7 +302,7 @@ class PanelController extends Controller
 
     // ADMIN ACTIONS
 
-    public function getEditName(int $id)
+    public function getEditName(int $id): View
     {
         $user = PanelController::GetUser($id);
         return view('user/panel/edit-name', [
@@ -308,7 +310,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postEditName(Request $request)
+    public function postEditName(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -333,7 +335,7 @@ class PanelController extends Controller
         return redirect('panel/index/' . $id);
     }
 
-    public function getEditBans(int $id)
+    public function getEditBans(int $id): View
     {
         $user = PanelController::GetUser($id);
         $bans = Ban::whereUserId($user->id)->get();
@@ -343,7 +345,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postAddBan(Request $request)
+    public function postAddBan(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -365,7 +367,7 @@ class PanelController extends Controller
         return redirect('panel/edit-bans/' . $id);
     }
 
-    public function postDeleteBan(Request $request)
+    public function postDeleteBan(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $ban = Ban::findOrFail($id);
@@ -373,7 +375,7 @@ class PanelController extends Controller
         return redirect('panel/edit-bans/' . $ban->user_id);
     }
 
-    public function getEditPermissions(int $id)
+    public function getEditPermissions(int $id): View
     {
         $user = PanelController::GetUser($id);
         $permissions = UserPermission::with(['permission'])->whereUserId($user->id)->get();
@@ -383,7 +385,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postAddPermission(Request $request)
+    public function postAddPermission(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -400,7 +402,7 @@ class PanelController extends Controller
         return redirect('panel/edit-permissions/' . $id);
     }
 
-    public function postDeletePermission(Request $request)
+    public function postDeletePermission(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $perm = UserPermission::findOrFail($id);
@@ -410,7 +412,7 @@ class PanelController extends Controller
 
     // OBLITERATE / REMOVE
 
-    public function getObliterate(int $id)
+    public function getObliterate(int $id): View
     {
         $user = PanelController::GetUser($id);
         return view('user/panel/obliterate', [
@@ -418,7 +420,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postObliterate(Request $request)
+    public function postObliterate(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
@@ -436,7 +438,7 @@ class PanelController extends Controller
         return redirect('/');
     }
 
-    public function getRemove(int $id)
+    public function getRemove(int $id): View
     {
         $user = PanelController::GetUser($id);
         return view('user/panel/remove', [
@@ -444,7 +446,7 @@ class PanelController extends Controller
         ]);
     }
 
-    public function postRemove(Request $request)
+    public function postRemove(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);

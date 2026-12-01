@@ -1,4 +1,6 @@
-<?php namespace App\Http\Middleware;
+<?php
+
+namespace App\Http\Middleware;
 
 use Closure;
 use Carbon\Carbon;
@@ -6,21 +8,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Middleware\ApiKeyAuthenticate;
 
-class UpdateUserAccessDetails {
-
+class UpdateUserAccessDetails
+{
     /**
      * Handle an incoming request.
      * @param \Illuminate\Http\Request $request
      * @param  \Closure $next
      * @return mixed
      */
-	public function handle(Request $request, Closure $next)
-	{
+    public function handle(Request $request, Closure $next): mixed
+    {
         if ($this->shouldUpdate($request)) {
             $this->update($request);
         }
         return $next($request);
-	}
+    }
 
     /**
      * Check if we should update the user access details on this request.
@@ -28,7 +30,7 @@ class UpdateUserAccessDetails {
      * @param Request $request
      * @return bool
      */
-    protected function shouldUpdate(Request $request)
+    protected function shouldUpdate(Request $request): bool
     {
         $segments = $request->segments();
         return Auth::user() != null
@@ -42,7 +44,7 @@ class UpdateUserAccessDetails {
      * Update the logged in user details with the new request information.
      * @param Request $request
      */
-    protected function update(Request $request)
+    protected function update(Request $request): void
     {
         $user = Auth::user();
 

@@ -29,7 +29,7 @@ class DeployFormat extends Command
     protected $signature = 'deploy:format {entity}';
     protected $description = 'Post deployment, process any records that need to be parsed with bbcode.';
 
-    public function handle()
+    public function handle(): void
     {
         // Stop some triggers because they're pretty slow
         DB::unprepared("DROP TRIGGER IF EXISTS forum_posts_update_statistics_on_update");
@@ -84,11 +84,11 @@ class DeployFormat extends Command
                 $c = $md['key'];
                 $v = $md['value'];
                 if ($c == 'WikiLink') {
-                    $meta[] = new WikiRevisionMeta([ 'key' => WikiRevisionMeta::LINK, 'value' => $v ]);
+                    $meta[] = new WikiRevisionMeta(['key' => WikiRevisionMeta::LINK, 'value' => $v]);
                 } else if ($c == 'WikiUpload') {
-                    $meta[] = new WikiRevisionMeta([ 'key' => WikiRevisionMeta::LINK, 'value' => 'upload:' . $v ]);
+                    $meta[] = new WikiRevisionMeta(['key' => WikiRevisionMeta::LINK, 'value' => 'upload:' . $v]);
                 } else if ($c == 'WikiCategory') {
-                    $meta[] = new WikiRevisionMeta([ 'key' => WikiRevisionMeta::CATEGORY, 'value' => str_replace(' ', '_', $v) ]);
+                    $meta[] = new WikiRevisionMeta(['key' => WikiRevisionMeta::CATEGORY, 'value' => str_replace(' ', '_', $v)]);
                 }
             }
             $object = $rev->wiki_object;
@@ -140,7 +140,7 @@ class DeployFormat extends Command
      * @template TModel of \Illuminate\Database\Eloquent\Model
      * @param Builder<TModel> $query
      */
-    private function process(string $entity, string $type, Builder $query, string $source = 'content_text', string $target_html = 'content_html', null | string $target_plain = null, callable | null $callback = null)
+    private function process(string $entity, string $type, Builder $query, string $source = 'content_text', string $target_html = 'content_html', null | string $target_plain = null, callable | null $callback = null): void
     {
         $filteredEntity = $this->argument('entity');
         if ($filteredEntity != 'all' && $filteredEntity != $entity) return;
@@ -151,7 +151,7 @@ class DeployFormat extends Command
 
         for ($i = 0; $i < $grand_total; $i += $inc) {
 
-            $cb = function($query_result) use ($type, $source, $target_html, $target_plain, $callback, $grand_total, $i) {
+            $cb = function ($query_result) use ($type, $source, $target_html, $target_plain, $callback, $grand_total, $i) {
 
                 $total = $query_result->count();
                 $count = 1;
@@ -183,7 +183,8 @@ class DeployFormat extends Command
         }
     }
 
-    private function report(string $type, int $total, int $count, int $last_reported) {
+    private function report(string $type, int $total, int $count, int $last_reported): int
+    {
         if ($count - $last_reported >= $total / 10) {
             $this->comment("{$type} {$count}/{$total}");
             return $count;

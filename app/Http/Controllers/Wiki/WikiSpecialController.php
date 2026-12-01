@@ -1,28 +1,29 @@
-<?php namespace App\Http\Controllers\Wiki;
+<?php
+
+namespace App\Http\Controllers\Wiki;
 
 use App\Http\Controllers\Controller;
 use App\Models\Accounts\User;
 use App\Models\Wiki\WikiRevision;
 use App\Models\Wiki\WikiRevisionMeta;
 use App\Models\Wiki\WikiType;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
 
-class WikiSpecialController extends Controller {
+class WikiSpecialController extends Controller
+{
+    public function __construct() {}
 
-	public function __construct()
-	{
-
-	}
-
-	public function getIndex()
-	{
-	    return view('wiki/special/home');
-	}
+    public function getIndex(): View
+    {
+        return view('wiki/special/home');
+    }
 
     // Maintenance
 
-    public function getMaintenanceCategories() {
+    public function getMaintenanceCategories(): View
+    {
         $pages = DB::select("
                select wr.*
                from wiki_revisions wr
@@ -33,7 +34,7 @@ class WikiSpecialController extends Controller {
                and wr.deleted_at is null
                and wo.deleted_at is null
                limit 50
-           ", [ WikiType::PAGE ]);
+           ", [WikiType::PAGE]);
         $uploads = DB::select("
                select wr.*
                from wiki_revisions wr
@@ -44,17 +45,18 @@ class WikiSpecialController extends Controller {
                and wr.deleted_at is null
                and wo.deleted_at is null
                limit 50
-           ", [ WikiType::UPLOAD ]);
+           ", [WikiType::UPLOAD]);
         return view('wiki/special/page', [
             'title' => 'Pages with no categories',
             'sections' => [
-                [ 'title' => 'Uncategorised pages', 'data' => $pages, 'type' => 'revisions' ],
-                [ 'title' => 'Uncategorised uploads', 'data' => $uploads, 'type' => 'revisions' ],
+                ['title' => 'Uncategorised pages', 'data' => $pages, 'type' => 'revisions'],
+                ['title' => 'Uncategorised uploads', 'data' => $uploads, 'type' => 'revisions'],
             ]
         ]);
     }
 
-    public function getMaintenanceLinks() {
+    public function getMaintenanceLinks(): View
+    {
         $missing_pages = DB::select("
    	        select wr.*, wrm.value as missing_link
    	        from wiki_revision_metas wrm
@@ -65,16 +67,17 @@ class WikiSpecialController extends Controller {
    	        and wrm.key = ? and lwr.id is null
    	        order by wr.title
             limit 300
-   	    ", [ WikiRevisionMeta::LINK ]);
+   	    ", [WikiRevisionMeta::LINK]);
         return view('wiki/special/page', [
             'title' => 'Missing links',
             'sections' => [
-                [ 'title' => 'Links to missing pages', 'data' => $missing_pages, 'type' => 'revisions', 'missing_link' => true ],
+                ['title' => 'Links to missing pages', 'data' => $missing_pages, 'type' => 'revisions', 'missing_link' => true],
             ]
         ]);
     }
 
-    public function getMaintenanceUploads() {
+    public function getMaintenanceUploads(): View
+    {
         $missing_uploads = DB::select("
    	        select wr.*, wrm.value as missing_link
    	        from wiki_revision_metas wrm
@@ -85,16 +88,17 @@ class WikiSpecialController extends Controller {
    	        and wrm.key = ? and lwr.id is null
             order by wr.title
             limit 300
-   	    ", [ WikiRevisionMeta::LINK ]);
+   	    ", [WikiRevisionMeta::LINK]);
         return view('wiki/special/page', [
             'title' => 'Missing files',
             'sections' => [
-                [ 'title' => 'Links to missing files', 'data' => $missing_uploads, 'type' => 'revisions', 'missing_link' => true ]
+                ['title' => 'Links to missing files', 'data' => $missing_uploads, 'type' => 'revisions', 'missing_link' => true]
             ]
         ]);
     }
 
-    public function getMaintenanceContent() {
+    public function getMaintenanceContent(): View
+    {
         $pages = DB::select("
            select wr.*
            from wiki_revisions wr
@@ -118,13 +122,14 @@ class WikiSpecialController extends Controller {
         return view('wiki/special/page', [
             'title' => 'Content warnings',
             'sections' => [
-                [ 'title' => 'Long-style links to internal pages', 'data' => $pages, 'type' => 'revisions' ],
-                [ 'title' => 'Links to twhl.co.za (old domain)', 'data' => $coza_links, 'type' => 'revisions' ],
+                ['title' => 'Long-style links to internal pages', 'data' => $pages, 'type' => 'revisions'],
+                ['title' => 'Links to twhl.co.za (old domain)', 'data' => $coza_links, 'type' => 'revisions'],
             ]
         ]);
     }
 
-    public function getMaintenanceCredits() {
+    public function getMaintenanceCredits(): View
+    {
         $old_archive_pages = DB::select("
             select wr.*
             from wiki_revisions wr
@@ -160,14 +165,15 @@ class WikiSpecialController extends Controller {
         return view('wiki/special/page', [
             'title' => 'Missing credits',
             'sections' => [
-                [ 'title' => 'Archived articles not using new archive credits tag', 'data' => $old_archive_pages, 'type' => 'revisions' ],
-                [ 'title' => 'Book pages with no credits', 'data' => $book_pages_nocredits, 'type' => 'revisions' ],
-                [ 'title' => 'Tutorials with no credits', 'data' => $tutorials_nocredits, 'type' => 'revisions' ],
+                ['title' => 'Archived articles not using new archive credits tag', 'data' => $old_archive_pages, 'type' => 'revisions'],
+                ['title' => 'Book pages with no credits', 'data' => $book_pages_nocredits, 'type' => 'revisions'],
+                ['title' => 'Tutorials with no credits', 'data' => $tutorials_nocredits, 'type' => 'revisions'],
             ]
         ]);
     }
 
-    public function getMaintenanceInsecure() {
+    public function getMaintenanceInsecure(): View
+    {
         $missing_pages = DB::select("
             select wr.*
             from wiki_revisions wr
@@ -185,7 +191,7 @@ class WikiSpecialController extends Controller {
                     'title' => 'Links to non-https urls',
                     'data' => $missing_pages,
                     'type' => 'revisions',
-                    'details_callable' => function($x) {
+                    'details_callable' => function ($x) {
                         preg_match_all('/\b(?<!\/)http:\/\/[-A-Z0-9+&@#\/%?=~_$!:,.;]*[A-Z0-9+&@#\/%=~_$]/im', $x->content_html, $result, PREG_PATTERN_ORDER);
                         return $result[0];
                     }
@@ -196,7 +202,8 @@ class WikiSpecialController extends Controller {
 
     // Reports
 
-    public function getReportChanges() {
+    public function getReportChanges(): View
+    {
         $revisions = WikiRevision::with(['user'])
             ->orderBy('created_at', 'desc')
             ->limit(100)
@@ -204,14 +211,15 @@ class WikiSpecialController extends Controller {
         return view('wiki/special/page', [
             'title' => 'Recent changes',
             'sections' => [
-                [ 'title' => 'Recent changes', 'data' => $revisions, 'type' => 'revisions', 'link_to_revision' => true, 'message' => true ]
+                ['title' => 'Recent changes', 'data' => $revisions, 'type' => 'revisions', 'link_to_revision' => true, 'message' => true]
             ]
         ]);
     }
 
-    public function getReportLinks() {
+    public function getReportLinks(): View
+    {
 
-	    $most_linked = DB::select("
+        $most_linked = DB::select("
 	        select wr.*, c as link_count
 	        from (
 	            select wrm.value, count(*) as c
@@ -226,16 +234,17 @@ class WikiSpecialController extends Controller {
 	        where wr.is_active = 1 and wr.deleted_at is null
 	        order by c desc
 	        limit 20	        
-	    ", [ WikiType::PAGE ]);
+	    ", [WikiType::PAGE]);
         return view('wiki/special/page', [
             'title' => 'Link statistics',
             'sections' => [
-                [ 'title' => 'Most linked pages', 'data' => $most_linked, 'type' => 'links' ]
+                ['title' => 'Most linked pages', 'data' => $most_linked, 'type' => 'links']
             ]
         ]);
     }
 
-    public function getReportPages() {
+    public function getReportPages(): View
+    {
         $most_revisions = DB::select('
             select r.id, r.object_id, r.slug, r.title, count(revs.id) as num_revisions
             from wiki_revisions r
@@ -247,7 +256,7 @@ class WikiSpecialController extends Controller {
             group by r.id
             order by num_revisions desc, r.created_at desc
             limit 20
-        ', [ WikiType::PAGE ]);
+        ', [WikiType::PAGE]);
         $least_revisions = DB::select('
             select r.id, r.object_id, r.slug, r.title, count(revs.id) as num_revisions
             from wiki_revisions r
@@ -259,7 +268,7 @@ class WikiSpecialController extends Controller {
             group by r.id
             order by num_revisions asc, r.created_at asc
             limit 20
-        ', [ WikiType::PAGE ]);
+        ', [WikiType::PAGE]);
         $longest_revisions = DB::select('
             select r.id, r.object_id, r.slug, r.title, length(r.content_text) as content_length
             from wiki_revisions r
@@ -269,7 +278,7 @@ class WikiSpecialController extends Controller {
             and wo.type_id = ?
             order by length(r.content_text) desc
             limit 20
-        ', [ WikiType::PAGE ]);
+        ', [WikiType::PAGE]);
         $shortest_revisions = DB::select('
             select r.id, r.object_id, r.slug, r.title, length(r.content_text) as content_length
             from wiki_revisions r
@@ -279,41 +288,43 @@ class WikiSpecialController extends Controller {
             and wo.type_id = ?
             order by length(r.content_text) asc
             limit 20
-        ', [ WikiType::PAGE ]);
+        ', [WikiType::PAGE]);
         return view('wiki/special/page', [
             'title' => 'Page statistics',
             'sections' => [
-                [ 'title' => 'Most revisions', 'data' => $most_revisions, 'type' => 'revisions', 'num_revisions' => true ],
-                [ 'title' => 'Least revisions', 'data' => $least_revisions, 'type' => 'revisions', 'num_revisions' => true ],
-                [ 'title' => 'Longest pages', 'data' => $longest_revisions, 'type' => 'revisions', 'content_length' => true ],
-                [ 'title' => 'Shortest pages', 'data' => $shortest_revisions, 'type' => 'revisions', 'content_length' => true ],
+                ['title' => 'Most revisions', 'data' => $most_revisions, 'type' => 'revisions', 'num_revisions' => true],
+                ['title' => 'Least revisions', 'data' => $least_revisions, 'type' => 'revisions', 'num_revisions' => true],
+                ['title' => 'Longest pages', 'data' => $longest_revisions, 'type' => 'revisions', 'content_length' => true],
+                ['title' => 'Shortest pages', 'data' => $shortest_revisions, 'type' => 'revisions', 'content_length' => true],
             ]
         ]);
     }
 
-    public function getReportUsers() {
-	    $editors = User::where('stat_wiki_edits', '>', 0)->orderBy('stat_wiki_edits', 'desc')->limit(50)->get();
+    public function getReportUsers(): View
+    {
+        $editors = User::where('stat_wiki_edits', '>', 0)->orderBy('stat_wiki_edits', 'desc')->limit(50)->get();
         return view('wiki/special/page', [
             'title' => 'User statistics',
             'sections' => [
-                [ 'title' => 'Users with most edits', 'data' => $editors, 'type' => 'users', 'stat_wiki_edits' => true ]
+                ['title' => 'Users with most edits', 'data' => $editors, 'type' => 'users', 'stat_wiki_edits' => true]
             ]
         ]);
     }
 
     // Queries
 
-    public function getQueryLinks() {
-	    $title = Request::input('title');
-	    $links_to = DB::select("
+    public function getQueryLinks(): View
+    {
+        $title = Request::input('title');
+        $links_to = DB::select("
 	        select distinct wr.title
 	        from wiki_revision_metas wrm
 	        inner join wiki_revisions wr on wrm.revision_id = wr.id
 	        where wr.is_active = 1 and wr.deleted_at is null
 	        and wrm.key = ? and wrm.value = ?
             order by wr.title
-	    ", [ WikiRevisionMeta::LINK, $title ]);
-	    $links_from = DB::select("
+	    ", [WikiRevisionMeta::LINK, $title]);
+        $links_from = DB::select("
 	        select distinct wrm.value as title, (case when lr.id is not null or wrm.value like 'category:%' then 1 else 0 end) as page_exists
 	        from wiki_revisions wr
 	        inner join wiki_revision_metas wrm on wrm.revision_id = wr.id
@@ -321,26 +332,27 @@ class WikiSpecialController extends Controller {
 	        where wr.is_active = 1 and wr.deleted_at is null
 	        and wrm.key = ? and wr.title = ?
             order by wrm.value
-	    ", [ WikiRevisionMeta::LINK, $title ]);
+	    ", [WikiRevisionMeta::LINK, $title]);
 
-	    return view('wiki/special/query-links', [
-	        'title' => $title,
+        return view('wiki/special/query-links', [
+            'title' => $title,
             'links_to' => $links_to,
             'links_from' => $links_from
         ]);
     }
 
-    public function getQuerySearch() {
-	    $search = Request::input('search');
-	    $pages = WikiRevision::with([])
-                ->where('is_active', '=', 1)
-                ->whereRaw("content_text like concat('%', ?, '%')", [ $search ])
-                ->orderBy('title')
-                ->limit(100)
-                ->get();
+    public function getQuerySearch(): View
+    {
+        $search = Request::input('search');
+        $pages = WikiRevision::with([])
+            ->where('is_active', '=', 1)
+            ->whereRaw("content_text like concat('%', ?, '%')", [$search])
+            ->orderBy('title')
+            ->limit(100)
+            ->get();
 
-	    return view('wiki/special/query-search', [
-	        'search' => $search,
+        return view('wiki/special/query-search', [
+            'search' => $search,
             'pages' => $pages
         ]);
     }

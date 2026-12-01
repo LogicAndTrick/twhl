@@ -6,6 +6,8 @@ use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Competitions\CompetitionRestriction;
 use App\Models\Competitions\CompetitionRestrictionGroup;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 #[TypedRouting]
@@ -17,7 +19,7 @@ class CompetitionRestrictionController extends Controller
         $this->permission(['index', 'create', 'edit', 'delete', 'restore'], 'CompetitionAdmin');
     }
 
-    public function getIndex()
+    public function getIndex(): View
     {
         $groups = CompetitionRestrictionGroup::with(['restrictions'])->get();
         return view('competitions/restriction/index', [
@@ -25,14 +27,14 @@ class CompetitionRestrictionController extends Controller
         ]);
     }
 
-    public function getCreate(int|null $group_id = null)
+    public function getCreate(int|null $group_id = null): View
     {
         return view('competitions/restriction/create', [
             'group_id' => $group_id
         ]);
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'group_id' => ['required', 'integer'],
@@ -46,7 +48,7 @@ class CompetitionRestrictionController extends Controller
         return redirect('competition-restriction/index');
     }
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $restriction = CompetitionRestriction::findOrFail($id);
         return view('competitions/restriction/edit', [
@@ -54,7 +56,7 @@ class CompetitionRestrictionController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'id' => ['required', 'integer'],
@@ -71,7 +73,7 @@ class CompetitionRestrictionController extends Controller
         return redirect('competition-restriction/index');
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $restriction = CompetitionRestriction::findOrFail($id);
         return view('competitions/restriction/delete', [
@@ -79,7 +81,7 @@ class CompetitionRestrictionController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $restriction = CompetitionRestriction::findOrFail($id);

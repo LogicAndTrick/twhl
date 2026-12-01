@@ -9,7 +9,7 @@ class Errors
      * This should be replaced with better protection on the routes once I move
      * to modern explicit routing.
      */
-    public static function isControllerBindingTypeError(\Throwable $exception)
+    public static function isControllerBindingTypeError(\Throwable $exception): bool
     {
         if (!($exception instanceof \TypeError)) return false;
         $trace = $exception->getTrace();

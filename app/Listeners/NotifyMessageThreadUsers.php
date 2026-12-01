@@ -22,7 +22,7 @@ class NotifyMessageThreadUsers
      * @param  MessageCreated  $event
      * @return void
      */
-    public function handle(MessageCreated $event)
+    public function handle(MessageCreated $event): void
     {
         //
     }

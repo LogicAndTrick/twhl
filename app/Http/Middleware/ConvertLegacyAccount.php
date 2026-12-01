@@ -15,7 +15,7 @@ class ConvertLegacyAccount
      * @param  \Closure  $next
      * @return mixed
      */
-    public function handle($request, Closure $next)
+    public function handle($request, Closure $next): mixed
     {
         if ($this->shouldCheckForLegacyAccount($request)) {
             if ($this->isLegacyAccount($request)) {
@@ -25,7 +25,8 @@ class ConvertLegacyAccount
         return $next($request);
     }
 
-    protected function shouldCheckForLegacyAccount(Request $request) {
+    protected function shouldCheckForLegacyAccount(Request $request): bool
+    {
         return Auth::check()
             && !$request->isXmlHttpRequest()
             && $request->method() == 'GET'
@@ -36,7 +37,8 @@ class ConvertLegacyAccount
             && !$request->is('wiki/page/TWHL:_Site_Policies');
     }
 
-    protected function isLegacyAccount(Request $request) {
+    protected function isLegacyAccount(Request $request): bool
+    {
         $user = Auth::user();
         return !!$user->legacy_password;
     }

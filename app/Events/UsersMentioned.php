@@ -45,7 +45,7 @@ class UsersMentioned extends Event
      * Fire an instance of this event if there are any mentions in the WikiCode parse result.
      * You need to save the model instance before calling this!
      */
-    public static function fire(ParseResult $result, ForumPost|Journal|News|VaultItem|Comment $model)
+    public static function fire(ParseResult $result, ForumPost|Journal|News|VaultItem|Comment $model): void
     {
         $mention = self::create($result, $model);
         if ($mention) event($mention);

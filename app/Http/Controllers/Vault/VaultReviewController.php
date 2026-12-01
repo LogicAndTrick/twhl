@@ -8,6 +8,8 @@ use App\Models\Comments\Comment;
 use App\Models\Comments\CommentMeta;
 use App\Models\Vault\VaultItem;
 use App\Models\Vault\VaultItemReview;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +25,7 @@ class VaultReviewController extends Controller
 
     // Create / edit
 
-    public function getCreate(int $id)
+    public function getCreate(int $id): View|RedirectResponse
     {
 
         $existing_review = VaultItemReview::whereUserId(Auth::user()->id)->whereItemId($id)->first();
@@ -37,7 +39,7 @@ class VaultReviewController extends Controller
         ]);
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $existing_review = VaultItemReview::whereUserId(Auth::user()->id)->whereItemId($request->integer('item_id'))->first();
         if ($existing_review) return redirect('vault-review/edit/' . $existing_review->id);
@@ -108,7 +110,7 @@ class VaultReviewController extends Controller
         return redirect('vault/view/' . $review->item_id . '#comment-' . $review->comment_id);
     }
 
-    public function getEdit(Request $request, int $id)
+    public function getEdit(Request $request, int $id): View
     {
         $review = VaultItemReview::with(['user'])->findOrFail($id);
         if (!$review->isEditable()) abort(404);
@@ -125,7 +127,7 @@ class VaultReviewController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $review = VaultItemReview::with(['user'])->findOrFail($request->integer('id'));
         if (!$review->isEditable()) abort(404);
@@ -163,7 +165,7 @@ class VaultReviewController extends Controller
         return redirect('vault/view/' . $review->item_id . '#comment-' . $review->comment_id);
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $review = VaultItemReview::findOrFail($id);
         if (!$review->isEditable()) abort(404);
@@ -176,7 +178,7 @@ class VaultReviewController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $review = VaultItemReview::findOrFail($request->integer('id'));
         if (!$review->isEditable()) abort(404);

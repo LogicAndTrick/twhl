@@ -13,6 +13,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Helpers\TypedRouting;
 use App\Helpers\RouteName;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Much of the code here comes from the traits that ship with the laravel/ui package.
@@ -27,12 +29,12 @@ class PasswordController extends Controller
         $this->middleware(RedirectIfAuthenticated::class);
     }
 
-    public function getEmail()
+    public function getEmail(): View
     {
         return view('auth.password');
     }
 
-    public function postEmail(Request $request)
+    public function postEmail(Request $request): RedirectResponse
     {
         $request->validate([
             'email' => ['required', 'email'],
@@ -46,14 +48,14 @@ class PasswordController extends Controller
     }
 
     #[RouteName('password.reset')]
-    public function getReset(Request $request, string|null $token = null)
+    public function getReset(Request $request, string|null $token = null): View
     {
         return view('auth.reset')->with(
             ['token' => $token, 'email' => $request->email]
         );
     }
 
-    public function postReset(Request $request)
+    public function postReset(Request $request): RedirectResponse
     {
         $request->validate([
             'token' => ['required'],

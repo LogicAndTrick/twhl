@@ -11,6 +11,8 @@ use App\Models\Accounts\UserSubscription;
 use App\Models\Forums\Forum;
 use App\Models\Forums\ForumPost;
 use App\Models\Forums\ForumThread;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Http\Request;
@@ -29,7 +31,7 @@ class ThreadController extends Controller
         $this->permission(['edit', 'delete', 'restore'], 'ForumAdmin');
     }
 
-    public function getIndex(Request $request)
+    public function getIndex(Request $request): View
     {
         $query = ForumThread::with(['last_post', 'last_post.user', 'forum'])
             ->orderBy('created_at', 'desc');
@@ -46,7 +48,7 @@ class ThreadController extends Controller
         ]);
     }
 
-    public function getLocatePost(int $id)
+    public function getLocatePost(int $id): RedirectResponse
     {
         $post = ForumPost::findOrFail($id);
         $thread = ForumThread::findOrFail($post->thread_id);
@@ -63,7 +65,7 @@ class ThreadController extends Controller
         return redirect('thread/view/' . $thread->id . '?page=' . $page . '#post-' . $id);
     }
 
-    public function getView(Request $request, int $id)
+    public function getView(Request $request, int $id): View
     {
         $thread = ForumThread::with(['user'])->findOrFail($id);
         $forum = Forum::findOrFail($thread->forum_id);
@@ -94,7 +96,7 @@ class ThreadController extends Controller
         ]);
     }
 
-    public function postSubscribe(Request $request)
+    public function postSubscribe(Request $request): RedirectResponse
     {
         $id = $request->input('id');
         ForumThread::findOrFail($id); // permission check
@@ -111,7 +113,7 @@ class ThreadController extends Controller
         return redirect('thread/view/' . $id);
     }
 
-    public function postUnsubscribe(Request $request)
+    public function postUnsubscribe(Request $request): RedirectResponse
     {
         $id = $request->input('id');
         $sub = UserSubscription::getSubscription(Auth::user(), UserSubscription::FORUM_THREAD, $id);
@@ -121,7 +123,7 @@ class ThreadController extends Controller
         return redirect('thread/view/' . $id);
     }
 
-    public function getCreate(int $id)
+    public function getCreate(int $id): View
     {
         $forum = Forum::where('id', '=', $id)->firstOrFail();
         return view('forums/thread/create', [
@@ -129,7 +131,7 @@ class ThreadController extends Controller
         ]);
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $id = $request->integer('forum_id');
         /** @var Forum $forum */
@@ -170,7 +172,7 @@ class ThreadController extends Controller
 
     // Administrative Tasks
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $thread = ForumThread::findOrFail($id);
         $forum = Forum::findOrFail($thread->forum_id);
@@ -180,7 +182,7 @@ class ThreadController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         /** @var ForumThread */
@@ -210,7 +212,7 @@ class ThreadController extends Controller
         return redirect('thread/view/' . $thread->id);
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $thread = ForumThread::findOrFail($id);
         $forum = Forum::findorFail($thread->forum_id);
@@ -220,7 +222,7 @@ class ThreadController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $thread = ForumThread::findOrFail($id);
@@ -229,7 +231,7 @@ class ThreadController extends Controller
         return redirect('forum/view/' . $forum->slug);
     }
 
-    public function getRestore(int $id)
+    public function getRestore(int $id): View
     {
         $thread = ForumThread::onlyTrashed()->findOrFail($id);
         $forum = Forum::findorFail($thread->forum_id);
@@ -239,7 +241,7 @@ class ThreadController extends Controller
         ]);
     }
 
-    public function postRestore(Request $request)
+    public function postRestore(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $thread = ForumThread::onlyTrashed()->findOrFail($id);

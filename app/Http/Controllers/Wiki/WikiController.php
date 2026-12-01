@@ -14,6 +14,9 @@ use App\Models\Wiki\WikiRevisionCredit;
 use App\Models\Wiki\WikiRevisionMeta;
 use App\Models\Wiki\WikiType;
 use App\Models\Wiki\WikiUpload;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -24,10 +27,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use LogicAndTrick\WikiCodeParser\ParseResult;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class WikiController extends Controller
 {
-
     public function __construct()
     {
         $this->permission(['create', 'createUpload'], 'WikiCreate');
@@ -35,14 +38,14 @@ class WikiController extends Controller
         $this->permission(['delete'], 'WikiAdmin');
     }
 
-    public function getIndex()
+    public function getIndex(): View|RedirectResponse
     {
         return $this->getPage('Home');
     }
 
     // Listings
 
-    public function getPages()
+    public function getPages(): View
     {
         $revisions = WikiRevision::with(['wiki_object'])
             ->forceIndex('wiki_revisions_deleted_at_is_active_slug_index')
@@ -58,7 +61,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function getUploads()
+    public function getUploads(): View
     {
         $revisions = WikiRevision::with(['wiki_object'])->where('is_active', '=', 1)
             ->leftJoin('wiki_objects as o', 'o.id', '=', 'wiki_revisions.object_id')
@@ -72,7 +75,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function getCategories()
+    public function getCategories(): View
     {
         $sql = 'from wiki_revision_metas as m
                 inner join wiki_revisions as r on m.revision_id = r.id
@@ -96,7 +99,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function getHistory(string $page)
+    public function getHistory(string $page): View
     {
         $rev = WikiRevision::where('is_active', '=', 1)->where('slug', '=', $page)->firstOrFail();
         $revisions = WikiRevision::with(['user'])->where('object_id', '=', $rev->object_id)->orderBy('created_at', 'desc')->paginate(50);
@@ -113,23 +116,23 @@ class WikiController extends Controller
 
     // Page types: 1; Article; 2: Category, 3: Upload
 
-    public function getView(int $id)
+    public function getView(int $id): RedirectResponse
     {
         $obj = WikiObject::findOrFail($id);
         $rev = WikiRevision::where('is_active', '=', 1)->where('object_id', '=', $id)->firstOrFail();
         return redirect('wiki/page/' . $rev->escaped_slug);
     }
 
-    public function getViewRevision(int $id)
+    public function getViewRevision(int $id): RedirectResponse
     {
         $rev = WikiRevision::findOrFail($id);
         return redirect('wiki/page/' . $rev->escaped_slug);
     }
 
-    const MAX_COMBINED_CATEGORIES_UNAUTHENTICATED = 1;
-    const MAX_COMBINED_CATEGORIES_AUTHENTICATED = 3;
+    const int MAX_COMBINED_CATEGORIES_UNAUTHENTICATED = 1;
+    const int MAX_COMBINED_CATEGORIES_AUTHENTICATED = 3;
 
-    public function getPage(string $page, int $revision = 0)
+    public function getPage(string $page, int $revision = 0): View|RedirectResponse
     {
         $rev = null;
         if (!$revision) {
@@ -305,7 +308,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postSubscribe()
+    public function postSubscribe(): RedirectResponse
     {
         $id = Request::input('id');
         $sub = UserSubscription::getSubscription(Auth::user(), UserSubscription::WIKI_REVISION, $id);
@@ -321,7 +324,7 @@ class WikiController extends Controller
         return redirect('wiki/view/' . $id);
     }
 
-    public function postUnsubscribe()
+    public function postUnsubscribe(): RedirectResponse
     {
         $id = Request::input('id');
         $sub = UserSubscription::getSubscription(Auth::user(), UserSubscription::WIKI_REVISION, $id);
@@ -331,7 +334,7 @@ class WikiController extends Controller
         return redirect('wiki/view/' . $id);
     }
 
-    public function getBookInfo()
+    public function getBookInfo(): JsonResponse
     {
         $book = Request::input('book');
         $books = DB::table('wiki_revision_books as wrb')
@@ -344,7 +347,7 @@ class WikiController extends Controller
         return response()->json($books);
     }
 
-    public function getEmbedInfo(string $id)
+    public function getEmbedInfo(string $id): JsonResponse
     {
         $upload = null;
         $rev = null;
@@ -371,7 +374,7 @@ class WikiController extends Controller
         return response()->json($res);
     }
 
-    public function getEmbed(string $id)
+    public function getEmbed(string $id): BinaryFileResponse
     {
         $upload = null;
         $rev = null;
@@ -400,7 +403,7 @@ class WikiController extends Controller
      * @param \LogicAndTrick\WikiCodeParser\ParseResult $result
      * @return \App\Models\Wiki\WikiRevisionBook[]
      */
-    public static function wikiBooksFromResult(\LogicAndTrick\WikiCodeParser\ParseResult $result)
+    public static function wikiBooksFromResult(\LogicAndTrick\WikiCodeParser\ParseResult $result): array
     {
         return Collection::make($result->GetMetadata())
             ->where('key', 'WikiBook')
@@ -419,7 +422,7 @@ class WikiController extends Controller
      * @param \LogicAndTrick\WikiCodeParser\ParseResult $result
      * @return \App\Models\Wiki\WikiRevisionCredit[]
      */
-    public static function wikiCreditsFromResult(\LogicAndTrick\WikiCodeParser\ParseResult $result)
+    public static function wikiCreditsFromResult(\LogicAndTrick\WikiCodeParser\ParseResult $result): array
     {
         return Collection::make($result->GetMetadata())
             ->where('key', 'WikiCredit')
@@ -440,7 +443,7 @@ class WikiController extends Controller
     /**
      * @return WikiRevisionMeta[]
      */
-    public static function wikiMetasFromResult(ParseResult $result)
+    public static function wikiMetasFromResult(ParseResult $result): array
     {
         $meta = [];
         foreach ($result->GetMetadata() as $md) {
@@ -463,7 +466,7 @@ class WikiController extends Controller
      * @param WikiRevision|null $existing_revision
      * @return WikiRevision
      */
-    public static function createRevision($object, $existing_revision = null)
+    public static function createRevision($object, $existing_revision = null): WikiRevision
     {
         $parse_result = bbcode_result(Request::input('content_text'));
 
@@ -549,7 +552,7 @@ class WikiController extends Controller
         return $revision;
     }
 
-    public function getCreate(string|null $page = null)
+    public function getCreate(string|null $page = null): View
     {
         return view('wiki/edit/create', [
             'slug' => $page,
@@ -557,7 +560,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postCreate()
+    public function postCreate(): RedirectResponse
     {
         Validator::extend('unique_wiki_slug', function ($attribute, $value, $parameters) {
             $s = WikiRevision::CreateSlug($value);
@@ -594,7 +597,7 @@ class WikiController extends Controller
         return redirect('wiki/page/' . $revision->escaped_slug);
     }
 
-    public function getEdit(string $page)
+    public function getEdit(string $page): View
     {
         $rev = WikiRevision::with(['wiki_object'])->where('is_active', '=', 1)->where('slug', '=', $page)->first();
 
@@ -606,7 +609,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postEdit()
+    public function postEdit(): RedirectResponse
     {
         $id = intval(Request::input('id'));
         $rev = WikiRevision::findOrFail($id);
@@ -672,7 +675,7 @@ class WikiController extends Controller
         return redirect('wiki/page/' . $revision->escaped_slug);
     }
 
-    public function getRevert(int $id)
+    public function getRevert(int $id): View
     {
         $rev = WikiRevision::with(['wiki_object', 'user'])->where('is_active', '=', false)->findOrFail($id);
         $obj = $rev->wiki_object;
@@ -686,7 +689,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postRevert()
+    public function postRevert(): RedirectResponse
     {
         $id = intval(Request::input('id'));
         $rev = WikiRevision::with(['wiki_object', 'user'])->where('is_active', '=', false)->findOrFail($id);
@@ -737,7 +740,7 @@ class WikiController extends Controller
         return redirect('wiki/page/' . $revision->escaped_slug);
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $obj = WikiObject::with(['current_revision'])->findOrFail($id);
         if (!$obj->canDelete()) abort(404);
@@ -749,7 +752,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postDelete()
+    public function postDelete(): RedirectResponse
     {
         $id = intval(Request::input('id'));
         $obj = WikiObject::findOrFail($id);
@@ -765,7 +768,7 @@ class WikiController extends Controller
 
     // Uploads
 
-    public function getCreateUpload(string|null $name = null)
+    public function getCreateUpload(string|null $name = null): View
     {
         return view('wiki/edit/create-upload', [
             'slug' => $name,
@@ -773,7 +776,7 @@ class WikiController extends Controller
         ]);
     }
 
-    public function postCreateUpload()
+    public function postCreateUpload(): RedirectResponse
     {
         Validator::extend('unique_wiki_slug', function ($attribute, $value, $parameters) {
             $s = WikiRevision::CreateSlug('upload:' . $value);
@@ -812,7 +815,7 @@ class WikiController extends Controller
         return redirect('wiki/page/' . $revision->escaped_slug);
     }
 
-    private static function updateCategoryCacheTime()
+    private static function updateCategoryCacheTime(): void
     {
         Cache::put('wiki/category_cache_time', strval(microtime(true)), now()->addDays(1));
     }

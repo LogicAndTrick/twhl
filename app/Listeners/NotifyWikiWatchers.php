@@ -12,7 +12,7 @@ class NotifyWikiWatchers
         //
     }
 
-    public function handle(WikiRevisionCreated $event)
+    public function handle(WikiRevisionCreated $event): void
     {
         UserNotification::AddNotification(
             $event->revision->user_id,

@@ -9,6 +9,8 @@ use App\Models\Messages\Message as Message;
 use App\Models\Messages\MessageThread;
 use App\Models\Messages\MessageThreadUser;
 use App\Models\Messages\MessageUser;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,13 +23,13 @@ class MessageController extends Controller
         $this->permission(['index', 'view', 'send', 'delete'], true);
     }
 
-    private static function GetUser(int|null $id)
+    private static function GetUser(int|null $id): User
     {
         if (!permission('Admin') || !$id) $id = Auth::user()->id;
         return User::findOrFail($id);
     }
 
-    public function getIndex(int|null $id = 0)
+    public function getIndex(int|null $id = 0): View
     {
         $user = MessageController::GetUser($id);
 
@@ -53,7 +55,7 @@ class MessageController extends Controller
         ]);
     }
 
-    public function getView(int $id)
+    public function getView(int $id): View
     {
         $thread = MessageThread::with(['messages', 'messages.user', 'participants'])->findOrFail($id);
         if (!$thread->canView()) abort(404);
@@ -74,7 +76,7 @@ class MessageController extends Controller
         ]);
     }
 
-    public function getSend(int|null $to_user = null)
+    public function getSend(int|null $to_user = null): View
     {
         $user = MessageController::GetUser(null);
         return view('user/message/send', [
@@ -83,7 +85,7 @@ class MessageController extends Controller
         ]);
     }
 
-    public function postSend(Request $request)
+    public function postSend(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'id' => ['integer'],
@@ -155,7 +157,7 @@ class MessageController extends Controller
         return redirect('message/view/' . $thread->id);
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $thread = MessageThread::with(['participants'])->findOrFail($id);
         if (!$thread->canView()) abort(404);
@@ -165,7 +167,7 @@ class MessageController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         MessageUser::where('thread_id', '=', $id)->where('user_id', '=', Auth::user()->id)->delete();

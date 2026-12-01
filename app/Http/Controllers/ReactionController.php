@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\TypedRouting;
 use App\Models\Reactions\Reaction;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class ReactionController extends Controller
         $this->permission(['add', 'remove'], true);
     }
 
-    public function postAdd(Request $request)
+    public function postAdd(Request $request): JsonResponse
     {
         $this->validate($request, [
             'type' => Rule::in([Reaction::NEWS, Reaction::JOURNAL, Reaction::FORUM_POST, Reaction::COMMENT, Reaction::VAULT_ITEM]),
@@ -51,7 +52,7 @@ class ReactionController extends Controller
         return response()->json($existing, $found ? 202 : 200);
     }
 
-    public function postRemove(Request $request)
+    public function postRemove(Request $request): JsonResponse
     {
         $this->validate($request, [
             'type' => Rule::in([Reaction::NEWS, Reaction::JOURNAL, Reaction::FORUM_POST, Reaction::COMMENT, Reaction::VAULT_ITEM]),

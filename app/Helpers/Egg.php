@@ -2,7 +2,7 @@
 
 class Egg
 {
-    static function GetEggClass()
+    public static function GetEggClass(): string
     {
         $random = mt_rand(1, 13337);
         $leet = request('leet');
@@ -37,7 +37,8 @@ class Egg
      * @param array<string, mixed> $egg
      * @return bool
      */
-    static function random(int $number, array $egg): bool {
+    private static function random(int $number, array $egg): bool
+    {
         return $egg['match'] == $number;
     }
     
@@ -45,15 +46,15 @@ class Egg
      * @param array<string, mixed> $egg
      * @return bool
      */
-    static function date(array $egg): bool {
+    private static function date(array $egg): bool
+    {
         return gmdate($egg['format']) == $egg['match'];
-
     }
 
     /**
      * @var array<string, array<string, mixed>>
      */
-    static array $eggs = [
+    private static array $eggs = [
         'ant' => [ // Ant's birthday Feb 29
             'groups' => ['background'],
             'type' => 'date',
@@ -89,7 +90,7 @@ class Egg
         ]
     ];
 
-    static function GetRenderTime()
+    public static function GetRenderTime(): string
     {
         $adv = Egg::$words['adverbs'];
         $adj = Egg::$words['adjectives'];
@@ -101,7 +102,7 @@ class Egg
     /**
      * @var array<string, list<string>>
      */
-    static array $words = [
+    private static array $words = [
         'adverbs' => [
             'a blindingly',
             'a reasonably',

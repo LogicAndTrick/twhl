@@ -23,7 +23,7 @@ class UpdateWikiTitleLinks
      * @param WikiTitleRenamed $event
      * @return void
      */
-    public function handle(WikiTitleRenamed $event)
+    public function handle(WikiTitleRenamed $event): void
     {
         $oldTitle = $event->originalTitle;
         $newTitle = $event->revision->title;

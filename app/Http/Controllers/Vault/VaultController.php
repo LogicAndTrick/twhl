@@ -12,6 +12,9 @@ use App\Models\Vault\VaultInclude;
 use App\Models\Vault\VaultItem;
 use App\Models\Vault\VaultItemInclude;
 use App\Models\Vault\VaultScreenshot;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -23,7 +26,6 @@ use Illuminate\Validation\Rule;
 #[TypedRouting]
 class VaultController extends Controller
 {
-
     public function __construct()
     {
         $this->anonymous(['index', 'view', 'download', 'embed']);
@@ -31,7 +33,7 @@ class VaultController extends Controller
         $this->permission(['restore'], 'VaultAdmin');
     }
 
-    public function getIndex(Request $request)
+    public function getIndex(Request $request): View
     {
         $item_query = VaultItem::with(['vault_screenshots', 'user', 'game']);
 
@@ -86,7 +88,7 @@ class VaultController extends Controller
         ]);
     }
 
-    public function getView(int $id)
+    public function getView(int $id): View
     {
         $item = VaultItem::with(['user', 'game', 'engine', 'license', 'vault_item_reviews', 'vault_screenshots', 'vault_includes', 'vault_category', 'vault_type', 'motms'])->findOrFail($id);
         VaultItem::withoutTimestamps(fn() => $item->increment('stat_views'));
@@ -103,14 +105,14 @@ class VaultController extends Controller
         ]);
     }
 
-    public function getDownload(int $id)
+    public function getDownload(int $id): RedirectResponse
     {
         $item = VaultItem::findOrFail($id);
         VaultItem::withoutTimestamps(fn() => $item->increment('stat_downloads'));
         return redirect($item->getDownloadUrl());
     }
 
-    public function getEmbed(int $id)
+    public function getEmbed(int $id): JsonResponse
     {
         $item = VaultItem::with(['vault_screenshots', 'user'])->findOrFail($id);
         return response()->json($item);
@@ -118,7 +120,7 @@ class VaultController extends Controller
 
     // Create / edit
 
-    public function getCreate()
+    public function getCreate(): View
     {
         $includes = VaultInclude::all();
         return view('vault/create', [
@@ -126,7 +128,7 @@ class VaultController extends Controller
         ]);
     }
 
-    private function makeScreenshot(VaultItem $item, UploadedFile $screen)
+    private function makeScreenshot(VaultItem $item, UploadedFile $screen): VaultScreenshot
     {
         // We need the id to save the files, so create the db object first
         $shot = VaultScreenshot::Create([
@@ -168,7 +170,7 @@ class VaultController extends Controller
         return $shot;
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $this->validate($request->instance(), [
             'engine_id' => ['required', 'integer'],
@@ -282,7 +284,7 @@ class VaultController extends Controller
         return redirect('vault/view/' . $item->id);
     }
 
-    public function getEdit(Request $request, int $id)
+    public function getEdit(Request $request, int $id): View
     {
         $item = VaultItem::with(['vault_screenshots', 'vault_includes', 'vault_category', 'license'])->findOrFail($id);
         if (!$item->isEditable()) abort(404);
@@ -313,7 +315,7 @@ class VaultController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $item = VaultItem::with(['vault_screenshots', 'vault_includes'])->findOrFail($request->input('id'));
         if (!$item->isEditable()) abort(404);
@@ -408,7 +410,7 @@ class VaultController extends Controller
         return redirect('vault/view/' . $item->id);
     }
 
-    public function postCreateScreenshot(Request $request)
+    public function postCreateScreenshot(Request $request): JsonResponse
     {
         $id = $request->integer('id');
         $item = VaultItem::findOrFail($id);
@@ -437,7 +439,7 @@ class VaultController extends Controller
         return response()->json($screen);
     }
 
-    public function postSaveScreenshotOrder(Request $request, int $id)
+    public function postSaveScreenshotOrder(Request $request, int $id): JsonResponse
     {
         $item = VaultItem::findOrFail($id);
         if (!$item->isEditable()) abort(422);
@@ -453,7 +455,7 @@ class VaultController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function postDeleteScreenshot(Request $request)
+    public function postDeleteScreenshot(Request $request): JsonResponse
     {
         $shot = VaultScreenshot::findOrFail($request->integer('id'));
         $item = VaultItem::findOrFail($shot->item_id);
@@ -472,7 +474,7 @@ class VaultController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function getEditScreenshots(int $id)
+    public function getEditScreenshots(int $id): View
     {
         $item = VaultItem::findOrFail($id);
         return view('vault/edit-screenshots', [
@@ -482,7 +484,7 @@ class VaultController extends Controller
 
     // Administrative Tasks
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $item = VaultItem::findOrFail($id);
         if (!$item->isEditable()) abort(404);
@@ -492,7 +494,7 @@ class VaultController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $item = VaultItem::findOrFail($request->integer('id'));
         if (!$item->isEditable()) abort(404);
@@ -500,7 +502,7 @@ class VaultController extends Controller
         return redirect('vault/index');
     }
 
-    public function getRestore(int $id)
+    public function getRestore(int $id): View
     {
         $item = VaultItem::onlyTrashed()->findOrFail($id);
         return view('vault/restore', [
@@ -508,7 +510,7 @@ class VaultController extends Controller
         ]);
     }
 
-    public function postRestore(Request $request)
+    public function postRestore(Request $request): RedirectResponse
     {
         $item = VaultItem::onlyTrashed()->findOrFail($request->integer('id'));
         if (!$item->isEditable()) abort(404);

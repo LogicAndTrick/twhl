@@ -15,6 +15,7 @@ use App\Models\Wiki\WikiObject;
 use App\Models\Wiki\WikiRevision;
 use App\Models\Wiki\WikiRevisionMeta;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
@@ -25,7 +26,7 @@ class HomeController extends Controller
         // this controller is purposefully not using TypedRouting. it is routed directly from the web routes file.
     }
 
-    public function index()
+    public function index(): View
     {
         // Vault section
         $new_maps = VaultItem::with(['user', 'vault_screenshots'])
@@ -112,7 +113,13 @@ class HomeController extends Controller
         ]);
     }
 
-    private static function getWikiFeatureData()
+    /**
+     * @return array{
+     *     'featured_tutorials': \Illuminate\Support\Collection<int, \App\Models\Wiki\WikiRevision>,
+     *     'recent_edits': \Illuminate\Support\Collection<int, \App\Models\Wiki\WikiObject>
+     * }
+     */
+    private static function getWikiFeatureData(): array
     {
         return [
             // Featured tutorial lasts 1 day

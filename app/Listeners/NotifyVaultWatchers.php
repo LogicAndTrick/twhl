@@ -12,7 +12,7 @@ class NotifyVaultWatchers
         //
     }
 
-    public function handle(VaultItemCreated $event)
+    public function handle(VaultItemCreated $event): void
     {
         UserNotification::AddNotification(
             $event->item->user_id,

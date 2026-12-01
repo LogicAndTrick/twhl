@@ -9,6 +9,8 @@ use App\Models\Competitions\CompetitionJudgeType;
 use App\Models\Competitions\CompetitionRestrictionGroup;
 use App\Models\Competitions\CompetitionStatus;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -20,12 +22,12 @@ class CompetitionAdminController extends Controller
         $this->permission(['create', 'edit', 'editRules', 'delete', 'restore'], 'CompetitionAdmin');
     }
 
-    public function getCreate()
+    public function getCreate(): View
     {
         return view('competitions/admin/create');
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'competition_name' => ['required', 'max:255'],
@@ -80,7 +82,7 @@ class CompetitionAdminController extends Controller
         return redirect('competition/brief/' . $competition->id);
     }
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $comp = Competition::findOrFail($id);
         return view('competitions/admin/edit', [
@@ -88,7 +90,7 @@ class CompetitionAdminController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'competition_name' => ['required', 'max:255'],
@@ -166,7 +168,7 @@ class CompetitionAdminController extends Controller
         return redirect('competition/brief/' . $comp->id);
     }
 
-    public function getEditRules(int $id)
+    public function getEditRules(int $id): View
     {
         $comp = Competition::with(['restrictions'])->findOrFail($id);
         $groups = CompetitionRestrictionGroup::with(['restrictions'])->get();
@@ -176,7 +178,7 @@ class CompetitionAdminController extends Controller
         ]);
     }
 
-    public function postEditRules(Request $request)
+    public function postEditRules(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $comp = Competition::findOrFail($id);

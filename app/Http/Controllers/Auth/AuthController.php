@@ -21,6 +21,8 @@ use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Models\Accounts\User;
 use App\Helpers\TypedRouting;
 use App\Rules\StopForumSpam;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Much of the code here comes from the traits that ship with the laravel/ui package.
@@ -36,12 +38,12 @@ class AuthController extends Controller
         $this->middleware(RedirectIfAuthenticated::class, ['except' => ['getLogout', 'getConvert', 'postConvert']]);
     }
 
-    public function getLogin()
+    public function getLogin(): View
     {
         return view('auth.login');
     }
 
-    public function postLogin(Request $request)
+    public function postLogin(Request $request): RedirectResponse
     {
         $request->validate([
             'email' => ['required', 'string'],
@@ -94,7 +96,7 @@ class AuthController extends Controller
         ])->redirectTo("/auth/login");
     }
 
-    public function getRegister()
+    public function getRegister(): View
     {
         // new accounts are rate-limited, so show a different page if the most recent account is too recent
         $lastUser = User::withTrashed()->orderBy('created_at', 'desc')->first();
@@ -104,7 +106,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function postRegister(Request $request)
+    public function postRegister(Request $request): RedirectResponse
     {
         // If two people hit this post at the same time, let them through
         // Bots can't hit this endpoint directly due to Recaptcha.
@@ -121,7 +123,7 @@ class AuthController extends Controller
         return redirect('/');
     }
 
-    public function getLogout(Request $request)
+    public function getLogout(Request $request): RedirectResponse
     {
         // Verify CSRF token to avoid trolls (aka potatis_invalid)
         $token = $request->input('_token');
@@ -144,7 +146,7 @@ class AuthController extends Controller
     /**
      * Convert a legacy TWHL3 account into a TWHL4 account.
      */
-    public function getConvert()
+    public function getConvert(): View|RedirectResponse
     {
         $user = Auth::user();
         if (!$user || !$user->legacy_password) return redirect('/');
@@ -154,7 +156,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function postConvert(Request $request)
+    public function postConvert(Request $request): RedirectResponse
     {
         $user = Auth::user();
         if (!$user || !$user->legacy_password) return redirect('/');
@@ -173,7 +175,7 @@ class AuthController extends Controller
     /**
      * Get the throttle key for the request.
      */
-    protected function throttleKey(Request $request)
+    protected function throttleKey(Request $request): string
     {
         return Str::transliterate(Str::lower($request->input('email')) . '|' . $request->ip());
     }

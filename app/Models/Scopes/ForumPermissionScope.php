@@ -33,7 +33,10 @@ class ForumPermissionScope implements Scope
         }
     }
 
-    public static function CachedForumIdsForUser()
+    /**
+     * @return \Illuminate\Support\Collection<int, int>
+     */
+    public static function CachedForumIdsForUser(): \Illuminate\Support\Collection
     {
         return Cache::remember('user_forum_ids:' . (Auth::id() ?? 0), now()->addHour(), function () {
             // this will use the scope above, so its correct for the current user.

@@ -1,18 +1,22 @@
-<?php namespace App\Http\Controllers;
+<?php
+
+namespace App\Http\Controllers;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Http\Response;
 
-abstract class Controller extends BaseController {
-
-	use ValidatesRequests;
+abstract class Controller extends BaseController
+{
+    use ValidatesRequests;
 
     /**
      * @var array<string, list<string>>
      */
     private array $defined_permissions = [];
 
-    public function hasPermissionDefined(string $action) {
+    public function hasPermissionDefined(string $action): bool
+    {
         return isset($this->defined_permissions[$action])
             && count($this->defined_permissions[$action]) > 0;
     }
@@ -20,7 +24,8 @@ abstract class Controller extends BaseController {
     /**
      * @param string|list<string> $action
      */
-    protected function anonymous(string|array $action) {
+    protected function anonymous(string|array $action): void
+    {
         if (!is_array($action)) $action = [$action];
         foreach ($action as $a) {
             $act = strtoupper(substr($a, 0, 1)) . substr($a, 1);
@@ -36,7 +41,8 @@ abstract class Controller extends BaseController {
      * @param string|list<string> $action
      * @param string|bool $permission
      */
-    protected function permission(string|array $action, string|bool $permission) {
+    protected function permission(string|array $action, string|bool $permission): void
+    {
         $per = $permission === true ? 'LoggedIn' : $permission;
 
         $actions = [];
@@ -54,10 +60,11 @@ abstract class Controller extends BaseController {
             $this->defined_permissions["post$act"][] = $permission;
         }
 
-        $this->middleware('permission:'.$per, ['only' => $actions]);
+        $this->middleware('permission:' . $per, ['only' => $actions]);
     }
 
-    protected function missingMethod(mixed $parameters = []) {
+    protected function missingMethod(mixed $parameters = []): \Symfony\Component\HttpFoundation\Response
+    {
         abort(404);
     }
 }

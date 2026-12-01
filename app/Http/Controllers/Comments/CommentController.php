@@ -16,6 +16,8 @@ use App\Models\News;
 use App\Models\Polls\Poll;
 use App\Models\Vault\VaultItem;
 use App\Models\Wiki\WikiObject;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -94,7 +96,7 @@ class CommentController extends Controller
         $this->permission(['create', 'edit', 'delete', 'restore', 'subscribe', 'unsubscribe'], true);
     }
 
-    private function replaceUrlVars(string $url, Comment $comment)
+    private function replaceUrlVars(string $url, Comment $comment): string
     {
         $bookmark = '#comment';
         if ($comment->deleted_at) $bookmark .= 's';
@@ -106,7 +108,7 @@ class CommentController extends Controller
         return $str;
     }
 
-    public function getIndex(Request $request)
+    public function getIndex(Request $request): View
     {
         $query = Comment::with(['user', 'comment_metas'])
             ->orderBy('created_at', 'desc');
@@ -145,7 +147,7 @@ class CommentController extends Controller
         ]);
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $type = $request->input('article_type');
         $id = $request->integer('article_id');
@@ -195,7 +197,7 @@ class CommentController extends Controller
         return redirect($this->replaceUrlVars($config['redirect'], $comment));
     }
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $comment = Comment::with(['comment_metas', 'user'])->findOrFail($id);
         if (!$comment->isEditable()) abort(404);
@@ -204,7 +206,7 @@ class CommentController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $comment_id = $request->integer('id');
         $comment = Comment::findOrFail($comment_id);
@@ -254,7 +256,7 @@ class CommentController extends Controller
 
     // Subscriptions
 
-    public function postSubscribe(Request $request)
+    public function postSubscribe(Request $request): RedirectResponse
     {
         $type = $request->input('type');
         $article_id = $request->input('article_id');
@@ -276,7 +278,7 @@ class CommentController extends Controller
         return redirect($str);
     }
 
-    public function postUnsubscribe(Request $request)
+    public function postUnsubscribe(Request $request): RedirectResponse
     {
         $type = $request->input('type');
         $article_id = $request->input('article_id');
@@ -294,7 +296,7 @@ class CommentController extends Controller
 
     // Administrative Tasks
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $comment = Comment::with(['user'])->findOrFail($id);
         if (!$comment->isDeletable()) abort(404);
@@ -303,7 +305,7 @@ class CommentController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $comment_id = intval($request->input('id'));
         $comment = Comment::findOrFail($comment_id);

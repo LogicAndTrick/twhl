@@ -38,7 +38,7 @@ class Routing
     /**
      * @param array<string, string> $controllers
      */
-    public static function controllers(array $controllers)
+    public static function controllers(array $controllers): void
     {
         foreach ($controllers as $uri => $controller) {
             Routing::controller($uri, $controller);
@@ -50,7 +50,7 @@ class Routing
      * @param string $controller
      * @param list<string> $names
      */
-    public static function controller(string $uri, string $controller, array $names = [])
+    public static function controller(string $uri, string $controller, array $names = []): void
     {
         /**
          * @var Router

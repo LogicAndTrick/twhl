@@ -6,6 +6,8 @@ use App\Helpers\TypedRouting;
 use App\Http\Controllers\Controller;
 use App\Models\Forums\Forum;
 use App\Models\Forums\ForumThread;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Http\Request;
@@ -20,7 +22,7 @@ class ForumController extends Controller
         $this->permission(['create', 'edit', 'delete', 'restore'], 'ForumAdmin');
     }
 
-    public function getIndex(Request $request)
+    public function getIndex(Request $request): View
     {
         $forums = Forum::with(['last_post', 'last_post.thread', 'last_post.user'])->orderBy('order_index');
         $show_deleted = $request->input('deleted') !== null && permission('ForumAdmin');
@@ -47,13 +49,13 @@ class ForumController extends Controller
         ]);
     }
 
-    public function getId(int $id)
+    public function getId(int $id): RedirectResponse
     {
         $forum = Forum::findOrFail($id);
         return redirect('/forum/view/' . $forum->slug);
     }
 
-    public function getView(Request $request, string $slug)
+    public function getView(Request $request, string $slug): View
     {
         $page = $request->integer('page', 1) ?: 1;
         $forum = Forum::where('slug', '=', $slug)->firstOrFail();
@@ -73,12 +75,12 @@ class ForumController extends Controller
 
     // Administrative Tasks
 
-    public function getCreate()
+    public function getCreate(): View
     {
         return view('forums/forum/create');
     }
 
-    public function postCreate(Request $request)
+    public function postCreate(Request $request): RedirectResponse
     {
         $this->validate($request, [
             'forum_name' => ['required', 'max:255'],
@@ -95,7 +97,7 @@ class ForumController extends Controller
         return redirect('forum/index');
     }
 
-    public function getEdit(int $id)
+    public function getEdit(int $id): View
     {
         $forum = Forum::findOrFail($id);
         return view('forums/forum/edit', [
@@ -103,7 +105,7 @@ class ForumController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $forum = Forum::findOrFail($id);
@@ -123,7 +125,7 @@ class ForumController extends Controller
         return redirect('forum/index');
     }
 
-    public function getDelete(int $id)
+    public function getDelete(int $id): View
     {
         $forum = Forum::findOrFail($id);
         return view('forums/forum/delete', [
@@ -131,7 +133,7 @@ class ForumController extends Controller
         ]);
     }
 
-    public function postDelete(Request $request)
+    public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $forum = Forum::findOrFail($id);
@@ -139,7 +141,7 @@ class ForumController extends Controller
         return redirect('forum/index');
     }
 
-    public function getRestore(int $id)
+    public function getRestore(int $id): View
     {
         $forum = Forum::onlyTrashed()->findOrFail($id);
         return view('forums/forum/restore', [
@@ -147,7 +149,7 @@ class ForumController extends Controller
         ]);
     }
 
-    public function postRestore(Request $request)
+    public function postRestore(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $forum = Forum::onlyTrashed()->findOrFail($id);

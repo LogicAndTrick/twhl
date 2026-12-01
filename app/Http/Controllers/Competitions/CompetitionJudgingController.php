@@ -8,6 +8,9 @@ use App\Models\Competitions\Competition;
 use App\Models\Competitions\CompetitionEntry;
 use App\Models\Competitions\CompetitionResult;
 use App\Models\Competitions\CompetitionStatus;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -22,7 +25,7 @@ class CompetitionJudgingController extends Controller
         $this->permission(['publish'], 'CompetitionAdmin');
     }
 
-    public function getView(int $id)
+    public function getView(int $id): View
     {
         $comp = Competition::with(['judges', 'results', 'entries', 'entries.user', 'entries.screenshots', 'votes'])->findOrFail($id);
         if (!$comp->canJudge()) abort(404);
@@ -32,7 +35,7 @@ class CompetitionJudgingController extends Controller
         ]);
     }
 
-    public function getPreview(int $id)
+    public function getPreview(int $id): View
     {
         $comp = Competition::with(['judges', 'results', 'entries', 'entries.user', 'entries.screenshots'])->findOrFail($id);
         if (!$comp->canJudge()) return abort(404);
@@ -42,7 +45,7 @@ class CompetitionJudgingController extends Controller
         ]);
     }
 
-    public function postEdit(Request $request)
+    public function postEdit(Request $request): JsonResponse
     {
         $id = $request->integer('id');
         $entry = CompetitionEntry::with(['competition', 'result'])->findOrFail($id);
@@ -66,7 +69,7 @@ class CompetitionJudgingController extends Controller
         return response()->json(['success' => true, 'action' => $create ? 'created' : 'removed']);
     }
 
-    public function getCreateEntry(int $id)
+    public function getCreateEntry(int $id): View
     {
         $comp = Competition::findOrFail($id);
         if (!$comp->canJudge()) abort(404);
@@ -76,7 +79,7 @@ class CompetitionJudgingController extends Controller
         ]);
     }
 
-    public function postCreateEntry(Request $request)
+    public function postCreateEntry(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $comp = Competition::findOrFail($id);
@@ -98,7 +101,7 @@ class CompetitionJudgingController extends Controller
         return redirect('competition-judging/view/' . $id);
     }
 
-    public function getEditEntry(int $id)
+    public function getEditEntry(int $id): View
     {
         $entry = CompetitionEntry::findOrFail($id);
         $comp = Competition::findOrFail($entry->competition_id);
@@ -110,7 +113,7 @@ class CompetitionJudgingController extends Controller
         ]);
     }
 
-    public function postEditEntry(Request $request)
+    public function postEditEntry(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $comp = Competition::findOrFail($id);
@@ -120,7 +123,7 @@ class CompetitionJudgingController extends Controller
         return redirect('competition-judging/view/' . $id);
     }
 
-    public function getPublish(int $id)
+    public function getPublish(int $id): View
     {
         $comp = Competition::findOrFail($id);
         if (!$comp->isJudging()) return abort(404);
@@ -130,7 +133,7 @@ class CompetitionJudgingController extends Controller
         ]);
     }
 
-    public function postPublish(Request $request)
+    public function postPublish(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
         $comp = Competition::findOrFail($id);

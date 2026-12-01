@@ -17,7 +17,7 @@ class UserSubscription extends ModelWithExtraTypeInfo
     const string JOURNAL = 'jn';
     const string POLL = 'po';
 
-    public static function getSubscription(User|null $user, string $article_type, int $article_id, bool $clear = false)
+    public static function getSubscription(User|null $user, string $article_type, int $article_id, bool $clear = false): UserSubscription|null
     {
         if (!$user || !$user->id) return null;
 

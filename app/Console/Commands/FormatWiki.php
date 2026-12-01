@@ -17,7 +17,7 @@ class FormatWiki extends Command
         parent::__construct();
     }
 
-    public function handle()
+    public function handle(): void
     {
         $scope = $this->argument('scope');
         $slugs_only = $this->option('slugs-only') === true;

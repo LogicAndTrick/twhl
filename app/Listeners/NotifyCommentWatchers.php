@@ -12,7 +12,7 @@ class NotifyCommentWatchers
         //
     }
 
-    public function handle(CommentCreated $event)
+    public function handle(CommentCreated $event): void
     {
         $type = UserNotification::GetTypeFromCommentType($event->comment->article_type);
         if ($type == null) return;

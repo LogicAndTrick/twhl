@@ -12,4 +12,3 @@ parameters:
         -
             identifiers:
                 - instanceof.alwaysTrue
-                - missingType.return

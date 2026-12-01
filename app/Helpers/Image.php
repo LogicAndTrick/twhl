@@ -73,7 +73,7 @@ class Image
         return \IMAGETYPE_JPEG;
     }
 
-    function SaveResized(string $location, int $output_format, int $max_width, int $max_height, bool $force_size = false)
+    function SaveResized(string $location, int $output_format, int $max_width, int $max_height, bool $force_size = false): void
     {
         if ($this->_image === null) return;
         $new_dims = Image::GetResizeDimensions($this->Width(), $this->Height(), $max_width, $max_height);
@@ -98,7 +98,7 @@ class Image
         imagedestroy($new_image);
     }
 
-    function destroy()
+    function destroy(): void
     {
         if ($this->_image === null) return;
         imagedestroy($this->_image);

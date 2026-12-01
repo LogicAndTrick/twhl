@@ -1,18 +1,19 @@
-<?php namespace App\Console\Commands;
+<?php
+
+namespace App\Console\Commands;
 
 use App\Models\Vault\Motm;
 use App\Models\Vault\VaultItem;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use DB;
 
-class UpdateMotmWinners extends Command {
+class UpdateMotmWinners extends Command
+{
+    protected $name = 'update:motm';
+    protected $description = 'Update motm winners if required.';
 
-	protected $name = 'update:motm';
-	protected $description = 'Update motm winners if required.';
-
-	public function handle()
-	{
+    public function handle(): void
+    {
         /**
          * If we're in December, we want to look at the MOTM for October.
          * This gives each map at least a month to be voted on before MOTM
@@ -29,14 +30,14 @@ class UpdateMotmWinners extends Command {
             if (!$motm) {
                 $this->comment("The MOTM for {$ym->format('F Y')} needs to be created.");
                 $winner = VaultItem::with(['user'])
-                            ->whereIn('type_id', [1,4]) // Maps and mods
-                            ->whereCategoryId(2) // Completed
-                            ->whereFlagRatings(true)
-                            ->whereRaw('(MONTH(created_at) = ? AND YEAR(created_at) = ?)', [$month, $year])
-                            ->where('stat_ratings', '>=', 5)
-                            ->orderBy('stat_average_rating', 'desc')
-                            ->limit(1)
-                            ->first();
+                    ->whereIn('type_id', [1, 4]) // Maps and mods
+                    ->whereCategoryId(2) // Completed
+                    ->whereFlagRatings(true)
+                    ->whereRaw('(MONTH(created_at) = ? AND YEAR(created_at) = ?)', [$month, $year])
+                    ->where('stat_ratings', '>=', 5)
+                    ->orderBy('stat_average_rating', 'desc')
+                    ->limit(1)
+                    ->first();
                 $winner_id = null;
                 if ($winner) {
                     $this->comment("The winner is: {$winner->name}");
@@ -51,5 +52,5 @@ class UpdateMotmWinners extends Command {
                 ]);
             }
         }
-	}
+    }
 }

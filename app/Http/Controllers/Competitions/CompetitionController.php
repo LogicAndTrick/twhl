@@ -1,4 +1,6 @@
-<?php namespace App\Http\Controllers\Competitions;
+<?php
+
+namespace App\Http\Controllers\Competitions;
 
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
@@ -6,24 +8,30 @@ use App\Models\Competitions\Competition;
 use App\Models\Competitions\CompetitionEntry;
 use App\Models\Competitions\CompetitionEntryVote;
 use App\Helpers\TypedRouting;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 
 #[TypedRouting]
-class CompetitionController extends Controller {
+class CompetitionController extends Controller
+{
 
-	public function __construct() {
+    public function __construct()
+    {
         $this->anonymous(['index', 'brief', 'vote', 'entryScreenshotGallery']);
         $this->permission(['addVote'], 'CompetitionEnter');
         $this->permission(['create', 'edit', 'delete', 'restore'], 'CompetitionAdmin');
-	}
+    }
 
-	public function getIndex() {
+    public function getIndex(): View
+    {
         $comps = Competition::with(['type', 'judge_type', 'results', 'entries', 'entries.user'])->get();
         return view('competitions/competition/index', [
             'comps' => $comps
         ]);
-	}
+    }
 
-    public function getBrief(int $id) {
+    public function getBrief(int $id): View
+    {
         $comp = Competition::with(['engines', 'judges', 'restrictions', 'restrictions.group', 'status', 'type', 'judge_type', 'results', 'entries', 'entries.user', 'entries.screenshots'])->findOrFail($id);
         $rule_groups = [];
         foreach ($comp->restrictions as $r) {
@@ -45,30 +53,37 @@ class CompetitionController extends Controller {
         ]);
     }
 
-    public function getVote(int $id) {
+    public function getVote(int $id): View
+    {
         $comp = Competition::with(['entries', 'entries.user', 'entries.screenshots'])->findOrFail($id);
         $user_votes = CompetitionEntryVote::whereUserId(Auth::user() ? Auth::user()->id : 0)->whereCompetitionId($id)->get();
-        $voted_ids = $user_votes->map(function ($v) { return $v->entry_id; })->toBase();
+        $voted_ids = $user_votes->map(function ($v) {
+            return $v->entry_id;
+        })->toBase();
         return view('competitions/competition/vote', [
             'comp' => $comp,
             'votes' => $voted_ids
         ]);
     }
 
-    public function getEntryScreenshotGallery(int $id) {
+    public function getEntryScreenshotGallery(int $id): View
+    {
         $entry = CompetitionEntry::with(['screenshots'])->findOrFail($id);
         return view('competitions/entry/_gallery', [
             'entry' => $entry
         ]);
     }
 
-    public function postAddVote(int $id) {
+    public function postAddVote(int $id): JsonResponse
+    {
         $entry = CompetitionEntry::findOrFail($id);
         $comp = Competition::findOrFail($entry->competition_id);
         if (!$comp->canVote()) abort(422);
 
         $user_votes = CompetitionEntryVote::whereUserId(Auth::user()->id)->whereCompetitionId($comp->id);
-        $voted_ids = $user_votes->get()->map(function ($v) { return $v->entry_id; })->toBase();
+        $voted_ids = $user_votes->get()->map(function ($v) {
+            return $v->entry_id;
+        })->toBase();
 
         $result = '';
         $is_voted_for = false;

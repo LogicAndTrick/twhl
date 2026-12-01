@@ -12,7 +12,7 @@ class NotifyThreadWatchers
         //
     }
 
-    public function handle(ForumPostCreated $event)
+    public function handle(ForumPostCreated $event): void
     {
         UserNotification::AddNotification(
             $event->post->user_id,
