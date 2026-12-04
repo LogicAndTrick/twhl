@@ -95,7 +95,8 @@ class PostController extends Controller
             'content_html' => bbcode($request->input('content_text')),
         ]);
         if (permission('ForumAdmin')) {
-            $post->user_id = $request->integer('user_id');
+            $newId = $request->integer('user_id');
+            if ($newId > 0) $post->user_id = $newId;
         }
         $post->save();
         return redirect('thread/view/' . $thread->id . '?page=last#post-' . $post->id);

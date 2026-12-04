@@ -376,11 +376,11 @@ class VaultController extends Controller
             $item->file_size = $size;
         }
 
-        $item->engine_id = $request->integer('engine_id');
-        $item->game_id = $request->integer('game_id');
-        $item->category_id = $request->integer('category_id');
-        $item->type_id = $request->integer('type_id');
-        $item->license_id = $request->integer('license_id') ?: 1;
+        $item->engine_id = $request->integer('engine_id');           // @phpstan-ignore assign.propertyType
+        $item->game_id = $request->integer('game_id');               // @phpstan-ignore assign.propertyType
+        $item->category_id = $request->integer('category_id');       // @phpstan-ignore assign.propertyType
+        $item->type_id = $request->integer('type_id');               // @phpstan-ignore assign.propertyType
+        $item->license_id = $request->integer('license_id') ?: 1;    // @phpstan-ignore assign.propertyType
         $item->name = $request->input('item_name');
 
         $item->content_text = $request->input('content_text');
@@ -448,7 +448,7 @@ class VaultController extends Controller
         $screenshots = VaultScreenshot::where('item_id', '=', $id)->whereIn('id', $ids)->get();
         if (count($screenshots) != count($item->vault_screenshots))  abort(422);
         foreach ($screenshots as $shot) {
-            $shot->order_index = array_search($shot->id, $ids);
+            $shot->order_index = (int) array_search($shot->id, $ids);
             $shot->is_primary = $shot->order_index == 0;
             $shot->save();
         }

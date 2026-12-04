@@ -96,7 +96,7 @@ class MessageController extends Controller
 
         $users = [];
 
-        $id = $request->input('id');
+        $id = $request->integer('id');
         $u = $request->input('users');
         if ($id) {
             // Post to an existing thread

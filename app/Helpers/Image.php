@@ -20,11 +20,13 @@ class Image
      */
     private array $_info = array(0, 0, 0);
     private bool $_lossily_compressed = false;
-    private \GdImage | null $_image = null;
+    private \GdImage|null|false $_image = null;
 
     function __construct(string $image_location)
     {
-        $this->_info = getimagesize($image_location);
+        $size = getimagesize($image_location);
+        if ($size === false) $size = array(0, 0, 0);
+        $this->_info = $size;
         if ($this->_info[2] === \IMAGETYPE_AVIF) {
             $this->_image = imagecreatefromavif($image_location);
             $this->_lossily_compressed = true; // Usually the case for AVIF
@@ -75,7 +77,7 @@ class Image
 
     function SaveResized(string $location, int $output_format, int $max_width, int $max_height, bool $force_size = false): void
     {
-        if ($this->_image === null) return;
+        if (!$this->_image) return;
         $new_dims = Image::GetResizeDimensions($this->Width(), $this->Height(), $max_width, $max_height);
         $actual_dims = $force_size ? array($max_width, $max_height) : $new_dims;
         $new_image = imagecreatetruecolor($actual_dims[0], $actual_dims[1]);
@@ -100,7 +102,7 @@ class Image
 
     function destroy(): void
     {
-        if ($this->_image === null) return;
+        if (!$this->_image) return;
         imagedestroy($this->_image);
     }
 

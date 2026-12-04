@@ -520,8 +520,11 @@ class WikiController extends Controller
                 $name = $upload->getFileName();
                 $file->move($dir, $name);
             } else {
+                if (!$existing_revision) abort(404);
+
                 $upload = $existing_revision->getUpload();
                 if (!$upload) abort(404);
+
                 $upload->update([
                     'revision_id' => $revision->id
                 ]);
@@ -606,7 +609,7 @@ class WikiController extends Controller
     {
         $rev = WikiRevision::with(['wiki_object'])->where('is_active', '=', 1)->where('slug', '=', $page)->first();
 
-        if (!$rev || !$rev->wiki_object->canEdit()) return abort(404);
+        if (!$rev || !$rev->wiki_object || !$rev->wiki_object->canEdit()) return abort(404);
 
         return view('wiki/edit/page', [
             'revision' => $rev,
@@ -685,7 +688,7 @@ class WikiController extends Controller
         $rev = WikiRevision::with(['wiki_object', 'user'])->where('is_active', '=', false)->findOrFail($id);
         $obj = $rev->wiki_object;
 
-        if (!$obj->canEdit()) return abort(404);
+        if (! $obj || !$obj->canEdit()) return abort(404);
 
         return view('wiki/edit/revert', [
             'object' => $obj,

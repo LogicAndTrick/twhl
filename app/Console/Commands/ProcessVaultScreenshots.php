@@ -16,14 +16,17 @@ class ProcessVaultScreenshots extends Command
     {
         $path = storage_path('app/uploads/vault/process_screens');
         if (!is_dir($path)) return;
+        
         $files = glob($path . '/*');
+        if (!$files) return;
+
         $count = 1;
         $total = count($files);
         foreach ($files as $file) {
             $info = pathinfo($file);
-            $title = $info['basename'];    // 1234.jpg
-            $filename = $info['filename']; // 1234
-            $ext = $info['extension'];     // jpg
+            $title = $info['basename'];         // 1234.jpg
+            $filename = $info['filename'];      // 1234
+            $ext = $info['extension'] ?? 'jpg'; // jpg
             if (preg_match('/^(\d*)\.(png|jpg)$/s', $title)) {
                 $item = VaultItem::with(['vault_screenshots'])->find($filename);
                 if ($item != null && count($item->vault_screenshots) == 0) {

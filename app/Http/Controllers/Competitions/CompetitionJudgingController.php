@@ -49,7 +49,7 @@ class CompetitionJudgingController extends Controller
     {
         $id = $request->integer('id');
         $entry = CompetitionEntry::with(['competition', 'result'])->findOrFail($id);
-        if (!$entry->competition->canJudge()) abort(404);
+        if (!$entry->competition || !$entry->competition->canJudge()) abort(404);
 
         $this->validate($request, [
             'rank' => ['integer'],

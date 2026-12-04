@@ -251,7 +251,7 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
             return '';
         } else if ($this->deleted_at) {
             return 'deleted-user';
-        } else if ($this->created_at->diffInDays() < 7) {
+        } else if ($this->created_at && $this->created_at->diffInDays() < 7) {
             return 'new-user';
         }
         return '';

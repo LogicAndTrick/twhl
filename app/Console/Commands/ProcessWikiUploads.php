@@ -21,6 +21,8 @@ class ProcessWikiUploads extends Command
         if (!is_dir($path)) return;
 
         $files = glob($path . '/*');
+        if (!$files) return;
+        
         $count = 1;
         $total = count($files);
         foreach ($files as $file) {
@@ -62,7 +64,7 @@ class ProcessWikiUploads extends Command
             $upload = WikiUpload::Create([
                 'object_id' => $object->id,
                 'revision_id' => $revision->id,
-                'extension' => strtolower($info['extension'])
+                'extension' => strtolower($info['extension'] ?? 'jpg')
             ]);
             rename($file, $upload->getServerFileName());
 

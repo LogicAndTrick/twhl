@@ -13,10 +13,3 @@ parameters:
             identifiers:
                 - instanceof.alwaysTrue
                 - argument.type
-                - offsetAccess.notFound
-                - foreach.nonIterable
-                - assign.propertyType
-                - method.nonObject
-                - method.notFound
-                - property.notFound
-                - offsetAssign.dimType

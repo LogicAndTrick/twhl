@@ -101,7 +101,7 @@ class AuthController extends Controller
     {
         // new accounts are rate-limited, so show a different page if the most recent account is too recent
         $lastUser = User::withTrashed()->orderBy('created_at', 'desc')->first();
-        $lastRegistrationRecent = $lastUser && $lastUser->created_at->diffInMinutes() < 60;
+        $lastRegistrationRecent = $lastUser?->created_at && $lastUser->created_at->diffInMinutes() < 60;
         if ($lastRegistrationRecent) return view('auth.rate-limited');
 
         return view('auth.register');

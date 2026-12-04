@@ -89,7 +89,7 @@ class CompetitionController extends Controller
         $is_voted_for = false;
         if ($voted_ids->contains($entry->id)) {
             $vote = $user_votes->whereEntryId($entry->id)->first();
-            $vote->delete();
+            if ($vote) $vote->delete();
             $is_voted_for = false;
             $result = 'Vote for this entry';
         } else if ($voted_ids->count() >= 3) {

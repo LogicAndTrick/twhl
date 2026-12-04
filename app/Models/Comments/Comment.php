@@ -204,15 +204,19 @@ class Comment extends ModelWithExtraTypeInfo
             case Comment::NEWS:
             case Comment::JOURNAL:
             case Comment::POLL:
+                /** @var News|Journal|Poll $article */
                 $title = $article->title;
                 break;
             case Comment::VAULT:
+                /** @var VaultItem $article */
                 $title = $article->name;
                 break;
             case Comment::REVIEW:
+                /** @var VaultItemReview $article */
                 $title = 'Review #' . $article->id;
                 break;
             case Comment::WIKI:
+                /** @var WikiObject $article */
                 $title = $article->current_revision ? $article->current_revision->title : '';
                 break;
             default:
@@ -298,7 +302,7 @@ class Comment extends ModelWithExtraTypeInfo
         if (Auth::id() != $this->user_id || !permission($permission . 'Comment')) return false;
 
         // Comments less than an hour old are always editable
-        if ($this->created_at->diffInMinutes() <= 60) return true;
+        if ($this->created_at && $this->created_at->diffInMinutes() <= 60) return true;
 
         if ($comments == null) {
             $comments = Comment::whereArticleType($this->article_type)->whereArticleId($this->article_id)->get();

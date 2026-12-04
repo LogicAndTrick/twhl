@@ -397,15 +397,14 @@ class BladeServiceProvider extends ServiceProvider
      */
     private function parseBladeTemplatePattern(array $matches, array $required = [], array $named = [], string|false $eq = false): array
     {
-        $ret = [
-            '_' => []
-        ];
+        $ret = [];
         $i = 0;
         $parameters = isset($matches[2]) ? explode(' ', $matches[2]) : [];
         $creq = count($required);
         for (; $i < $creq; $i++) {
             $ret[$required[$i]] = $parameters[$i];
         }
+        $ret['_'] = [];
         $n = [];
         for (; $i < count($parameters); $i++) {
             if (!$parameters[$i]) continue;

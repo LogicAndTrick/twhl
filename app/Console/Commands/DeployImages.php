@@ -225,7 +225,7 @@ class DeployImages extends Command
                 $shot->delete();
             } else {
                 $info = pathinfo($file_name);
-                $temp_path = $temp . DIRECTORY_SEPARATOR . $shot->id . '_temp.' . $info['extension'];
+                $temp_path = $temp . DIRECTORY_SEPARATOR . $shot->id . '_temp.' . ($info['extension'] ?? 'jpg');
                 copy($path, $temp_path);
                 $thumbs = Image::MakeThumbnails(
                     $temp_path,
@@ -298,7 +298,7 @@ class DeployImages extends Command
                     $upload = WikiUpload::Create([
                         'object_id' => $obj->id,
                         'revision_id' => $rev->id,
-                        'extension' => $info['extension']
+                        'extension' => $info['extension'] ?? 'jpg'
                     ]);
 
                     $dir = public_path($upload->getRelativeDirectoryName());
@@ -368,7 +368,7 @@ class DeployImages extends Command
                     ]);
 
                     $info = pathinfo($path);
-                    $temp_path = $temp . DIRECTORY_SEPARATOR . $shot->id . '_temp.' . $info['extension'];
+                    $temp_path = $temp . DIRECTORY_SEPARATOR . $shot->id . '_temp.' . ($info['extension'] ?? 'jpg');
                     copy($path, $temp_path);
                     $thumbs = Image::MakeThumbnails(
                         $temp_path,
@@ -446,7 +446,7 @@ class DeployImages extends Command
                     $upload = WikiUpload::Create([
                         'object_id' => $obj->id,
                         'revision_id' => $rev->id,
-                        'extension' => $info['extension']
+                        'extension' => $info['extension'] ?? 'jpg'
                     ]);
 
                     $dir = public_path($upload->getRelativeDirectoryName());
@@ -505,7 +505,7 @@ class DeployImages extends Command
                     $upload = WikiUpload::Create([
                         'object_id' => $obj->id,
                         'revision_id' => $rev->id,
-                        'extension' => $info['extension']
+                        'extension' => $info['extension'] ?? 'jpg'
                     ]);
 
                     $dir = public_path($upload->getRelativeDirectoryName());

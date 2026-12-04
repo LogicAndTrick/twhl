@@ -32,11 +32,11 @@ class Motm extends ModelWithExtraTypeInfo
 
     public function getDateString(): string
     {
-        return Carbon::create($this->year, $this->month, 10)->format('F Y');
+        return Carbon::create($this->year, $this->month, 10)?->format('F Y') ?? '';
     }
 
     public function getShortDateString(): string
     {
-        return Carbon::create($this->year, $this->month, 10)->format('M Y');
+        return Carbon::create($this->year, $this->month, 10)?->format('M Y') ?? '';
     }
 }

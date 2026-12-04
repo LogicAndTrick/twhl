@@ -117,7 +117,7 @@ class DeployTutorialImages extends Command
                     $upload = WikiUpload::Create([
                         'object_id' => $obj->id,
                         'revision_id' => $rev->id,
-                        'extension' => $info['extension']
+                        'extension' => $info['extension'] ?? 'jpg'
                     ]);
 
                     $dir = public_path($upload->getRelativeDirectoryName());

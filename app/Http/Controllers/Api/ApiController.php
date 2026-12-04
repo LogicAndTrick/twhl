@@ -732,7 +732,7 @@ class ApiController extends Controller
         $required = [];
 
         foreach ($parameters as $key => $def) {
-            if ($def['required']) {
+            if (isset($def['required']) && $def['required']) {
                 $required[] = $key;
             }
             unset($parameters[$key]['required']);
@@ -1166,7 +1166,7 @@ class ApiController extends Controller
             $p['name'] = $parameterName;
             $p['schema'] = [];
             foreach (array_intersect_key($p, array_flip(['default', 'enum', 'format', 'items', 'maximum', 'minimum', 'type', 'uniqueItems'])) as $typePropertyKey => $typePropertyValue) {
-                $p['schema'][$typePropertyKey] = $p[$typePropertyKey];
+                $p['schema'][$typePropertyKey] = $typePropertyValue;
                 unset($p[$typePropertyKey]);
             }
             $parameterSet[] = $p;
@@ -1394,9 +1394,11 @@ class ApiController extends Controller
                 /** @var \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model> $q */
                 $q = call_user_func($desc['object'] . '::query');
 
-                $exp = explode(',', Request::input('expand'));
-                foreach ($exp as $e) {
-                    if (array_search($e, $desc['expand']) !== false) $q->with($e);
+                if (isset($desc['expand'])) {
+                    $exp = explode(',', Request::input('expand'));
+                    foreach ($exp as $e) {
+                        if (array_search($e, $desc['expand']) !== false) $q->with($e);
+                    }
                 }
 
                 if (isset($desc['parameters']['get'])) {
@@ -1408,7 +1410,7 @@ class ApiController extends Controller
                     }
                 }
 
-                $sort = $desc['sort_column'];
+                $sort = $desc['sort_column'] ?? [];
                 if (!is_array($sort)) $sort = [$sort];
                 $sort_by_specified = false;
                 $s = Request::input('sort_by');
@@ -2003,6 +2005,7 @@ class ApiController extends Controller
             'dimensions' => 'The image cannot have a width or height of more than 2000 pixels',
         ]);
 
+        /** @var \Illuminate\Http\UploadedFile $image */
         $image = Request::file('image');
         $name = Str::uuid()->toString();
 

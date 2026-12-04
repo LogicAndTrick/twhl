@@ -67,7 +67,7 @@ class ForumThread extends ModelWithExtraTypeInfo
         return $this->hasOne(\App\Models\Forums\ForumPost::class, 'id', 'last_post_id');
     }
 
-    private ForumPost|false $firstPost = false;
+    private ForumPost|null|false $firstPost = false;
 
     public function getFirstPost(): ForumPost|null
     {
