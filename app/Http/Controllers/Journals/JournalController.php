@@ -62,7 +62,7 @@ class JournalController extends Controller
         ]);
         $result = bbcode_result($request->input('text'));
         $journal = Journal::Create([
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'title' => $request->input('title'),
             'content_text' => $request->input('text'),
             'content_html' => to_html($result),
@@ -70,7 +70,7 @@ class JournalController extends Controller
             'flag_locked' => false
         ]);
         $sub = UserSubscription::Create([
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'article_type' => UserSubscription::JOURNAL,
             'article_id' => $journal->id,
             'send_email' => true,

@@ -27,7 +27,7 @@ class PostOnDiscord
             $endpoint = '';
             if ($event instanceof ForumThreadCreated) {
                 // don't broadcast threads from restricted forums
-                if ($event->thread->forum->permission_id !== null) return;
+                if (!$event->thread->forum || $event->thread->forum->permission_id !== null) return;
                 $data = $event->thread;
                 $endpoint = '/forum-thread';
             } elseif ($event instanceof ShoutCreated) {

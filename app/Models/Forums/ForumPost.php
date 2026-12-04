@@ -84,7 +84,7 @@ class ForumPost extends ModelWithExtraTypeInfo
         if (Date::DiffMinutes(Date::Now(), $this->created_at) <= 60) return true;
 
         // 5b. The last post in a thread is always editable
-        if ($this->id == $thread->last_post_id) return true;
+        if ($thread && $this->id == $thread->last_post_id) return true;
 
         // 5c. The first post in a thread is always editable
         $fp = $thread->getFirstPost();

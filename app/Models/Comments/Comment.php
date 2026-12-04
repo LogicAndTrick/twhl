@@ -213,7 +213,7 @@ class Comment extends ModelWithExtraTypeInfo
                 $title = 'Review #' . $article->id;
                 break;
             case Comment::WIKI:
-                $title = $article->current_revision->title;
+                $title = $article->current_revision ? $article->current_revision->title : '';
                 break;
             default:
                 throw new \Exception('Undefined comment type in getArticleTitle: ' . $this->article_type);
@@ -306,7 +306,7 @@ class Comment extends ModelWithExtraTypeInfo
         $last = $comments->last();
 
         // The last comment in a thread is always editable
-        if ($this->id == $last->id) return true;
+        if ($last && $this->id == $last->id) return true;
 
         return false;
     }

@@ -106,13 +106,13 @@ class WikiController extends Controller
     public function getHistory(string $page): View
     {
         $rev = WikiRevision::where('is_active', '=', 1)->where('slug', '=', $page)->firstOrFail();
-        $revisions = WikiRevision::with(['user'])->where('object_id', '=', $rev->object_id)->orderBy('created_at', 'desc')->paginate(50);
+        $revisions = WikiRevision::query()->with(['user'])->where('object_id', '=', $rev->object_id)->orderBy('created_at', 'desc')->paginate(50);
         return view('wiki/list/revisions', [
             'revision' => $rev,
             'latest_revision' => $rev,
             'object' => $rev->wiki_object,
             'history' => $revisions,
-            'next_id' => count($revisions) > 1 ? $revisions[1]->id : 0
+            'next_id' => $revisions->items()[1]->id ?? 0
         ]);
     }
 
@@ -318,7 +318,7 @@ class WikiController extends Controller
         $sub = UserSubscription::getSubscription(Auth::user(), UserSubscription::WIKI_REVISION, $id);
         if (!$sub) {
             $sub = UserSubscription::Create([
-                'user_id' => Auth::user()->id,
+                'user_id' => Auth::id(),
                 'article_type' => UserSubscription::WIKI_REVISION,
                 'article_id' => intval($id, 10),
                 'send_email' => true,
@@ -493,7 +493,7 @@ class WikiController extends Controller
          */
         $revision = WikiRevision::Create([
             'object_id' => $object->id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'slug' => $slug,
             'title' => $title,
             'content_text' => $request->input('content_text'),
@@ -521,6 +521,7 @@ class WikiController extends Controller
                 $file->move($dir, $name);
             } else {
                 $upload = $existing_revision->getUpload();
+                if (!$upload) abort(404);
                 $upload->update([
                     'revision_id' => $revision->id
                 ]);
@@ -699,20 +700,20 @@ class WikiController extends Controller
         $rev = WikiRevision::with(['wiki_object', 'user'])->where('is_active', '=', false)->findOrFail($id);
         $obj = $rev->wiki_object;
 
-        if (!$obj->canEdit()) return abort(404);
+        if (!$obj || !$obj->canEdit()) return abort(404);
 
         $this->validate($request, [
             'reason' => 'max:200'
         ]);
 
-        $current_rev = WikiRevision::where('is_active', '=', 1)->where('object_id', '=', $obj->id)->first();
-        $same_slug = WikiRevision::where('is_active', '=', 1)->where('slug', '=', $rev->slug)->where('object_id', '!=', $obj->id)->first();
+        $current_rev = WikiRevision::query()->where('is_active', '=', 1)->where('object_id', '=', $obj->id)->firstOrFail();
+        $same_slug = WikiRevision::query()->where('is_active', '=', 1)->where('slug', '=', $rev->slug)->where('object_id', '!=', $obj->id)->first();
 
         // Copy the old revision and apply it over the top of the current revision
         $parse_result = bbcode_result($rev->content_text);
         $revision = WikiRevision::Create([
             'object_id' => $obj->id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'slug' => $same_slug ? $current_rev->slug : $rev->slug,
             'title' => $same_slug ? $current_rev->title : $rev->title,
             'content_text' => $rev->content_text,
@@ -735,7 +736,7 @@ class WikiController extends Controller
 
         self::updateCategoryCacheTime();
 
-        if ($current_rev && $revision->title != $current_rev->title) {
+        if ($revision->title != $current_rev->title) {
             event(new WikiTitleRenamed($current_rev->title, $obj, $revision));
         }
 

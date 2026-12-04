@@ -25,7 +25,7 @@ class MessageController extends Controller
 
     private static function GetUser(int|null $id): User
     {
-        if (!permission('Admin') || !$id) $id = Auth::user()->id;
+        if (!permission('Admin') || !$id) $id = Auth::id();
         return User::findOrFail($id);
     }
 
@@ -61,14 +61,14 @@ class MessageController extends Controller
         if (!$thread->canView()) abort(404);
 
         $unread = MessageUser::whereThreadId($id)
-            ->whereUserId(Auth::user()->id)
+            ->whereUserId(Auth::id())
             ->where('is_unread', '=', true)
             ->get()->map(function ($x) {
                 return $x->message_id;
             })->toArray();
 
         // Mark all messages in this thread as read
-        DB::statement('update message_users set is_unread = ? where thread_id = ? and user_id = ?', [false, $id, Auth::user()->id]);
+        DB::statement('update message_users set is_unread = ? where thread_id = ? and user_id = ?', [false, $id, Auth::id()]);
 
         return view('user/message/view', [
             'thread' => $thread,
@@ -122,11 +122,11 @@ class MessageController extends Controller
         } else {
             // Start a new thread
             foreach ($u as $uid) $users[] = intval($uid);
-            if (array_search(Auth::user()->id, $users) === false) $users[] = Auth::user()->id;
+            if (array_search(Auth::id(), $users) === false) $users[] = Auth::id();
 
             // Make the thread
             $thread = MessageThread::Create([
-                'user_id' => Auth::user()->id,
+                'user_id' => Auth::id(),
                 'subject' => $request->input('subject')
             ]);
 
@@ -136,7 +136,7 @@ class MessageController extends Controller
 
         // Make the message
         $message = Message::Create([
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'thread_id' => $thread->id,
             'content_text' => $request->input('content_text'),
             'content_html' => bbcode($request->input('content_text'))
@@ -148,7 +148,7 @@ class MessageController extends Controller
                 'thread_id' => $thread->id,
                 'message_id' => $message->id,
                 'user_id' => $user,
-                'is_unread' => $user != Auth::user()->id
+                'is_unread' => $user != Auth::id()
             ]);
         }
 
@@ -170,7 +170,7 @@ class MessageController extends Controller
     public function postDelete(Request $request): RedirectResponse
     {
         $id = $request->integer('id');
-        MessageUser::where('thread_id', '=', $id)->where('user_id', '=', Auth::user()->id)->delete();
+        MessageUser::where('thread_id', '=', $id)->where('user_id', '=', Auth::id())->delete();
         return redirect('message/index');
     }
 }

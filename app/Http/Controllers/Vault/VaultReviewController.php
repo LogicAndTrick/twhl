@@ -28,7 +28,7 @@ class VaultReviewController extends Controller
     public function getCreate(int $id): View|RedirectResponse
     {
 
-        $existing_review = VaultItemReview::whereUserId(Auth::user()->id)->whereItemId($id)->first();
+        $existing_review = VaultItemReview::whereUserId(Auth::id())->whereItemId($id)->first();
         if ($existing_review) return redirect('vault-review/edit/' . $existing_review->id);
 
         $item = VaultItem::with(['user', 'vault_screenshots'])->findOrFail($id);
@@ -41,7 +41,7 @@ class VaultReviewController extends Controller
 
     public function postCreate(Request $request): RedirectResponse
     {
-        $existing_review = VaultItemReview::whereUserId(Auth::user()->id)->whereItemId($request->integer('item_id'))->first();
+        $existing_review = VaultItemReview::whereUserId(Auth::id())->whereItemId($request->integer('item_id'))->first();
         if ($existing_review) return redirect('vault-review/edit/' . $existing_review->id);
 
         $id = $request->integer('item_id');
@@ -60,7 +60,7 @@ class VaultReviewController extends Controller
 
         $review = VaultItemReview::Create([
             'item_id' => $request->integer('item_id'),
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'comment_id' => null,
 
             'content_text' => $request->input('content_text'),
@@ -157,7 +157,7 @@ class VaultReviewController extends Controller
 
         // Update the comment if it has a rating
         $meta = CommentMeta::whereCommentId($review->comment_id)->whereKey(CommentMeta::RATING)->first();
-        if ($meta) {
+        if ($meta && $review->comment) {
             $meta->update(['value' => $review->getStarRating()]);
             DB::statement('CALL update_comment_statistics(?, ?, ?);', [Comment::VAULT, $review->item_id, $review->comment->user_id]);
         }

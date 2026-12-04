@@ -5,10 +5,10 @@
     <h1>
         <span class="fas fa-user"></span>
         {{ $user->name }}
-        @if (permission('Admin') || (Auth::user() && Auth::user()->id == $user->id))
+        @if (permission('Admin') || (Auth::user() && Auth::id() == $user->id))
             <a href="{{ act('panel', 'index', $user->id) }}" class="btn btn-xs btn-outline-info">
                 <span class="fas fa-gear"></span>
-                {{ (Auth::user() && Auth::user()->id == $user->id) ? 'My' : $user->name."'s" }} Control Panel
+                {{ (Auth::user() && Auth::id() == $user->id) ? 'My' : $user->name."'s" }} Control Panel
             </a>
         @endif
     </h1>

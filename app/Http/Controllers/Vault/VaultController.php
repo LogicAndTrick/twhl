@@ -94,7 +94,7 @@ class VaultController extends Controller
         VaultItem::withoutTimestamps(fn() => $item->increment('stat_views'));
 
         $review = null;
-        if (Auth::user()) $review = $item->vault_item_reviews->where('user_id', Auth::user()->id)->first();
+        if (Auth::user()) $review = $item->vault_item_reviews->where('user_id', Auth::id())->first();
 
         $comments = Comment::with(['comment_metas', 'user'])->whereArticleType(Comment::VAULT)->whereArticleId($id)->get();
         return view('vault/view', [
@@ -214,7 +214,7 @@ class VaultController extends Controller
 
         $result = bbcode_result($request->input('content_text'));
         $item = VaultItem::Create([
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'engine_id' => $request->integer('engine_id'),
             'game_id' => $request->integer('game_id'),
             'category_id' => $request->integer('category_id'),
@@ -272,7 +272,7 @@ class VaultController extends Controller
 
         // Subscribe to the item
         $sub = UserSubscription::Create([
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'article_type' => UserSubscription::VAULT_ITEM,
             'article_id' => $item->id,
             'send_email' => true,
@@ -317,7 +317,7 @@ class VaultController extends Controller
 
     public function postEdit(Request $request): RedirectResponse
     {
-        $item = VaultItem::with(['vault_screenshots', 'vault_includes'])->findOrFail($request->input('id'));
+        $item = VaultItem::with(['vault_screenshots', 'vault_includes'])->findOrFail($request->integer('id'));
         if (!$item->isEditable()) abort(404);
 
         $this->validate($request->instance(), [
@@ -355,7 +355,7 @@ class VaultController extends Controller
         $size = -1;
 
         // Don't update the timestamps if it's not the author making the change
-        if ($item->user_id != Auth::user()->id) {
+        if ($item->user_id != Auth::id()) {
             $item->timestamps = false;
         }
 

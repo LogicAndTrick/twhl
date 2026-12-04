@@ -266,10 +266,13 @@ class Competition extends ModelWithExtraTypeInfo
         if (!permission('CompetitionEnter') || !$this->isVotingOpen()) return false;
 
         // Accounts created after competition start cannot vote
-        if (Auth::user()->created_at > $this->getOpenTime()) return false;
+        $user = Auth::user();
+        if (!$user) return false;
+
+        if ($user->created_at > $this->getOpenTime()) return false;
 
         // Users who entered the competition cannot vote
-        $uid = Auth::user()->id;
+        $uid = Auth::id();
         foreach ($this->entries as $entry) {
             if ($entry->user_id == $uid) return false;
         }
@@ -282,7 +285,7 @@ class Competition extends ModelWithExtraTypeInfo
         if (!permission('CompetitionEnter')) return 'You do not have permission to interact with competitions.';
         if (!$this->isVotingOpen()) return 'Voting has closed for this competition';
         if (Auth::user()->created_at > $this->getOpenTime()) return 'Your account was created after the competition started.';
-        $uid = Auth::user()->id;
+        $uid = Auth::id();
         foreach ($this->entries as $entry) {
             if ($entry->user_id == $uid) return 'You have entered this competition.';
         }

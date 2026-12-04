@@ -260,7 +260,7 @@ class DeployImages extends Command
         $total = $competitions->count();
         $last_reported = 0;
 
-        $comp_admin_permission = Permission::where('name', '=', 'CompetitionAdmin')->first();
+        $comp_admin_permission = Permission::query()->where('name', '=', 'CompetitionAdmin')->firstOrFail();
 
         foreach ($competitions as $comp) {
             $text = $comp->brief_text;

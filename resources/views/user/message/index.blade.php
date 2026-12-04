@@ -6,7 +6,7 @@
     <h1>
         <span class="fas fa-envelope"></span>
         Messages: {{ $user->name }}
-        @if (Auth::user()->id == $user->id)
+        @if (Auth::id() == $user->id)
             <a href="{{ act('message', 'send') }}" class="btn btn-outline-info btn-xs"><span class="fas fa-envelope"></span> Send New Message</a>
         @endif
     </h1>

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
-use Illuminate\Http\Response;
 
 abstract class Controller extends BaseController
 {
@@ -39,9 +38,9 @@ abstract class Controller extends BaseController
 
     /**
      * @param string|list<string> $action
-     * @param string|bool $permission
+     * @param string|true $permission
      */
-    protected function permission(string|array $action, string|bool $permission): void
+    protected function permission(string|array $action, string|true $permission): void
     {
         $per = $permission === true ? 'LoggedIn' : $permission;
 
@@ -56,8 +55,8 @@ abstract class Controller extends BaseController
 
             if (!isset($this->defined_permissions["get$act"])) $this->defined_permissions["get$act"] = [];
             if (!isset($this->defined_permissions["post$act"])) $this->defined_permissions["post$act"] = [];
-            $this->defined_permissions["get$act"][] = $permission;
-            $this->defined_permissions["post$act"][] = $permission;
+            $this->defined_permissions["get$act"][] = $per;
+            $this->defined_permissions["post$act"][] = $per;
         }
 
         $this->middleware('permission:' . $per, ['only' => $actions]);

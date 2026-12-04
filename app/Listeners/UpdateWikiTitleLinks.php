@@ -36,6 +36,8 @@ class UpdateWikiTitleLinks
             ->get();
         foreach ($metas as $m) {
             $rev = $m->wiki_revision;
+            if (!$rev) continue;
+
             $text = $rev->content_text;
 
             $text = preg_replace_callback('/\[file:' . preg_quote($oldTitle, '/') . '(?:(\|[^\]]*?))?\]/im', function ($groups) use ($newTitle) {

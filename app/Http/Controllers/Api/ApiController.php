@@ -94,17 +94,10 @@ use Illuminate\Support\Facades\Validator;
  *     allow_unauthenticated?: bool
  * }
  * 
- * @phpstan-type SchemaRefType array{'$ref': string}
- * @phpstan-type SchemaNullType array{type: 'null'}
- * @phpstan-type SchemaObjectType array{type: 'object'}
- * @phpstan-type SchemaRefArrayType array{type: 'array', items?: SchemaRefType}
- * @phpstan-type SchemaUnknownArrayType array{type: 'array'}
- * @phpstan-type SchemaPrimitiveType array{type: 'string'|'integer'|'boolean'|'number', format?: string}
- * @phpstan-type SchemaType SchemaRefType|SchemaObjectType|SchemaNullType|SchemaRefArrayType|SchemaUnknownArrayType|SchemaPrimitiveType
- * @phpstan-type SchemaOneOfType array{oneOf: list<SchemaType>}
+ * @phpstan-type SchemaType array<string, mixed>
  * @phpstan-type ObjectSchema array{
  *     type: 'object',
- *     properties: \stdClass|array<string, SchemaType|SchemaOneOfType>,
+ *     properties: \stdClass|array<string, SchemaType>,
  *     additionalProperties?: bool,
  *     required?: list<string>
  * }
@@ -114,6 +107,8 @@ use Illuminate\Support\Facades\Validator;
  *     description: string,
  *     required: bool
  * }
+ * 
+ * @phpstan-type PagedResult array{items: array<int, mixed>, total: int, pages: int, page: int}
  * 
  * // arrgh there's so many, maybe you can tell I got bored partway through
  */
@@ -619,7 +614,7 @@ class ApiController extends Controller
      * Returns the OpenAPI type and format for an attribute
      * @param ModelWithExtraTypeInfo $model
      * @param string $property
-     * @return SchemaPrimitiveType|SchemaOneOfType
+     * @return SchemaType
      */
     private function getAttributeTypeInfo(ModelWithExtraTypeInfo $model, string $property): array
     {
@@ -653,7 +648,7 @@ class ApiController extends Controller
      * Returns the OpenAPI type and format for a relation, or `null` if it's not a relation
      * @param ModelWithExtraTypeInfo $model
      * @param string $property
-     * @return SchemaRefArrayType|SchemaOneOfType|null
+     * @return SchemaType|null
      */
     private function getRelationTypeInfo(ModelWithExtraTypeInfo $model, string $property): ?array
     {
@@ -706,8 +701,9 @@ class ApiController extends Controller
             $required = [];
             $visible = $obj instanceof ModelWithExtraTypeInfo ? $obj->getVisible() : [];
             foreach ($visible as $prop) {
-                $props[$prop] = $this->getRelationTypeInfo($obj, $prop);
-                if (!$props[$prop]) {
+                $relInfo = $this->getRelationTypeInfo($obj, $prop);
+                if ($relInfo) $props[$prop] = $relInfo;
+                if (!isset($props[$prop])) {
                     $props[$prop] = $this->getAttributeTypeInfo($obj, $prop);
                     if (!$obj->isNullable($prop)) {
                         $required[] = $prop;
@@ -1499,7 +1495,7 @@ class ApiController extends Controller
      * @template TModel of \Illuminate\Database\Eloquent\Model
      * @param Builder<TModel> $query
      * @param bool $force_plain
-     * @return list<mixed>|array{ items: list<mixed>, total: int, pages: int, page: int }
+     * @return array<int, mixed>|PagedResult
      */
     private function toArray(Builder $query, bool $force_plain = false): array
     {
@@ -1535,7 +1531,7 @@ class ApiController extends Controller
     {
         if (!permission('ForumCreate')) throw new \Exception();
 
-        $id = intval(Request::input('thread_id'));
+        $id = Request::integer('thread_id');
         $thread = ForumThread::findOrFail($id);
         if (!$thread->isPostable()) throw new \Exception();
 
@@ -1545,7 +1541,7 @@ class ApiController extends Controller
         $post = ForumPost::Create([
             'thread_id' => Request::input('thread_id'),
             'forum_id' => $thread->forum_id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'content_text' => Request::input('content_text'),
             'content_html' => bbcode(Request::input('content_text')),
         ]);
@@ -1556,7 +1552,7 @@ class ApiController extends Controller
     {
         if (!permission('ForumCreate')) throw new \Exception();
 
-        $id = intval(Request::input('id'));
+        $id = Request::integer('id');
         $post = ForumPost::findOrFail($id);
         $thread = ForumThread::findOrFail($post->thread_id);
         $forum = Forum::findOrFail($thread->forum_id);
@@ -1579,11 +1575,11 @@ class ApiController extends Controller
         return bbcode($text);
     }
 
-    private function post_threads(): ForumThread
+    private function post_threads(): ForumThread|null
     {
         if (!permission('ForumCreate')) throw new \Exception();
 
-        $id = intval(Request::input('forum_id'));
+        $id = Request::integer('forum_id');
         $forum = Forum::where('id', '=', $id)->firstOrFail();
         $this->validate(Request::instance(), [
             'title' => 'required|max:200',
@@ -1591,14 +1587,14 @@ class ApiController extends Controller
         ]);
         $thread = ForumThread::Create([
             'forum_id' => $id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'title' => Request::input('title'),
             'is_open' => true
         ]);
         $post = ForumPost::Create([
             'thread_id' => $thread->id,
             'forum_id' => $id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'content_text' => Request::input('content_text'),
             'content_html' => bbcode(Request::input('content_text')),
         ]);
@@ -1626,7 +1622,7 @@ class ApiController extends Controller
         $comment = Comment::Create([
             'article_type' => $type,
             'article_id' => $id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'content_text' => Request::input('content_text'),
             'content_html' => bbcode(Request::input('content_text')),
         ]);
@@ -1750,7 +1746,7 @@ class ApiController extends Controller
             'text' => 'required|max:250'
         ]);
         $shout = Shout::Create([
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'content' => Request::input('text')
         ]);
         $shout->setRelation('user', Auth::user());
@@ -1767,7 +1763,7 @@ class ApiController extends Controller
             'id' => 'required|numeric',
             'text' => 'required|max:250'
         ]);
-        $shout = Shout::findOrFail(Request::input('id'));
+        $shout = Shout::findOrFail(Request::integer('id'));
         $shout->update([
             'content' => Request::input('text')
         ]);
@@ -1782,13 +1778,13 @@ class ApiController extends Controller
     {
         if (!permission('ForumAdmin')) throw new \Exception();
 
-        $shout = Shout::findOrFail(Request::input('id'));
+        $shout = Shout::findOrFail(Request::integer('id'));
         $shout->delete();
         Cache::delete('api:cache:shouts:from'); // clear the cache
         return ['success' => true];
     }
 
-    private function post_wiki_revisions(): WikiRevision
+    private function post_wiki_revisions(): WikiRevision|null
     {
         if (!permission('Admin')) throw new \Exception();
 
@@ -1828,7 +1824,7 @@ class ApiController extends Controller
         return $revision->fresh();
     }
 
-    private function put_wiki_revisions(): WikiRevision
+    private function put_wiki_revisions(): WikiRevision|null
     {
         if (!permission('Admin')) throw new \Exception();
 
@@ -1891,7 +1887,7 @@ class ApiController extends Controller
         return $revision->fresh();
     }
 
-    private function post_wiki_revisions_upload(): WikiRevision
+    private function post_wiki_revisions_upload(): WikiRevision|null
     {
         if (!permission('Admin')) throw new \Exception();
 

@@ -121,7 +121,7 @@
                                 <a class="dropdown-item {{ $unread_count > 0 ? 'has-notification' : '' }}" href="{{ act('message', 'index') }}">
                                     <span class="fas fa-envelope"></span> {{ $unread_count != 0 ? $unread_count : '' }} Private Message{{ $unread_count == 1 ? '' : 's' }}
                                 </a>
-                                <a class="dropdown-item" href="{{ act('user', 'view', Auth::user()->id) }}"><span class="fas fa-user"></span> My Profile</a>
+                                <a class="dropdown-item" href="{{ act('user', 'view', Auth::id()) }}"><span class="fas fa-user"></span> My Profile</a>
                                 <a class="dropdown-item" href="{{ act('panel', 'index') }}"><span class="fas fa-gears"></span> Control Panel</a>
                                 <a class="dropdown-item" href="{{ url('/auth/logout') . '?_token=' . csrf_token() }}"><span class="fas fa-right-from-bracket"></span> Logout</a>
                             </div>

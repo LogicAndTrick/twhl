@@ -43,7 +43,7 @@
                     <h1>
                         <span class="fas fa-user"></span>
                         Welcome back!
-                        <a class="btn btn-outline-primary btn-xs hidden-md-down" href="{{ act('user', 'view', Auth::user()->id) }}">My profile</a>
+                        <a class="btn btn-outline-primary btn-xs hidden-md-down" href="{{ act('user', 'view', Auth::id()) }}">My profile</a>
                     </h1>
                     <div class="slot d-none"></div>
                 @endif

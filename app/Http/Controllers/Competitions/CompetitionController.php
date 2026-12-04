@@ -35,7 +35,7 @@ class CompetitionController extends Controller
         $comp = Competition::with(['engines', 'judges', 'restrictions', 'restrictions.group', 'status', 'type', 'judge_type', 'results', 'entries', 'entries.user', 'entries.screenshots'])->findOrFail($id);
         $rule_groups = [];
         foreach ($comp->restrictions as $r) {
-            $t = $r->group->title;
+            $t = $r->group?->title;
             if (!array_key_exists($t, $rule_groups)) $rule_groups[$t] = [];
             $d = $r->content_html;
             $d = str_ireplace('{competition_id}', (string) $comp->id, $d);
@@ -44,7 +44,7 @@ class CompetitionController extends Controller
         }
         $user_entry = null;
         if (Auth::user()) {
-            $user_entry = CompetitionEntry::with(['screenshots', 'user'])->whereUserId(Auth::user()->id)->whereCompetitionId($id)->first();
+            $user_entry = CompetitionEntry::with(['screenshots', 'user'])->whereUserId(Auth::id())->whereCompetitionId($id)->first();
         }
         return view('competitions/competition/brief', [
             'comp' => $comp,
@@ -56,7 +56,7 @@ class CompetitionController extends Controller
     public function getVote(int $id): View
     {
         $comp = Competition::with(['entries', 'entries.user', 'entries.screenshots'])->findOrFail($id);
-        $user_votes = CompetitionEntryVote::whereUserId(Auth::user() ? Auth::user()->id : 0)->whereCompetitionId($id)->get();
+        $user_votes = CompetitionEntryVote::whereUserId(Auth::check() ? Auth::id() : 0)->whereCompetitionId($id)->get();
         $voted_ids = $user_votes->map(function ($v) {
             return $v->entry_id;
         })->toBase();
@@ -80,7 +80,7 @@ class CompetitionController extends Controller
         $comp = Competition::findOrFail($entry->competition_id);
         if (!$comp->canVote()) abort(422);
 
-        $user_votes = CompetitionEntryVote::whereUserId(Auth::user()->id)->whereCompetitionId($comp->id);
+        $user_votes = CompetitionEntryVote::whereUserId(Auth::id())->whereCompetitionId($comp->id);
         $voted_ids = $user_votes->get()->map(function ($v) {
             return $v->entry_id;
         })->toBase();
@@ -96,7 +96,7 @@ class CompetitionController extends Controller
             $is_voted_for = false;
             $result = 'You can only vote for 3 entries';
         } else {
-            $vote = CompetitionEntryVote::Create(['competition_id' => $comp->id, 'user_id' => Auth::user()->id, 'entry_id' => $entry->id]);
+            $vote = CompetitionEntryVote::Create(['competition_id' => $comp->id, 'user_id' => Auth::id(), 'entry_id' => $entry->id]);
             $is_voted_for = true;
             $result = 'You voted for this entry!';
         }

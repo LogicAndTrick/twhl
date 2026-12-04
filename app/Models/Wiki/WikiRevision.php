@@ -125,6 +125,7 @@ class WikiRevision extends ModelWithExtraTypeInfo
     public function getNiceTitle(WikiObject|null $object = null): string
     {
         if (!$object) $object = $this->wiki_object;
+        if (!$object) return $this->title;
         $type_id = $object->type_id;
         if ($type_id == 2) return 'Upload: ' . $this->title;
         if ($type_id == 3) return 'Category: ' . explode(':', $this->title)[1];
@@ -135,7 +136,7 @@ class WikiRevision extends ModelWithExtraTypeInfo
     {
         $text = str_ireplace(' ', '_', $text);
         $text = preg_replace('/[^-$_.+!*\'"(),:;<>^{}|~0-9a-z[\]]/si', '', $text);
-        return $text;
+        return $text ?? '';
     }
 
     public static function disallowedTitleCharacters(): string

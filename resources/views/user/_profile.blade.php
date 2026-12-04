@@ -34,11 +34,11 @@
             @endif
             <dt>Joined</dt><dd>{{ $user->created_at->format('jS F Y') }} (@date($user->created_at))</dd>
             <dt>Last Visited</dt><dd>@date($user->last_access_time)</dd>
-            @if ($user->show_email || permission('Admin') || (Auth::user() && Auth::user()->id == $user->id))
+            @if ($user->show_email || permission('Admin') || (Auth::user() && Auth::id() == $user->id))
                 <dt>Email</dt>
                 <dd>
                     <a href="mailto:{{ $user->email }}">{{ $user->email }}</a>
-                    @if (permission('Admin') || (Auth::user() && Auth::user()->id == $user->id))
+                    @if (permission('Admin') || (Auth::user() && Auth::id() == $user->id))
                         <span class="badge bg-secondary">
                             @if ($user->show_email)
                                 <span class="fas fa-check"></span> Visible on public profile

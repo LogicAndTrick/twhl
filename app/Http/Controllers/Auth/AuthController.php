@@ -74,18 +74,19 @@ class AuthController extends Controller
 
             // user logged in - update the database stats and session info
             $user = Auth::guard()->user();
+            if ($user) {
+                $request->session()->put('login_time', Carbon::now());
+                $request->session()->put('last_access_time', $user->last_access_time);
 
-            $request->session()->put('login_time', Carbon::now());
-            $request->session()->put('last_access_time', $user->last_access_time);
+                $user->last_login_time = Carbon::now();
+                $user->last_access_time = Carbon::now();
+                $user->last_access_page = $request->getPathInfo();
+                $user->last_access_ip = $request->ip();
+                $user->stat_logins++;
+                $user->save();
 
-            $user->last_login_time = Carbon::now();
-            $user->last_access_time = Carbon::now();
-            $user->last_access_page = $request->getPathInfo();
-            $user->last_access_ip = $request->ip();
-            $user->stat_logins++;
-            $user->save();
-
-            return redirect()->intended();
+                return redirect()->intended();
+            }
         }
 
         // login failed, rate limiter + 1

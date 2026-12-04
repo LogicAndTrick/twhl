@@ -26,7 +26,7 @@ use Illuminate\Support\Arr;
  *     method: string,
  *     parameters: list<MethodDataParam>,
  *     typed: bool,
- *     routeName?: string
+ *     routeName?: string|null
  * }
  */
 class Routing
@@ -207,7 +207,7 @@ class Routing
      */
     private static function getMethodData(ReflectionClass $class, ReflectionMethod $method, string $prefix): array
     {
-        /** @var MethodDataParam[] $params */
+        /** @var list<MethodDataParam> $params */
         $params = collect($method->getParameters())
             ->filter(Routing::isBindableParameter(...))
             ->map(function (ReflectionParameter $value) {

@@ -40,6 +40,6 @@ class ConvertLegacyAccount
     protected function isLegacyAccount(Request $request): bool
     {
         $user = Auth::user();
-        return !!$user->legacy_password;
+        return $user && !!$user->legacy_password;
     }
 }

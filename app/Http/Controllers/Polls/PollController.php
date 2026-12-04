@@ -34,7 +34,7 @@ class PollController extends Controller
             $pids = $polls->map(function ($x) {
                 return $x->id;
             })->toArray();
-            $uvotes = PollItemVote::whereIn('poll_id', $pids)->whereUserId(Auth::user()->id)->get();
+            $uvotes = PollItemVote::whereIn('poll_id', $pids)->whereUserId(Auth::id())->get();
             $user_votes = $uvotes->map(function ($x) {
                 return $x->item_id;
             })->toArray();
@@ -55,7 +55,7 @@ class PollController extends Controller
         $comments = Comment::with(['comment_metas', 'user'])->whereArticleType(Comment::POLL)->whereArticleId($id)->get();
         $user_vote = null;
         if (Auth::user()) {
-            $v = PollItemVote::wherePollId($id)->whereUserId(Auth::user()->id)->first();
+            $v = PollItemVote::wherePollId($id)->whereUserId(Auth::id())->first();
             $user_vote = $v ? $v->item_id : null;
         }
         return view('polls/view', [
@@ -77,12 +77,12 @@ class PollController extends Controller
         $item = PollItem::findOrFail($request->integer('item_id'));
         if ($item->poll_id != $poll->id || $poll->isClosed()) abort(404);
 
-        DB::statement('DELETE FROM poll_item_votes WHERE poll_id = ? AND user_id = ?', [$poll->id, Auth::user()->id]);
+        DB::statement('DELETE FROM poll_item_votes WHERE poll_id = ? AND user_id = ?', [$poll->id, Auth::id()]);
 
         $vote = PollItemVote::Create([
             'poll_id' => $item->poll_id,
             'item_id' => $item->id,
-            'user_id' => Auth::user()->id
+            'user_id' => Auth::id()
         ]);
         return redirect('poll/view/' . $poll->id);
     }

@@ -203,7 +203,7 @@ class VaultItem extends ModelWithExtraTypeInfo
         $ps = $this->getPrimaryScreenshot();
         return $ps == null
             ? 'images/no-screenshot-320.png'
-            : 'uploads/vault/' . $this->getPrimaryScreenshot()->image_small;
+            : 'uploads/vault/' . $ps->image_small;
     }
 
     public function getMediumAsset(): string
@@ -211,7 +211,7 @@ class VaultItem extends ModelWithExtraTypeInfo
         $ps = $this->getPrimaryScreenshot();
         return $ps == null
             ? 'images/no-screenshot-640.png'
-            : 'uploads/vault/' . $this->getPrimaryScreenshot()->image_medium;
+            : 'uploads/vault/' . $ps->image_medium;
     }
 
     public function getDownloadUrl(): string

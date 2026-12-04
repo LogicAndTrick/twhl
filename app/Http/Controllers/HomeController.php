@@ -90,7 +90,7 @@ class HomeController extends Controller
             $pids = $polls->map(function ($x) {
                 return $x->id;
             })->toArray();
-            $uvotes = PollItemVote::whereIn('poll_id', $pids)->whereUserId(Auth::user()->id)->get();
+            $uvotes = PollItemVote::whereIn('poll_id', $pids)->whereUserId(Auth::id())->get();
             $user_votes = $uvotes->map(function ($x) {
                 return $x->item_id;
             })->toArray();

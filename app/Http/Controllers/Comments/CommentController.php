@@ -168,7 +168,7 @@ class CommentController extends Controller
         $comment = Comment::Create([
             'article_type' => $type,
             'article_id' => $id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'content_text' => $request->input('text'),
             'content_html' => to_html($result),
         ]);
@@ -264,7 +264,7 @@ class CommentController extends Controller
         $sub = Comment::getSubscription(Auth::user(), $type, $article_id);
         if (!$sub) {
             $sub = UserSubscription::Create([
-                'user_id' => Auth::user()->id,
+                'user_id' => Auth::id(),
                 'article_type' => UserNotification::GetTypeFromCommentType($type),
                 'article_id' => intval($article_id, 10),
                 'send_email' => true,

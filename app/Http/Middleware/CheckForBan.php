@@ -47,7 +47,7 @@ class CheckForBan {
      */
     protected function isBanned(Request $request)
     {
-        $id = !Auth::user() ? -1 : Auth::user()->id;
+        $id = !Auth::user() ? -1 : Auth::id();
         $ip = $request->ip();
         $now = Carbon::now();
 

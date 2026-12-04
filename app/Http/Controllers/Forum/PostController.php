@@ -56,12 +56,12 @@ class PostController extends Controller
         $post = ForumPost::Create([
             'thread_id' => $request->integer('thread_id'),
             'forum_id' => $thread->forum_id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'content_text' => $request->input('text'),
             'content_html' => to_html($result),
         ]);
         event(new ForumPostCreated($post));
-        if ($thread->forum->permission_id == null) UsersMentioned::fire($result, $post); // only post mentions in public forums
+        if ($thread->forum && $thread->forum->permission_id == null) UsersMentioned::fire($result, $post); // only post mentions in public forums
         return redirect('thread/view/' . $thread->id . '?page=last#post-' . $post->id);
     }
 

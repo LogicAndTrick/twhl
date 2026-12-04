@@ -48,7 +48,7 @@ class PanelController extends Controller
     private static function GetUser(int|null $id): User
     {
         if (!Auth::check()) return abort(404);
-        if (!permission('Admin') || !$id) $id = Auth::user()->id;
+        if (!permission('Admin') || !$id) $id = Auth::id();
         return User::findOrFail($id);
     }
 
@@ -153,7 +153,7 @@ class PanelController extends Controller
         $user = PanelController::GetUser($id);
         return view('user/panel/edit-password', [
             'user' => $user,
-            'need_original' => $user->id == Auth::user()->id || !permission('Admin')
+            'need_original' => $user->id == Auth::id() || !permission('Admin')
         ]);
     }
 
@@ -168,7 +168,7 @@ class PanelController extends Controller
 
         $rules = ['password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()]];
         // Admin users can reset another user's password without the original
-        if ($user->id == Auth::user()->id || !permission('Admin')) $rules['original_password'] = ['required', 'matches_original'];
+        if ($user->id == Auth::id() || !permission('Admin')) $rules['original_password'] = ['required', 'matches_original'];
 
         $this->validate($request, $rules, [
             'matches_original' => 'This doesn\'t match your current password.'

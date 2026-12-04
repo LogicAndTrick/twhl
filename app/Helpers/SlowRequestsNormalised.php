@@ -11,7 +11,7 @@ class SlowRequestsNormalised extends SlowRequests {
     // ApiController and others.
     protected function resolveRoutePath(Request $request): array {
         $route = $request->route();
-        if ($route->isFallback) {
+        if ($route && $route->isFallback) {
             $path = $request->path();
             $via = $route->getActionName();
             if ($request->is('api/*') && $route->hasParameter('_missing')) {

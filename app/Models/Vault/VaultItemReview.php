@@ -75,7 +75,7 @@ class VaultItemReview extends ModelWithExtraTypeInfo
 
     public function getStarRating(): int
     {
-        $r = ceil($this->getRating() / 2);
+        $r = (int) ceil($this->getRating() / 2);
         return $r ? $r : 1;
     }
 

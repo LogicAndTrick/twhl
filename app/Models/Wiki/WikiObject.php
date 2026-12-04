@@ -50,7 +50,7 @@ class WikiObject extends ModelWithExtraTypeInfo
     public function canEdit(): bool
     {
         if (!$this->permission_id) return true;
-        return permission('WikiCreate') && permission($this->permission->name);
+        return permission('WikiCreate') && $this->permission && permission($this->permission->name);
     }
 
     public function canDelete(): bool

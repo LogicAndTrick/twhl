@@ -45,7 +45,7 @@
                             <li><a href="{{ act('panel', 'edit-name', $user->id) }}"><span class="fas fa-user"></span> Change User's Name</a></li>
                             <li><a href="{{ act('panel', 'edit-permissions', $user->id) }}"><span class="fas fa-key"></span> Manage User's Permissions</a></li>
                             <li><a href="{{ act('panel', 'edit-bans', $user->id) }}"><span class="fas fa-ban"></span> Manage User's Bans</a></li>
-                            @if (permission('ObliterateAdmin') && $user->id != Auth::user()->id)
+                            @if (permission('ObliterateAdmin') && $user->id != Auth::id())
                                 <li><a class="text-danger" href="{{ act('panel', 'remove', $user->id) }}"><span class="fas fa-user-xmark"></span> Delete User Account</a></li>
                                 <li><a class="text-danger" href="{{ act('panel', 'obliterate', $user->id) }}"><span class="fas fa-trash-can"></span> Obliterate User</a></li>
                             @endif

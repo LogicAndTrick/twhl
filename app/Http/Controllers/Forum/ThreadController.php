@@ -103,7 +103,7 @@ class ThreadController extends Controller
         $sub = UserSubscription::getSubscription(Auth::user(), UserSubscription::FORUM_THREAD, $id);
         if (!$sub) {
             $sub = UserSubscription::Create([
-                'user_id' => Auth::user()->id,
+                'user_id' => Auth::id(),
                 'article_type' => UserSubscription::FORUM_THREAD,
                 'article_id' => intval($id, 10),
                 'send_email' => true,
@@ -142,7 +142,7 @@ class ThreadController extends Controller
         ]);
         $thread = ForumThread::Create([
             'forum_id' => $id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'title' => $request->input('title'),
             'is_open' => true
         ]);
@@ -150,12 +150,12 @@ class ThreadController extends Controller
         $post = ForumPost::Create([
             'thread_id' => $thread->id,
             'forum_id' => $id,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'content_text' => $request->input('text'),
             'content_html' => to_html($result),
         ]);
         $sub = UserSubscription::Create([
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'article_type' => UserSubscription::FORUM_THREAD,
             'article_id' => $thread->id,
             'send_email' => true,

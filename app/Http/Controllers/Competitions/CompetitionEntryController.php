@@ -139,7 +139,7 @@ class CompetitionEntryController extends Controller
 
     public function postSubmit(Request $request): RedirectResponse
     {
-        $id = $request->input('id');
+        $id = $request->integer('id');
         $comp = Competition::findOrFail($id);
         if (!$comp->canEnter()) return abort(404);
 
@@ -188,7 +188,7 @@ class CompetitionEntryController extends Controller
 
         $comp = Competition::findOrFail($entry->competition_id);
 
-        if (!permission('CompetitionAdmin') && !$comp->canJudge() && $entry->user_id != Auth::user()->id) abort(404);
+        if (!permission('CompetitionAdmin') && !$comp->canJudge() && $entry->user_id != Auth::id()) abort(404);
         if (!$comp->canEnter() && !$comp->canJudge()) return abort(404);
 
         // Upload the screenshot
@@ -201,13 +201,13 @@ class CompetitionEntryController extends Controller
 
     public function postDeleteScreenshot(Request $request): RedirectResponse
     {
-        $id = $request->input('id');
+        $id = $request->integer('id');
         $shot = CompetitionEntryScreenshot::findOrFail($id);
 
         $entry = CompetitionEntry::findOrFail($shot->entry_id);
         $comp = Competition::findOrFail($entry->competition_id);
 
-        if (!permission('CompetitionAdmin') && !$comp->canJudge() && $entry->user_id != Auth::user()->id) abort(404);
+        if (!permission('CompetitionAdmin') && !$comp->canJudge() && $entry->user_id != Auth::id()) abort(404);
         if (!$comp->canEnter() && !$comp->canJudge()) return abort(404);
 
         $shot->delete();
@@ -224,7 +224,7 @@ class CompetitionEntryController extends Controller
         $entry = CompetitionEntry::findOrFail($id);
         $comp = Competition::findOrFail($entry->competition_id);
 
-        if (!permission('CompetitionAdmin') && !$comp->canJudge() && $entry->user_id != Auth::user()->id) abort(404);
+        if (!permission('CompetitionAdmin') && !$comp->canJudge() && $entry->user_id != Auth::id()) abort(404);
         if (!$comp->canEnter() && !$comp->canJudge()) return abort(404);
 
         return view('competitions/entry/delete', [
@@ -239,7 +239,7 @@ class CompetitionEntryController extends Controller
         $entry = CompetitionEntry::findOrFail($id);
         $comp = Competition::findOrFail($entry->competition_id);
 
-        if (!permission('CompetitionAdmin') && !$comp->canJudge() && $entry->user_id != Auth::user()->id) abort(404);
+        if (!permission('CompetitionAdmin') && !$comp->canJudge() && $entry->user_id != Auth::id()) abort(404);
         if (!$comp->canEnter() && !$comp->canJudge()) return abort(404);
 
         $entry->delete();

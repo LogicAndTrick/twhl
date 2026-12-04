@@ -43,7 +43,7 @@ class Journal extends ModelWithExtraTypeInfo
 
     public function isEditable(): bool
     {
-        return Auth::user() != null && (Auth::user()->id == $this->user_id || permission('JournalAdmin'));
+        return Auth::user() != null && (Auth::id() == $this->user_id || permission('JournalAdmin'));
     }
 
     public function commentsIsLocked(): bool

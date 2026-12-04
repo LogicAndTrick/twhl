@@ -47,6 +47,7 @@ class UpdateUserAccessDetails
     protected function update(Request $request): void
     {
         $user = Auth::user();
+        if (!$user) return;
 
         if (!$request->session()->has('login_time')) {
             $request->session()->put('login_time', Carbon::now());

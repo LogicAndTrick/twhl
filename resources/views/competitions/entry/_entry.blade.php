@@ -8,7 +8,7 @@
             @avatar($entry->user text)
 
             @if (!isset($deleting) || !$deleting)
-                @if (permission('CompetitionAdmin') || ( permission('CompetitionEnter') && Auth::user()->id == $entry->user_id && $comp->canEnter() ))
+                @if (permission('CompetitionAdmin') || ( permission('CompetitionEnter') && Auth::id() == $entry->user_id && $comp->canEnter() ))
                     <a href="{{ act('competition-entry', 'delete', $entry->id) }}" class="btn btn-danger btn-xs"><span class="fas fa-xmark"></span> Delete Entry</a>
                     <a href="{{ act('competition-entry', 'manage', $entry->id) }}" class="btn btn-info btn-xs"><span class="far fa-image"></span> Edit Screenshots</a>
                 @endif

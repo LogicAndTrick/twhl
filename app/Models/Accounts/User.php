@@ -147,7 +147,7 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
 
     public function unreadNotificationCount(): int
     {
-        return UserNotification::whereUserId($this->id)->whereIsUnread(true)->sum('stat_hits');
+        return (int) UserNotification::whereUserId($this->id)->whereIsUnread(true)->sum('stat_hits');
     }
 
     public function deleteAvatar(): void

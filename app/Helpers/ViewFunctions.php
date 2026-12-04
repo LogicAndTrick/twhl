@@ -70,6 +70,7 @@ if (!function_exists('permission')) {
 if (!function_exists('format_filesize')) {
     function format_filesize(string|int $bytes): string
     {
+        $bytes = (int)$bytes;
         if ($bytes < 1024) return $bytes . 'b';
         $kbytes = $bytes / 1024;
         if ($kbytes < 1024) return round($kbytes, 2) . 'kb';
@@ -177,7 +178,7 @@ if (!function_exists('bbcode_excerpt')) {
 
 if (!function_exists('all_reaction_types')) {
     /**
-     * @return list<mixed>
+     * @return array<int, mixed>
      */
     function all_reaction_types(): array
     {

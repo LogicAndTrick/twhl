@@ -55,7 +55,7 @@ class NewsController extends Controller
         ]);
         $result = bbcode_result($request->input('text'));
         $news = News::Create([
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'title' => $request->input('title'),
             'content_text' => $request->input('text'),
             'content_html' => to_html($result),
