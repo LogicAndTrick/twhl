@@ -53,7 +53,7 @@ class WikiUpload extends ModelWithExtraTypeInfo
 
     public function getEmbeddableFileName(): string
     {
-        return act('wiki', 'embed', $this->revision?->getEmbedSlug());
+        return act('wiki', 'embed', $this->revision?->getEmbedSlug() ?? '_unknown');
     }
 
     public function getResourceFileName(): string

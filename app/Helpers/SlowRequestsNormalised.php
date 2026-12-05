@@ -15,7 +15,8 @@ class SlowRequestsNormalised extends SlowRequests {
             $path = $request->path();
             $via = $route->getActionName();
             if ($request->is('api/*') && $route->hasParameter('_missing')) {
-                $key = str_replace(['/', '-'], '_', $route->parameter('_missing'));
+                $missing = $route->parameter('_missing');
+                $key = str_replace(['/', '-'], '_', is_string($missing) ? $missing : '');
                 $method = strtolower($request->getMethod());
                 $via = ApiController::class . "@{$method}_{$key}";
             }

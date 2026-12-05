@@ -295,7 +295,7 @@ class Competition extends ModelWithExtraTypeInfo
     public function canJudge(): bool
     {
         if (permission('CompetitionAdmin')) return true;
-        return $this->isJudging() && $this->judges->contains(Auth::user());
+        return $this->isJudging() && $this->judges->contains((int) Auth::id());
     }
 
     public function hasRestriction(int $id): bool

@@ -30,6 +30,7 @@ class PostOnDiscord
                 if (!$event->thread->forum || $event->thread->forum->permission_id !== null) return;
                 $data = $event->thread;
                 $endpoint = '/forum-thread';
+                // @phpstan-ignore instanceof.alwaysTrue
             } elseif ($event instanceof ShoutCreated) {
                 $data = $event->shout;
                 $endpoint = '/shout';

@@ -207,6 +207,7 @@ class WikiController extends Controller
                         $catpage_query .= " \n except \n select revision_id from wiki_revision_metas where `key` = 'c' and `value` = {$esc_name}";
                     }
 
+                    // @phpstan-ignore argument.type
                     DB::unprepared('drop temporary table if exists temp_cat_ids; create temporary table temp_cat_ids (primary key (revision_id)) ' . $catpage_query);
 
                     /** @var \Illuminate\Pagination\LengthAwarePaginator<int, WikiRevision> $cat_pages */
@@ -564,7 +565,7 @@ class WikiController extends Controller
     {
         return view('wiki/edit/create', [
             'slug' => $page,
-            'slug_title' => str_replace('_', ' ', $page)
+            'slug_title' => str_replace('_', ' ', $page ?? '')
         ]);
     }
 
@@ -780,7 +781,7 @@ class WikiController extends Controller
     {
         return view('wiki/edit/create-upload', [
             'slug' => $name,
-            'slug_title' => str_replace('_', ' ', $name)
+            'slug_title' => str_replace('_', ' ', $name ?? '')
         ]);
     }
 

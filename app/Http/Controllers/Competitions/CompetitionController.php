@@ -36,7 +36,7 @@ class CompetitionController extends Controller
         $rule_groups = [];
         foreach ($comp->restrictions as $r) {
             $t = $r->group?->title;
-            if (!array_key_exists($t, $rule_groups)) $rule_groups[$t] = [];
+            if ($t && !array_key_exists($t, $rule_groups)) $rule_groups[$t] = [];
             $d = $r->content_html;
             $d = str_ireplace('{competition_id}', (string) $comp->id, $d);
             $d = str_ireplace('{username}', Auth::user() ? Auth::user()->name : '[your_username]', $d);

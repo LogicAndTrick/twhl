@@ -110,7 +110,8 @@ class ForumThread extends ModelWithExtraTypeInfo
         if (!$this->last_post) return false;
 
         // 4c. Normal threads are closed if they are over ForumThread::THREAD_LOCK_DAYS days old
-        if (Date::DiffDays(Date::Now(), $this->last_post->updated_at) > ForumThread::THREAD_LOCK_DAYS) return false;
+        if (!$this->last_post->updated_at) return false;
+        if (Date::DiffDays(Date::Now(), $this->last_post->updated_at->toIso8601String()) > ForumThread::THREAD_LOCK_DAYS) return false;
 
         return true;
     }
@@ -125,7 +126,8 @@ class ForumThread extends ModelWithExtraTypeInfo
         if (!permission('ForumCreate')) return 'You do not have permission to post a response.';
         if (!$this->is_open) return 'This thread has been closed, responses cannot be posted.';
         if (!$this->last_post) return 'This thread has no posts, probably caused by older versions of the forum software. You cannot post in it.';
-        if (Date::DiffDays(Date::Now(), $this->last_post->updated_at) > ForumThread::THREAD_LOCK_DAYS) return 'This thread has automatically been locked because it has been idle for over ' . ForumThread::THREAD_LOCK_DAYS . ' days.';
+        if (!$this->last_post->updated_at) return 'This thread is empty, or the last post could not be found. It is probably broken.';
+        if (Date::DiffDays(Date::Now(), $this->last_post->updated_at->toIso8601String()) > ForumThread::THREAD_LOCK_DAYS) return 'This thread has automatically been locked because it has been idle for over ' . ForumThread::THREAD_LOCK_DAYS . ' days.';
         return null;
     }
 

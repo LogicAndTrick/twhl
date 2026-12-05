@@ -31,6 +31,7 @@ class ForumController extends Controller
 
         $recent_threads = ForumThread::with(['last_post', 'last_post.user'])->from(
             DB::raw(
+                // @phpstan-ignore argument.type
                 '(' . implode(' union all ', $forums->map(function ($f) {
                     return "(select *
                             from forum_threads t

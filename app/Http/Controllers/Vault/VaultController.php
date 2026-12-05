@@ -295,7 +295,7 @@ class VaultController extends Controller
         $content = $request->old('content_text');
         if (!$content) $content = $item->content_text;
         $method = $request->old('__upload_method');
-        if (!$method) $method = $item->is_hosted_externally ? 'link' : 'file';
+        if (!$method || !is_string($method)) $method = $item->is_hosted_externally ? 'link' : 'file';
         $included = $request->old('__includes');
         if (!is_array($included)) $included = $item->vault_includes->map(function ($x) {
             return $x->id;

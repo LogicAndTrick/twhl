@@ -3,7 +3,7 @@
 namespace App\Helpers;
 
 /**
- * @phpstan-type ImageSize array{ width: int, height: int, prefix?: string, suffix?: string, force?: bool, 'force-size'?: bool }
+ * @phpstan-type ImageSize array{ width: positive-int, height: positive-int, prefix?: string, suffix?: string, force?: bool, 'force-size'?: bool }
  */
 class Image
 {
@@ -43,7 +43,7 @@ class Image
             // It looks for the signature of a lossy image data chunk.
             // See https://developers.google.com/speed/webp/docs/riff_container
             $this->_lossily_compressed = str_contains(
-                file_get_contents($image_location, false, null, 0, 1024 * 1024),
+                file_get_contents($image_location, false, null, 0, 1024 * 1024) ?: '',
                 'VP8 '
             );
         }
@@ -52,14 +52,20 @@ class Image
         }
     }
 
+    /**
+     * @return positive-int
+     */
     function Width(): int
     {
-        return $this->_info[0];
+        return max(1, $this->_info[0]);
     }
 
+    /**
+     * @return positive-int
+     */
     function Height(): int
     {
-        return $this->_info[1];
+        return max(1, $this->_info[1]);
     }
 
     private function HasAlphaChannel(): bool
@@ -75,6 +81,14 @@ class Image
         return \IMAGETYPE_JPEG;
     }
 
+    /**
+     * @param string $location
+     * @param int $output_format
+     * @param positive-int $max_width
+     * @param positive-int $max_height
+     * @param bool $force_size
+     * @return void
+     */
     function SaveResized(string $location, int $output_format, int $max_width, int $max_height, bool $force_size = false): void
     {
         if (!$this->_image) return;
@@ -83,7 +97,7 @@ class Image
         $new_image = imagecreatetruecolor($actual_dims[0], $actual_dims[1]);
         imagealphablending($new_image, false);
         $transparent = imagecolorallocatealpha($new_image, 0, 0, 0, 127);
-        imagefill($new_image, 0, 0, $transparent);
+        if ($transparent !== false) imagefill($new_image, 0, 0, $transparent);
         imagesavealpha($new_image, true);
         // Ubuntu doesn't include a version of GD that supports imageantialias
         if (function_exists('imageantialias')) {
@@ -137,19 +151,19 @@ class Image
     /**
      * Takes the dimensions of an image and resizes them to a
      * maximum width and height, maintaining the aspect ratio
-     * @param int $width The width of the current image
-     * @param int $height The height of the current image
-     * @param int $max_width The maximum width of the resized image
-     * @param int $max_height The maximum height of the resized image
-     * @return array{0: int, 1: int} the new width and height values to resize to
+     * @param positive-int $width The width of the current image
+     * @param positive-int $height The height of the current image
+     * @param positive-int $max_width The maximum width of the resized image
+     * @param positive-int $max_height The maximum height of the resized image
+     * @return array{0: positive-int, 1: positive-int} the new width and height values to resize to
      */
     static function GetResizeDimensions(int $width, int $height, int $max_width, int $max_height): array
     {
         $xr = $max_width / $width;
         $yr = $max_height / $height;
         if ($width <= $max_width && $height <= $max_height) return array($width, $height); // No resize needed
-        else if ($width <= $max_width || $yr < $xr) return array(intval(ceil($yr * $width)), intval($max_height)); // Too high, scale width to keep aspect ratio
-        else return array(intval($max_width), intval(ceil($xr * $height))); // Too wide, scale height to keep aspect ratio
+        else if ($width <= $max_width || $yr < $xr) return array(max(intval(ceil($yr * $width)), 1), intval($max_height)); // Too high, scale width to keep aspect ratio
+        else return array(intval($max_width), max(intval(ceil($xr * $height)), 1)); // Too wide, scale height to keep aspect ratio
     }
 
     /**

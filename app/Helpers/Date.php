@@ -14,7 +14,7 @@ class Date
 
     public static function Format(string $date, string $format): string
     {
-        return gmdate($format, strtotime($date));
+        return gmdate($format, strtotime($date) ?: 0);
     }
 
     public static function Timezone(string $date, int $timezone = 0): string

@@ -42,15 +42,15 @@ class UpdateWikiTitleLinks
 
             $text = preg_replace_callback('/\[file:' . preg_quote($oldTitle, '/') . '(?:(\|[^\]]*?))?\]/im', function ($groups) use ($newTitle) {
                 return '[file:' . $newTitle . (isset($groups[1]) ? $groups[1] : '') . ']';
-            }, $text);
+            }, $text) ?? $text;
 
             $text = preg_replace_callback('/\[\[' . preg_quote($oldTitle, '/') . '(?:(\|[^\]]*?))?\]\]/im', function ($groups) use ($newTitle) {
                 return '[[' . $newTitle . (isset($groups[1]) ? $groups[1] : '') . ']]';
-            }, $text);
+            }, $text) ?? $text;
 
             $text = preg_replace_callback('/\[\[upload:' . preg_quote($oldTitle, '/') . '(?:(\|[^\]]*?))?\]\]/im', function ($groups) use ($newTitle) {
                 return '[[upload:' . $newTitle . (isset($groups[1]) ? $groups[1] : '') . ']]';
-            }, $text);
+            }, $text) ?? $text;
 
             // Don't create a new revision, just change the existing one
             if ($text != $rev->content_text) {

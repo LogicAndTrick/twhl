@@ -93,11 +93,11 @@ class UsersMentioned extends Event
                 $usernames[] = (string) $md['value'];
             }
         }
-        if (count($usernames) === 0) return null;
+        if (count($usernames) === 0 || !Auth::check()) return null;
 
-        $userIds = User::query()->whereIn('name', $usernames)->pluck('id')->toArray();
+        $userIds = array_values(User::query()->toBase()->whereIn('name', $usernames)->pluck('id')->map(fn ($id) => (int) $id)->values()->all());
         if (count($userIds) === 0) return null;
 
-        return new UsersMentioned(Auth::id(), $userIds, $articleType, $articleId, $postId);
+        return new UsersMentioned((int) Auth::id(), $userIds, $articleType, $articleId, $postId);
     }
 }

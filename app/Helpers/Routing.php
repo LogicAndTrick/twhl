@@ -148,6 +148,8 @@ class Routing
     {
         $routable = [];
 
+        if (!class_exists($controller)) throw new ErrorException("Controller class {$controller} does not exist.");
+
         $reflection = new ReflectionClass($controller);
 
         $methods = $reflection->getMethods(ReflectionMethod::IS_PUBLIC);

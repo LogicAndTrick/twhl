@@ -40,7 +40,7 @@ use Illuminate\Http\Request;
 class CommentController extends Controller
 {
     /**
-    * @var array<string, CommentConfig>
+     * @var array<string, CommentConfig>
      */
     public static array $comment_config = [
         Comment::NEWS => array(
@@ -136,6 +136,7 @@ class CommentController extends Controller
             else if ($i instanceof Journal) $ty = Comment::JOURNAL;
             else if ($i instanceof VaultItem) $ty = Comment::VAULT;
             else if ($i instanceof Poll) $ty = Comment::POLL;
+            // @phpstan-ignore instanceof.alwaysTrue
             else if ($i instanceof WikiObject) $ty = Comment::WIKI;
             return $ty . $i->id;
         });
@@ -161,7 +162,9 @@ class CommentController extends Controller
             'text' => ['required', 'max:10000']
         ]);
 
-        $article = call_user_func($config['model'] . '::findOrFail', $id);
+        $modelClass = $config['model'];
+        /** @var \App\Models\News|\App\Models\Journal|\App\Models\Vault\VaultItem|\App\Models\Polls\Poll|\App\Models\Wiki\WikiObject $article */
+        $article = $modelClass::findOrFail($id);
         if (!permission('Admin') && $article->commentsIsLocked()) abort(404);
 
         $result = bbcode_result($request->input('text'));
@@ -224,7 +227,9 @@ class CommentController extends Controller
             'text' => ['required', 'max:10000']
         ]);
 
-        $article = call_user_func($config['model'] . '::findOrFail', $id);
+        $modelClass = $config['model'];
+        /** @var \App\Models\News|\App\Models\Journal|\App\Models\Vault\VaultItem|\App\Models\Polls\Poll|\App\Models\Wiki\WikiObject $article */
+        $article = $modelClass::findOrFail($id);
         $comment->update([
             'content_text' => $request->input('text'),
             'content_html' => bbcode($request->input('text')),

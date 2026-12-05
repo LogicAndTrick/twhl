@@ -78,7 +78,7 @@ class DeployFormat extends Command
 
         // Wiki Revisions
         $this->process('wiki', 'Wiki revision', WikiRevision::query()->with(['wiki_object'])->where('content_text', '!=', '')->whereAny(['content_html', 'content_plain'], '=', ''), 'content_text', 'content_html', 'content_plain', function ($rev, $result) {
-            DB::unprepared("delete from wiki_revision_metas where revision_id = {$rev->id}");
+            DB::delete("delete from wiki_revision_metas where revision_id = ?", [$rev->id]);
             $meta = [];
             foreach ($result->GetMetadata() as $md) {
                 $c = $md['key'];

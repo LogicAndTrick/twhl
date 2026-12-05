@@ -4,30 +4,6 @@ use Illuminate\Support\Str;
 use LogicAndTrick\WikiCodeParser\ParseResult;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 
-if (!function_exists('tag')) {
-    /**
-     * @param string $type
-     * @param list<array<string, mixed>> $arguments
-     * @param string|null $content
-     * @return string
-     */
-    function tag(string $type, array $arguments, string|null $content): string
-    {
-        $str = '<' . $type;
-        foreach ($arguments as $a) {
-            // @phpstan-ignore function.alreadyNarrowedType
-            if (is_array($a)) {
-                foreach ($a as $key => $val) {
-                    $str .= ' ' . $key . '="' . $val . '"';
-                }
-            }
-        }
-        if ($content) $str .= '>' . $content . '</' . $type . '>';
-        else $str .= ' />';
-        return $str;
-    }
-}
-
 if (!function_exists('act')) {
     /**
      * @param string $controller
@@ -43,17 +19,6 @@ if (!function_exists('act')) {
             else foreach ($arg as $k => $v) $arr[$k] = $v;
         }
         return url($controller . '/' . $action, $arr);
-    }
-}
-
-if (!function_exists('actlink')) {
-    /**
-     * @param int|string|array<int|string, mixed> ...$args
-     */
-    function actlink(string $text, string $controller, string $action, int|string|array ...$args): string
-    {
-        $args[] = ['href' => act($controller, $action, ...$args)];
-        return tag('a', $args, $text);
     }
 }
 

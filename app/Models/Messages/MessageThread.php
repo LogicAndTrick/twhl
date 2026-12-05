@@ -47,6 +47,6 @@ class MessageThread extends ModelWithExtraTypeInfo
 
     public function canView(): bool
     {
-        return Auth::user() && (permission('Admin') || $this->participants->contains(Auth::id()));
+        return Auth::user() && (permission('Admin') || $this->participants->contains((int) Auth::id()));
     }
 }

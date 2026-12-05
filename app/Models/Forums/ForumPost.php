@@ -82,7 +82,7 @@ class ForumPost extends ModelWithExtraTypeInfo
         if (!$thread->isPostable()) return false;
 
         // 5a. Posts less than an hour old are always editable
-        if (Date::DiffMinutes(Date::Now(), $this->created_at) <= 60) return true;
+        if ($this->created_at && Date::DiffMinutes(Date::Now(), $this->created_at->toIso8601String()) <= 60) return true;
 
         // 5b. The last post in a thread is always editable
         if ($this->id == $thread->last_post_id) return true;

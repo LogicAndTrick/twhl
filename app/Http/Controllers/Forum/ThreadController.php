@@ -77,7 +77,7 @@ class ThreadController extends Controller
         $page = $request->integer('page', 1);
         $post_query = ForumPost::with('user')->where('thread_id', '=', $id)->whereNull('deleted_at')->orderBy('created_at');
         $count = $post_query->getQuery()->getCountForPagination();
-        if ($request->input('page') == 'last') $page = ceil($count / 50);
+        if ($request->input('page') == 'last') $page = (int) ceil($count / 50);
         $posts = $post_query->skip(($page - 1) * 50)->take(50)->get();
         foreach ($posts as $p) {
             if ($p->content_html == '' && $p->content_text != '') {

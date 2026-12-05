@@ -26,7 +26,7 @@ class ApiKeyAuthenticate
                     ->whereNull('u.deleted_at')
                     ->select('api_keys.*')
                     ->first();
-                if ($key && !!$key->user_id) {
+                if ($key && !!$key->user_id && $key->user) {
                     Auth::setUser($key->user);
                 }
             }

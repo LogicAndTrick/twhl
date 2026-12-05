@@ -60,7 +60,7 @@ use Illuminate\Support\Facades\Validator;
 /**
  * @phpstan-type HttpMethod 'get'|'post'|'put'|'delete'
  * @phpstan-type ApiParameter array{
- *     type: 'string'|'integer'|'array',
+ *     type: 'string'|'integer'|'array'|'boolean',
  *     description: string,
  *     required?: bool,
  *     enum?: list<int|string>,
@@ -1337,7 +1337,7 @@ class ApiController extends Controller
      */
     public function securityForMethod(array $desc, string $method): array
     {
-        $security = [[ 'httpBearerToken' => []]];
+        $security = [['httpBearerToken' => []]];
         if (!$this->methodRequiresAuthentication($desc, $method)) {
             // Unauthenticated access is accepted, too
             $security[] = new \stdClass();
@@ -1391,8 +1391,9 @@ class ApiController extends Controller
                     ])->setStatusCode(404);
                 }
             } else if ($method == 'get') {
+                $modelClass = $desc['object'];
                 /** @var \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model> $q */
-                $q = call_user_func($desc['object'] . '::query');
+                $q = $modelClass::query();
 
                 if (isset($desc['expand'])) {
                     $exp = explode(',', Request::input('expand'));
@@ -1416,6 +1417,7 @@ class ApiController extends Controller
                 $s = Request::input('sort_by');
                 if ($s && isset($desc['allowed_sort_columns']) && array_search($s, $desc['allowed_sort_columns']) !== false) {
                     if (!is_array($s)) $s = [$s];
+                    $s = array_filter($s, fn($x) => is_string($x));
                     $sort = array_merge($s, $sort);
                     $sort_by_specified = true;
                 }
@@ -1424,7 +1426,7 @@ class ApiController extends Controller
                 if (Request::input('sort_descending') === 'true') $sort_desc = true;
                 else if (Request::input('sort_descending') === 'false') $sort_desc = false;
 
-                $filtered = $this->filter($q, $desc['filter_columns'] ?? [], $desc['exact_match_columns'] ?? [], $sort, $sort_desc, $desc['fulltext_filtering'] ?? false, $sort_by_specified);
+                $filtered = $this->filter($q, $desc['filter_columns'] ?? [], $desc['exact_match_columns'] ?? [], array_values($sort), $sort_desc, $desc['fulltext_filtering'] ?? false, $sort_by_specified);
                 $array = $this->toArray($filtered, count($parameters) < 2 || $parameters[1] != 'paged');
                 return response()->json($array);
             }
@@ -1471,6 +1473,7 @@ class ApiController extends Controller
         $filter = Request::input('filter');
         $fulltext_match = '';
         if (!empty($filter) && $fulltext_filtering) {
+            /** @var literal-string&non-falsy-string $fulltext_match */
             $fulltext_match = 'MATCH (' . implode(',', $filter_cols) . ') AGAINST (?)';
             $fulltext_sort_dir = $sort_desc ? '' : ' desc'; // Reversed as MATCH() returns higher values for better matches
             if (!$sort_by_specified) $query = $query->orderByRaw($fulltext_match . $fulltext_sort_dir, [$filter]);
@@ -1488,7 +1491,9 @@ class ApiController extends Controller
             $sql .= " or $col like ?";
             $args[] = $filter;
         }
-        $query = $query->whereRaw("($sql)", $args);
+        /** @var literal-string $whereRawSql */
+        $whereRawSql = "($sql)";
+        $query = $query->whereRaw($whereRawSql, $args);
         if ($fulltext_filtering) $query = $query->orWhereRaw($fulltext_match, [$filter]);
         return $query;
     }
@@ -1511,7 +1516,7 @@ class ApiController extends Controller
 
         $total = $query->getQuery()->getCountForPagination();
 
-        $pages = ceil($total / $count);
+        $pages = (int) ceil($total / $count);
         if ($page == 'last' || $page > $pages) $page = $pages;
         else if ($page < 1) $page = 1;
         else $page = intval($page);
@@ -1618,7 +1623,9 @@ class ApiController extends Controller
             'content_text' => 'required|max:10000'
         ]);
 
-        $article = call_user_func($config['model'] . '::findOrFail', $id);
+        $modelClass = $config['model'];
+        /** @var \App\Models\News|\App\Models\Journal|\App\Models\Vault\VaultItem|\App\Models\Polls\Poll|\App\Models\Wiki\WikiObject $article */
+        $article = $modelClass::findOrFail($id);
         if (!permission('Admin') && $article->commentsIsLocked()) throw new \Exception();
 
         $comment = Comment::Create([
@@ -1672,7 +1679,9 @@ class ApiController extends Controller
             'content_text' => 'required|max:10000'
         ]);
 
-        $article = call_user_func($config['model'] . '::findOrFail', $id);
+        $modelClass = $config['model'];
+        /** @var \App\Models\News|\App\Models\Journal|\App\Models\Vault\VaultItem|\App\Models\Polls\Poll|\App\Models\Wiki\WikiObject $article */
+        $article = $modelClass::findOrFail($id);
         $comment->update([
             'content_text' => Request::input('content_text'),
             'content_html' => bbcode(Request::input('content_text')),
