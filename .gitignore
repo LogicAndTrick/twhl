@@ -11,8 +11,16 @@ npm-debug.log
 
 # development
 .env
+*.log
+.phpunit.result.cache
 /public/hot
+/storage/*.key
 
 # user uploads
 public/uploads/*
 !public/uploads/.htaccess
+/public/storage
+
+# operating system stuff
+.DS_Store
+Thumbs.db

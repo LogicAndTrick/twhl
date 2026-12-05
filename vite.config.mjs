@@ -46,5 +46,8 @@ export default defineConfig({
             '/fonts': 'http://twhl',
             '/images': 'http://twhl',
         },
+        watch: {
+            ignored: ['**/storage/framework/views/**'],
+        },
     },
 });
