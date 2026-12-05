@@ -15,7 +15,7 @@ use Illuminate\Support\Arr;
  * Class Routing
  * Because Laravel devs decided this useful thing isn't useful...
  * @package App\Helpers
- * 
+ *
  * @phpstan-type MethodDataParam array{index: int, name: string, optional: bool, type: string|null}
  * @phpstan-type MethodData array{
  *     name: string,
@@ -155,9 +155,10 @@ class Routing
         $methods = $reflection->getMethods(ReflectionMethod::IS_PUBLIC);
 
         $typed = count($reflection->getAttributes(TypedRouting::class)) > 0;
+        if (!$typed) throw new ErrorException("Controller class {$controller} is not using typed routing!");
 
-        /** @var \App\Http\Controllers\Controller|null */
-        $instance = $typed ? $reflection->newInstance() : null;
+        /** @var \App\Http\Controllers\Controller */
+        $instance = $reflection->newInstance();
 
         // To get the routable methods, we will simply spin through all methods on the
         // controller instance checking to see if it belongs to the given class and
@@ -168,7 +169,7 @@ class Routing
 
                 $routable[$method->name][] = $data;
 
-                if ($instance && !$instance->hasPermissionDefined($method->name)) {
+                if (!$instance->hasPermissionDefined($method->name)) {
                     throw new ErrorException("Controller method {$controller} @ {$method->name} has no permissions defined.");
                 }
 
@@ -201,7 +202,7 @@ class Routing
 
     /**
      * Get the method data for a given method.
-     * 
+     *
      * @param ReflectionClass<object> $class
      * @param ReflectionMethod $method
      * @param string $prefix
