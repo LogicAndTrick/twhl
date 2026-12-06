@@ -1,7 +1,7 @@
 @hidden(id $comp)
 @text(title $entry) = Entry Name
 
-{? $method = Request::old('__upload_method') ? Request::old('__upload_method') : ($entry && $entry->is_hosted_externally ? 'link' : 'file'); ?}
+<?php $method = Request::old('__upload_method') ? Request::old('__upload_method') : ($entry && $entry->is_hosted_externally ? 'link' : 'file'); ?>
 <div class="card mb-3 option-panel">
     <div class="card-header">
         <span>File upload method:</span>
@@ -17,7 +17,7 @@
             @file(file) = File Upload (.zip, .rar, .7z, maximum size: 16mb)
         </fieldset>
         <fieldset name="link-fields">
-            {? $location = $entry && $entry->is_hosted_externally ? $entry->file_location : ''; ?}
+            <?php $location = $entry && $entry->is_hosted_externally ? $entry->file_location : ''; ?>
             @text(link $location) = Link to File (Dropbox, Steam Workshop, etc.)
         </fieldset>
     </div>

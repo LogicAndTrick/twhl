@@ -44,7 +44,7 @@
                  data-title="{{ ($entry->title ? $entry->title : 'Unnamed entry') . ' - ' . $entry->user->name }}"
                  class="col col-sm-6 col-md-4 competition-vote-entry {{ $votes->contains($entry->id) ? 'voted' : '' }}">
                 <div class="tile">
-                    {? $shot = $entry->screenshots->first(); ?}
+                    <?php $shot = $entry->screenshots->first(); ?>
                     <a href="#" class="tile-main gallery-button">
                         @if ($shot)
                             <img src="{{ asset('uploads/competition/'.$shot->image_thumb) }}" alt="Screenshot" />

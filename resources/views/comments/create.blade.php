@@ -1,4 +1,4 @@
-{? $meta = \App\Models\Comments\CommentMeta::GetMetaFor($article_type); ?}
+<?php $meta = \App\Models\Comments\CommentMeta::GetMetaFor($article_type); ?>
 @if (isset($comment))
 @form(comment/edit)
     @hidden(id $comment)
@@ -37,7 +37,7 @@
             @endif
         @endif
     @endforeach
-    {? $text = Request::old('text') !== null ? Request::old('text') : (isset($comment) ? $comment->content_text : $text); ?}
+    <?php $text = Request::old('text') !== null ? Request::old('text') : (isset($comment) ? $comment->content_text : $text); ?>
     <div class="wikicode-input">
         @textarea(text $text) = Comment Text
     </div>

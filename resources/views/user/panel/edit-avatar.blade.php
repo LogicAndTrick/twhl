@@ -41,7 +41,7 @@
         Just click any of the avatars below to use it instantly.
     </div>
 
-    {? $sel = $user->avatar_custom ? '' : $user->avatar_file; ?}
+    <?php $sel = $user->avatar_custom ? '' : $user->avatar_file; ?>
     @foreach ($avatar_groups as $title => $avatars)
         <div class="card mt-3">
             <div class="card-header d-flex align-items-center">

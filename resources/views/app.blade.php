@@ -81,9 +81,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                {? $debug_query_total = 0; $debug_query_count = 0; ?}
+                <?php $debug_query_total = 0; $debug_query_count = 0; ?>
                 @foreach (DB::getQueryLog() as $query)
-                    {? $debug_query_total += $query['time']; $debug_query_count++; ?}
+                    <?php $debug_query_total += $query['time']; $debug_query_count++; ?>
                     <tr>
                         <td>{{ $query['query'] }}</td>
                         <td>{{ print_r($query['bindings'], true) }}</td>

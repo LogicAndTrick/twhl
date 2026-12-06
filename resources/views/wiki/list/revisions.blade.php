@@ -17,7 +17,7 @@
 
     {!! $history->render() !!}
 
-    {? $can_revert = $revision->wiki_object->canEdit(); ?}
+    <?php $can_revert = $revision->wiki_object->canEdit(); ?>
 
     <table class="table table-bordered table-striped history">
         <thead>

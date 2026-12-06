@@ -16,7 +16,7 @@
 
     <div class="message-thread">
         @foreach ($thread->messages->sortBy('created_at') as $message)
-            {? $expand = $message->id == $thread->last_message_id || array_search($message->id, $unread) !== false; ?}
+            <?php $expand = $message->id == $thread->last_message_id || array_search($message->id, $unread) !== false; ?>
             <div class="message">
                 <div class="sender-info {{ $expand ? '' : 'collapsed' }}" data-bs-toggle="collapse" data-bs-target="#message-{{ $message->id }}">
                     @avatar($message->user inline)

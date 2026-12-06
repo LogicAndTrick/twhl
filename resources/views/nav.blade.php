@@ -89,7 +89,7 @@
                             <div class="dropdown-menu dropdown-menu-end">
                                 @form(auth/login)
                                     <div class="navbar-form login-form">
-                                        {? $login_form_checked = true; ?}
+                                        <?php $login_form_checked = true; ?>
                                         @text(email placeholder=Email/username) = Email or Username
                                         @password(password) = Password
                                         @checkbox(remember $login_form_checked) = Remember Me
@@ -103,8 +103,8 @@
                         </li>
                         <li class="nav-item"><a class="nav-link" href="{{ url('/auth/register') }}">Register</a></li>
                     @else
-                        {? $unread_count = Auth::user()->unreadPrivateMessageCount(); ?}
-                        {? $notify_count = Auth::user()->unreadNotificationCount(); ?}
+                        <?php $unread_count = Auth::user()->unreadPrivateMessageCount(); ?>
+                        <?php $notify_count = Auth::user()->unreadNotificationCount(); ?>
                         <li class="nav-item dropdown {{ $unread_count + $notify_count > 0 ? 'has-notification' : '' }}">
                             <a class="nav-link dropdown-toggle nav-avatar" href="{{ act('panel', 'index') }}" data-bs-toggle="dropdown">
                                 <img src="{{ Auth::user()->getAvatarUrl('small') }}" alt="{{ Auth::user()->name }}"/>

@@ -22,7 +22,7 @@
         Once the judging is complete, contact a competition admin to publish the results.
     </div>
 
-    {? $rank_values = [0 => 'No Rank', 1 => '1st Place', 2 => '2nd Place', 3 => '3rd Place']; ?}
+    <?php $rank_values = [0 => 'No Rank', 1 => '1st Place', 2 => '2nd Place', 3 => '3rd Place']; ?>
     <div>
         @foreach ($comp->getEntriesForJudging() as $entry)
             <div class="slot" data-id="{{ $entry->id }}" data-title="{{ ($entry->title ? $entry->title : 'Unnamed entry') . ' - ' . $entry->user->name }}">
@@ -47,7 +47,7 @@
                     </div>
                 </div>
 
-                {? $shot = $entry->screenshots->first(); ?}
+                <?php $shot = $entry->screenshots->first(); ?>
 
                 <div class="slot-main d-flex flex-column flex-md-row">
 
@@ -76,7 +76,7 @@
 
                         <hr/>
 
-                        {? $result = $comp->results->where('entry_id', $entry->id)->first(); ?}
+                        <?php $result = $comp->results->where('entry_id', $entry->id)->first(); ?>
                         <div>
                             @form(competition-judging/edit)
                                 @hidden(id $entry)

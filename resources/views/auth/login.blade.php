@@ -10,7 +10,7 @@
     <div class="row">
         <div class="col-xl-4 offset-xl-4 col-md-6 offset-md-3">
             @form(auth/login)
-                {? $login_form_checked = true; ?}
+                <?php $login_form_checked = true; ?>
                 @text(email) = Email or Username
                 @password(password) = Password
                 @checkbox(remember $login_form_checked) = Remember Me

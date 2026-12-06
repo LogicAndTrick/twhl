@@ -52,7 +52,7 @@
                     <div class="dropdown-menu dropdown-menu-end">
                         @form(auth/login)
                             <div class="navbar-form login-form">
-                                {? $login_form_checked = true; ?}
+                                <?php $login_form_checked = true; ?>
                                 <input type="text" class="form-control mb-2" name="email" placeholder="Email or username">
                                 <input type="password" class="form-control mb-1" name="password" placeholder="Password">
                                 @checkbox(remember $login_form_checked) = Remember Me
@@ -66,8 +66,8 @@
                     </div>
                 </li>
             @else
-                {? $unread_count = Auth::user()->unreadPrivateMessageCount(); ?}
-                {? $notify_count = Auth::user()->unreadNotificationCount(); ?}
+                <?php $unread_count = Auth::user()->unreadPrivateMessageCount(); ?>
+                <?php $notify_count = Auth::user()->unreadNotificationCount(); ?>
                 <li class="nav-item dropdown {{ $unread_count + $notify_count > 0 ? 'has-notification' : '' }}">
                     <a class="nav-link dropdown-toggle nav-avatar" href="{{ act('panel', 'index') }}" data-bs-toggle="dropdown">
                         <img src="{{ Auth::user()->getAvatarUrl('inline') }}" alt="{{ Auth::user()->name }}"/>

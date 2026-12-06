@@ -18,7 +18,7 @@
 
     <div class="post-listing">
         @foreach ($posts as $post)
-            {? $thread = $post->thread; ?}
+            <?php $thread = $post->thread; ?>
             <div class="slot post" id="post-{{ $post->id }}">
                 @if ($thread != null)
                     <div class="slot-heading">

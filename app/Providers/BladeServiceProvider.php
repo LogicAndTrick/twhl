@@ -32,11 +32,6 @@ class BladeServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // {? code ?}
-        Blade::extend(function ($view, $compiler) {
-            return preg_replace('/\{\?(.*?)\?\}/is', '<?php $1 ?>', $view);
-        });
-
         // @avatar(user type show_name show_title show_border)
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('avatar');

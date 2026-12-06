@@ -1,5 +1,5 @@
 <a id="comments"></a>
-{? $cc = $comments->count(); ?}
+<?php $cc = $comments->count(); ?>
 <div class="d-flex align-items-center">
     <h2 class="me-auto">{{ $cc == 0 ? '' : $cc }} Comment{{ $cc == 1 ? '' : 's' }}</h2>
     @if (Auth::check())

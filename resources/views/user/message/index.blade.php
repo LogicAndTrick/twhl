@@ -34,7 +34,7 @@
         </thead>
         <tbody>
             @foreach ($threads as $thread)
-                {? $is_unread = array_search($thread->id, $unread) !== false; ?}
+                <?php $is_unread = array_search($thread->id, $unread) !== false; ?>
                 <tr class="{{ $is_unread ? 'unread' : '' }}">
                     <td>
                         @if ($is_unread)

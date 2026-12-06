@@ -24,7 +24,7 @@
         <li class="active">View competition</li>
     </ol>
 
-    {?
+    <?php
         $open_time = $comp->getOpenTime();
         $close_time = $comp->getCloseTime();
         $vote_open_time = $comp->getVotingOpenTime();
@@ -32,7 +32,7 @@
         $actual_closed = $vote_close_time == null ? $close_time : $vote_close_time;
         $days_since_close = $actual_closed->diffInDays();
         $collapse = $comp->isClosed() && $days_since_close <= 30;
-    ?}
+    ?>
 
     @if ($collapse)
         <p class="text-center">

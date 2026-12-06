@@ -11,7 +11,7 @@
 
     @form(competition-admin/create upload=true)
         @text(name:competition_name) = Competition Name
-        {? $status = \App\Models\Competitions\CompetitionStatus::DRAFT; ?}
+        <?php $status = \App\Models\Competitions\CompetitionStatus::DRAFT; ?>
         @autocomplete(status_id api/competition-statuses $status) = Initial Status
         @autocomplete(type_id api/competition-types) = Competition Type
         @autocomplete(judge_type_id api/competition-judge-types) = Judging Method

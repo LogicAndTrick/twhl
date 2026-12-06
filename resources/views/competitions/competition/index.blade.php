@@ -32,7 +32,7 @@
                             <div class="competition-winners">
                                 <h5>Winners</h5>
                                 @foreach ($comp->getEntriesForWinners() as $entry)
-                                    {? $result = $comp->results->where('entry_id', $entry->id)->first(); ?}
+                                    <?php $result = $comp->results->where('entry_id', $entry->id)->first(); ?>
                                     @avatar($entry->user small show_border=true show_name=false)
                                 @endforeach
                             </div>

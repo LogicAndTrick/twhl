@@ -4,7 +4,7 @@
     @if ($comp->isJudged() && $comp->judges->count() > 0)
         <small>
             Judged By:
-            {? $i = 0; ?}
+            <?php $i = 0; ?>
             @foreach ($comp->judges as $judge)
                 {!! $i++ == 0 ? '' : ' &bull; ' !!}
                 @avatar($judge inline)
@@ -18,17 +18,17 @@
         <div class="bbcode">{!! $comp->results_intro_html !!}</div>
     @endif
     <div>
-        {? $prev_rank = -1; ?}
+        <?php $prev_rank = -1; ?>
         @foreach ($comp->getEntriesForResults() as $entry)
-            {? $result = $comp->results->where('entry_id', $entry->id)->first(); ?}
+            <?php $result = $comp->results->where('entry_id', $entry->id)->first(); ?>
             @if ($prev_rank != 0 && $result->rank == 0)
                 </div>
                 <h1>Other Entries</h1>
                 <div>
             @endif
-            {? $shot = $entry->screenshots->first(); ?}
-            {? $prev_rank = $result->rank; ?}
-            {? $result = $comp->results->where('entry_id', $entry->id)->first(); ?}
+            <?php $shot = $entry->screenshots->first(); ?>
+            <?php $prev_rank = $result->rank; ?>
+            <?php $result = $comp->results->where('entry_id', $entry->id)->first(); ?>
             <div class="slot rank-{{ $result->rank }}" data-id="{{ $entry->id }}" data-title="{{ ($entry->title ? $entry->title : 'Unnamed entry') . ' - ' . $entry->user->name }}">
                 <div class="slot-heading">
                     <div class="slot-end mt-2 hidden-xs-down">

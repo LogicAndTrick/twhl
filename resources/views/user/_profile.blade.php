@@ -4,7 +4,7 @@
         <a href="{{ act('message', 'send', $user->id) }}" class="btn btn-xs btn-info"><span class="fas fa-envelope"></span> Send Message</a>
         <hr title="Stats"/>
         <dl class="row">
-            {? $age = $user->created_at->diffInDays(); if ($age == 0) $age = 1; ?}
+            <?php $age = $user->created_at->diffInDays(); if ($age == 0) $age = 1; ?>
             <dt class="text-end col-5 col-md-6 col-lg-5">Logins</dt>
             <dd class="text-start col-7 col-md-6 col-lg-7">{{ $user->stat_logins }} <br class="hidden-sm-down hidden-lg-up"/>({{ round($user->stat_logins / $age, 2) }} per day)</dd>
             <dt class="text-end col-5 col-md-6 col-lg-5">Profile Hits</dt>
@@ -80,7 +80,7 @@
                 <dt>Timezone</dt><dd>UTC{{ ($user->timezone >= 0 ? '+' : '') }}{{ $user->timezone }}</dd>
                 <dt>Last Page</dt><dd>{{ $user->last_access_page }}</dd>
                 <dt>Last IP</dt><dd>{{ $user->last_access_ip }}</dd>
-                {? $history = $user->getPreviousAliases(); ?}
+                <?php $history = $user->getPreviousAliases(); ?>
                 @if (count($history) > 0)
                     <dt>Previous Names</dt><dd>{{ implode(', ', $history) }}</dd>
                 @endif

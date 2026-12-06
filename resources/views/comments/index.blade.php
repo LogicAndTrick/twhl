@@ -10,7 +10,7 @@
 
     <div class="comment-list">
         @foreach ($comments as $comment)
-            {? $article = $articles->get($comment->article_type . $comment->article_id); ?}
+            <?php $article = $articles->get($comment->article_type . $comment->article_id); ?>
             <div class="slot" id="comment-{{ $comment->id }}">
                 @if ($article != null)
                     <div class="slot-heading">

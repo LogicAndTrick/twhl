@@ -1,4 +1,4 @@
-{? $shot = $entry->screenshots->first(); ?}
+<?php $shot = $entry->screenshots->first(); ?>
 <div class="slot" data-id="{{ $entry->id }}" data-title="{{ ($entry->title ? $entry->title : 'Unnamed entry') . ' - ' . $entry->user->name }}">
     <div class="slot-heading">
         <div class="slot-avatar">

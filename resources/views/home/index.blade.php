@@ -49,9 +49,9 @@
                 @endif
                 <div class="slot">
                     @if (Auth::check())
-                        {? $unread_count = Auth::user()->unreadPrivateMessageCount(); ?}
-                        {? $notify_count = Auth::user()->unreadNotificationCount(); ?}
-                        {? $user = Auth::user(); ?}
+                        <?php $unread_count = Auth::user()->unreadPrivateMessageCount(); ?>
+                        <?php $notify_count = Auth::user()->unreadNotificationCount(); ?>
+                        <?php $user = Auth::user(); ?>
                         <div class="user slot-heading">
                             <div>
                                 @avatar($user small show_name=false show_border=true)
@@ -91,7 +91,7 @@
                     @endif
 
                     <h3 class="pl-4 mb-0">What's New</h3>
-                    {? $data = header_data() ?}
+                    <?php $data = header_data() ?>
                     <ul class="pl-4">
                         @if (Auth::check())
                             <li style="list-style-type: none; margin-left: -1rem;">
@@ -100,7 +100,7 @@
                             </li>
                         @endif
                         @if ($data['competition'])
-                            {? $comp = $data['competition'] ?}
+                            <?php $comp = $data['competition'] ?>
                             @if ($comp->isVotingOpen())
                                 <li>Vote for a winner in the <a href="{{ act('competition', 'vote', $comp->id) }}">{{ $comp->name }}</a> competition!</li>
                             @elseif ($comp->isOpen())
@@ -114,7 +114,7 @@
                             @endif
                         @endif
                         @if ($data['user'])
-                            {? $user = $data['user'] ?}
+                            <?php $user = $data['user'] ?>
                             <li>Say hello to <a href="{{ act('user', 'view', $user->id) }}">{{ $user->name }}</a>, our newest member!</li>
                         @endif
                     </ul>
