@@ -98,7 +98,7 @@
                     </span>
                     <span class="tile-title">{{ $item->vault_category->adjective }} {{ strtolower($item->vault_type->name) }} by <x-avatar :user="$item->user" type="inline" :link="false" /></span>
                     <span class="tile-subtitle">
-                        @date($item->created_at) &bull;
+                        <x-date :date="$item->created_at" /> &bull;
                         <span class="stars">
                             @if ($item->flag_ratings && $item->stat_ratings > 0)
                                 @foreach ($item->getRatingStars() as $star)

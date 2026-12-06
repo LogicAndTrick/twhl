@@ -66,11 +66,11 @@
                         </div>
 
                         <dl class="dl-horizontal dl-half">
-                            <dt>Open Date</dt><dd>@date($open_time)</dd>
-                            <dt>Close Date</dt><dd>@date($close_time)</dd>
+                            <dt>Open Date</dt><dd><x-date :date="$open_time" /></dd>
+                            <dt>Close Date</dt><dd><x-date :date="$close_time" /></dd>
                             @if ($comp->isVoted())
-                            <dt>Voting Open Date</dt><dd>@date($vote_open_time)</dd>
-                            <dt>Voting Close Date</dt><dd>@date($vote_close_time)</dd>
+                            <dt>Voting Open Date</dt><dd><x-date :date="$vote_open_time" /></dd>
+                            <dt>Voting Close Date</dt><dd><x-date :date="$vote_close_time" /></dd>
                             @endif
                             <dt>Type</dt><dd>{{ $comp->type->name }}</dd>
                             <dt>Allowed Engines</dt><dd>{{ implode(', ', $comp->engines->map(function($x) { return $x->name; })->toArray() ) }}</dd>

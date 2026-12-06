@@ -22,7 +22,7 @@
     <div class="slot">
         <div class="slot-heading">
             <div class="slot-subtitle">
-                Posted @date($poll->created_at) &bull; {{ $poll->isOpen() ? 'Voting now!' : 'Voting closed' }}
+                Posted <x-date :date="$poll->created_at" /> &bull; {{ $poll->isOpen() ? 'Voting now!' : 'Voting closed' }}
             </div>
         </div>
         <div class="slot-row">

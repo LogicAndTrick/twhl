@@ -25,7 +25,7 @@
                         @endif
                     </div>
                     <div class="slot-subtitle">
-                        Posted @date($poll->created_at) &bull;
+                        Posted <x-date :date="$poll->created_at" /> &bull;
                         {{ $poll->isOpen() ? 'Voting now!' : 'Voting closed' }} &bull;
                         <a href="{{ act('poll', 'view', $poll->id) }}">
                             <span class="fas fa-comment"></span>

@@ -41,7 +41,7 @@
                     </div>
                     <div class="slot-subtitle">
                         <x-avatar :user="$journal->user" type="text" /> &bull;
-                        @date($journal->created_at) &bull;
+                        <x-date :date="$journal->created_at" /> &bull;
                         <a href="{{ act('journal', 'view', $journal->id) }}">
                             <span class="fas fa-comment"></span>
                             {{ $journal->stat_comments }} comment{{$journal->stat_comments==1?'':'s'}}

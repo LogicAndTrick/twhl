@@ -36,7 +36,7 @@
                         {{ $notify->type_description }}
                     </td>
                     <td><a href="{{ $notify->link }}">{{ $notify->title && strlen($notify->title) > 0 ? $notify->title : '[No title]' }}</a></td>
-                    <td class="col-30p">@date($notify->created_at)</td>
+                    <td class="col-30p"><x-date :date="$notify->created_at" /></td>
                 </tr>
             @endforeach
         </tbody>

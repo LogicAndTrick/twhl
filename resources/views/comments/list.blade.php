@@ -45,7 +45,7 @@
                     @endif
                 </div>
                 <div class="slot-subtitle">
-                    Commented @date($comment->created_at)
+                    Commented <x-date :date="$comment->created_at" />
                     <a class="float-end hidden-xs-down" href="#comment-{{ $comment->id }}">Comment #{{ $comment->id }}</a>
                 </div>
             </div>

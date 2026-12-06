@@ -46,7 +46,7 @@
                             </span>
                             <span class="tile-title">By <x-avatar :user="$item->user" type="inline" :link="false" /></span>
                             <span class="tile-subtitle">
-                                @date($item->created_at) &bull;
+                                <x-date :date="$item->created_at" /> &bull;
                                 <span class="stars">
                                     @if ($item->flag_ratings && $item->stat_ratings > 0)
                                         @foreach ($item->getRatingStars() as $star)
@@ -90,7 +90,7 @@
                             </div>
                             <div class="slip-subtitle">
                                 <x-avatar :user="$journal->user" type="text" :link="false" /> &bull;
-                                @date($journal->created_at)
+                                <x-date :date="$journal->created_at" />
                             </div>
                             <div class="bbcode {{$journal->user->getClasses()}}">
                                 {!! bbcode_excerpt($journal->content_text, 200, 'inline') !!}

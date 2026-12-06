@@ -45,7 +45,7 @@
                             </a>
                         </span>
                         <a class="thread-title" href="{{ act('thread', 'view', $thread->id) }}">{{ $thread->title }}</a><br/>
-                        <x-avatar :user="$thread->user" type="text" />, @date($thread->created_at)
+                        <x-avatar :user="$thread->user" type="text" />, <x-date :date="$thread->created_at" />
                         <div class="hidden-lg-up">
                             In <a href="{{ act('forum', 'view', $thread->forum->slug) }}">{{ $thread->forum->name }}</a>
                         </div>

@@ -41,7 +41,7 @@
                 by <x-avatar :user="$item->user" type="text" />
             </div>
             <div class="slot-subtitle">
-                Posted @date($item->created_at) &bull;
+                Posted <x-date :date="$item->created_at" /> &bull;
                 {{ $item->vault_category->name }} &bull;
                 {{ $item->game->name }}
             </div>
@@ -97,8 +97,8 @@
                         </div>
                         <div class="col-12 col-md-4 col-xl-12">
                             <dl class="dl-horizontal dl-wide dl-unresponsive">
-                                <dt>Created</dt><dd>@date($item->created_at)</dd>
-                                <dt>Updated</dt><dd>@date($item->updated_at)</dd>
+                                <dt>Created</dt><dd><x-date :date="$item->created_at" /></dd>
+                                <dt>Updated</dt><dd><x-date :date="$item->updated_at" /></dd>
                                 <dt>Views</dt><dd>{{ $item->stat_views }}</dd>
                                 <dt>Downloads</dt><dd>{{ $item->stat_downloads }}</dd>
                                 <dt>Comments</dt><dd>{{ $item->stat_comments }}</dd>

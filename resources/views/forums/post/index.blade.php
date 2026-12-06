@@ -43,7 +43,7 @@
                             </div>
                         </div>
                         <div class="slot-subtitle">
-                            Posted @date($post->created_at)
+                            Posted <x-date :date="$post->created_at" />
                             <br class="hidden-md-up" />
                             in <a href="{{ act('thread', 'view', $post->thread_id) }}">{{ $post->thread->title }}</a>
                             @auth

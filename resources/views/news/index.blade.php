@@ -28,7 +28,7 @@
                     </div>
                     <div class="slot-subtitle">
                         <x-avatar :user="$news->user" type="text" /> &bull;
-                        @date($news->created_at) &bull;
+                        <x-date :date="$news->created_at" /> &bull;
                         <a href="{{ act('news', 'view', $news->id) }}">
                             <span class="fas fa-comment"></span>
                             {{ $news->stat_comments }} comment{{$news->stat_comments==1?'':'s'}}

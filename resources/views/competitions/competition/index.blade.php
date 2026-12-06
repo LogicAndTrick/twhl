@@ -38,7 +38,7 @@
                             </div>
                         @else
                             <?php $close_time = $comp->getCloseTime(); ?>
-                            {{ $comp->isActive() ? 'Closes' : 'Closed' }} @date($close_time) ({{ $close_time->format('jS F Y') }})
+                            {{ $comp->isActive() ? 'Closes' : 'Closed' }} <x-date :date="$close_time" /> ({{ $close_time->format('jS F Y') }})
                         @endif
                     </div>
                     <div class="col-xl-8 col-lg-7 order-1 brief-column">

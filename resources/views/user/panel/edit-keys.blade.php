@@ -27,7 +27,7 @@
                     <em>Context: {{ $key->app }}</em>
                 </td>
                 <td>
-                    @date($key->created_at)<br>
+                    <x-date :date="$key->created_at" /><br>
                     from {{ $key->ip }}
                 </td>
                 <td>

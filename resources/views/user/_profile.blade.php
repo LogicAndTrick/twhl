@@ -32,8 +32,8 @@
             @if ($user->info_pronouns)
                 <dt>Preferred Pronouns</dt><dd>{{ $user->info_pronouns }}</dd>
             @endif
-            <dt>Joined</dt><dd>{{ $user->created_at->format('jS F Y') }} (@date($user->created_at))</dd>
-            <dt>Last Visited</dt><dd>@date($user->last_access_time)</dd>
+            <dt>Joined</dt><dd>{{ $user->created_at->format('jS F Y') }} (<x-date :date="$user->created_at" />)</dd>
+            <dt>Last Visited</dt><dd><x-date :date="$user->last_access_time" /></dd>
             @if ($user->show_email || permission('Admin') || (Auth::user() && Auth::id() == $user->id))
                 <dt>Email</dt>
                 <dd>

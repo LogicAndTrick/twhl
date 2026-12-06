@@ -20,7 +20,7 @@
             <div class="message">
                 <div class="sender-info {{ $expand ? '' : 'collapsed' }}" data-bs-toggle="collapse" data-bs-target="#message-{{ $message->id }}">
                     <x-avatar :user="$message->user" type="inline" />
-                    @date($message->created_at)
+                    <x-date :date="$message->created_at" />
                     <span class="collapsed-only"></span>
                 </div>
                 <div class="message-content collapse {{ $expand ? 'show' : '' }}" id="message-{{ $message->id }}">

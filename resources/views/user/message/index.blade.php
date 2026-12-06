@@ -43,7 +43,7 @@
                         <a href="{{ act('message', 'view', $thread->id) }}">{{ $thread->subject }}</a>
                     </td>
                     <td>
-                        @date($thread->last_message->created_at) by
+                        <x-date :date="$thread->last_message->created_at" /> by
                         <x-avatar :user="$thread->last_message->user" type="inline" />
                     </td>
                     <td class="col-mod">

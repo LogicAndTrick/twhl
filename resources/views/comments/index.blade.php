@@ -36,7 +36,7 @@
                             @endif
                         </div>
                         <div class="slot-subtitle">
-                            Commented @date($comment->created_at)
+                            Commented <x-date :date="$comment->created_at" />
                             in <strong>{{ $comment->getArticleTypeDescription() }}</strong>: <a href="{{ $comment->getArticleUrl() }}">{{ $comment->getArticleTitle($article) }}</a>
                             <span class="float-end hidden-xs-down">Comment #{{ $comment->id }}</span>
                         </div>

@@ -29,7 +29,7 @@
                 <x-avatar :user="$news->user" type="text" />
             </div>
             <div class="slot-subtitle">
-                Posted @date($news->created_at)
+                Posted <x-date :date="$news->created_at" />
             </div>
         </div>
         <div class="slot-row">

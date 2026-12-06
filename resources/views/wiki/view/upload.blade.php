@@ -12,7 +12,7 @@
         @elseif ($revision->wiki_object->isProtected())
             <span class="fas fa-lock faded" title="This page is protected."></span>
         @endif
-        Last edited @date($revision->created_at)
+        Last edited <x-date :date="$revision->created_at" />
     </small>
 </h1>
 

@@ -27,7 +27,7 @@
                 <x-avatar :user="$journal->user" type="text" />
             </div>
             <div class="slot-subtitle">
-                Posted @date($journal->created_at)
+                Posted <x-date :date="$journal->created_at" />
             </div>
         </div>
         <div class="slot-row">

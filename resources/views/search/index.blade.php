@@ -71,7 +71,7 @@
                                     <a href="{{ act('wiki', 'page', $wiki->slug) }}">{{ $wiki->getNiceTitle() }}</a>
                                 </td>
                                 <td class="hidden-sm-down">
-                                    @date($wiki->created_at)
+                                    <x-date :date="$wiki->created_at" />
                                     by <x-avatar :user="$wiki->user" type="inline" />
                                 </td>
                                 <td class="hidden-md-down">
@@ -106,7 +106,7 @@
                             <tr>
                                 <td><a href="{{ act('thread', 'view', $thread->id) }}">{{ $thread->title }}</a></td>
                                 <td class="hidden-sm-down"><a href="{{ act('forum', 'view', $thread->forum->slug) }}">{{ $thread->forum->name }}</a></td>
-                                <td class="hidden-sm-down">@date($thread->created_at)</td>
+                                <td class="hidden-sm-down"><x-date :date="$thread->created_at" /></td>
                                 <td class="hidden-md-down">
                                     @if ($thread->last_post)
                                         <a href="{{ act('thread', 'view', $thread->id) }}?page=last#post-{{ $thread->last_post->id }}">{{ $thread->last_post->created_at->diffForHumans() }}</a>
@@ -144,7 +144,7 @@
                                     in <a href="{{ act('forum', 'view', $post->thread->forum->id) }}">{{ $post->forum->name }}</a>
                                 </td>
                                 <td class="hidden-sm-down">
-                                    @date($post->created_at)<br/>
+                                    <x-date :date="$post->created_at" /><br/>
                                     by <x-avatar :user="$post->user" type="inline" />
                                 </td>
                                 <td class="hidden-md-down">
@@ -185,7 +185,7 @@
                                 <td class="hidden-sm-down">{{ $vault->vault_category->name }}</td>
                                 <td class="hidden-sm-down">{{ $vault->vault_type->name }}</td>
                                 <td class="hidden-sm-down">
-                                    @date($vault->created_at)
+                                    <x-date :date="$vault->created_at" />
                                     by <x-avatar :user="$vault->user" type="inline" />
                                 </td>
                                 <td class="hidden-md-down">

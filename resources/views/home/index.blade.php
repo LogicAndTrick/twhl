@@ -22,7 +22,7 @@
                             </div>
                             <div class="slot-subtitle">
                                 <x-avatar :user="$news->user" type="text" /> &bull;
-                                @date($news->created_at) &bull;
+                                <x-date :date="$news->created_at" /> &bull;
                                 <a href="{{ act('news', 'view', $news->id) }}">
                                     <span class="fas fa-comment"></span>
                                     {{ $news->stat_comments }} comment{{$news->stat_comments==1?'':'s'}}
@@ -172,7 +172,7 @@
                                     @elseif ($comp->isVoting() || $comp->isJudging())
                                         Results coming soon!
                                     @else
-                                        {{ $comp->isActive() ? 'Closes' : 'Closed' }} @date($comp->close_date) ({{ $comp->close_date->format('jS F Y') }})
+                                        {{ $comp->isActive() ? 'Closes' : 'Closed' }} <x-date :date="$comp->close_date" /> ({{ $comp->close_date->format('jS F Y') }})
                                     @endif
                                 </div>
                             </div>
@@ -223,7 +223,7 @@
                             </div>
                             <div class="slot-subtitle">
                                 <x-avatar :user="$thread->last_post->user" type="text" /> &bull;
-                                @date($thread->last_post->updated_at) &bull;
+                                <x-date :date="$thread->last_post->updated_at" /> &bull;
                                 <a href="{{ act('thread', 'view', $thread->id) }}?page=last">
                                     <span class="fas fa-reply"></span>
                                     {{ $thread->stat_posts-1 }} repl{{$thread->stat_posts-1==1?'y':'ies'}}
@@ -249,7 +249,7 @@
                                 <a href="{{ act('poll', 'view', $poll->id) }}">{{ $poll->title }}</a>
                             </div>
                             <div class="slot-subtitle">
-                                Posted @date($poll->created_at) &bull;
+                                Posted <x-date :date="$poll->created_at" /> &bull;
                                 {{ $poll->isOpen() ? 'Voting now!' : 'Voting closed' }} &bull;
                                 <a href="{{ act('poll', 'view', $poll->id) }}">
                                     <span class="fas fa-comment"></span>
@@ -291,7 +291,7 @@
                             </span>
                             <span class="slip-subtitle">
                                 <x-avatar :user="$journal->user" type="text" :link="false" /> &bull;
-                                <span class="hidden-md-only">@date($journal->created_at) &bull;</span>
+                                <span class="hidden-md-only"><x-date :date="$journal->created_at" /> &bull;</span>
                                 <span class="fas fa-comment"></span> {{ $journal->stat_comments }}
                             </span>
                         </span>

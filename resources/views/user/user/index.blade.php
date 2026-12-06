@@ -18,7 +18,7 @@
                     </div>
                     <div>
                         <x-avatar :user="$user" type="text" /><br/>
-                        Joined: @date($user->created_at)
+                        Joined: <x-date :date="$user->created_at" />
                         @if (permission('Admin'))
                             <br/>
                             <em>{{ $user->last_access_ip }}</em>

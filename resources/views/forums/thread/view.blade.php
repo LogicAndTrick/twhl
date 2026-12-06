@@ -9,7 +9,7 @@
 
     <h1 class="d-flex align-items-center">
         <span class="me-auto">{{ $thread->title }}</span>
-        <small class="hidden-sm-down">Created @date($thread->created_at) by <x-avatar :user="$thread->user" type="inline" /></small>
+        <small class="hidden-sm-down">Created <x-date :date="$thread->created_at" /> by <x-avatar :user="$thread->user" type="inline" /></small>
         @if (permission('ForumAdmin'))
             @if ($thread->deleted_at)
                 <a href="{{ act('thread', 'restore', $thread->id) }}" class="btn btn-xs btn-outline-info"><span class="fas fa-arrow-rotate-right"></span></a>
@@ -43,7 +43,7 @@
 
     {!! $posts->render() !!}
 
-    <p class="hidden-md-up">Created @date($thread->created_at) by <x-avatar :user="$thread->user" type="inline" /></p>
+    <p class="hidden-md-up">Created <x-date :date="$thread->created_at" /> by <x-avatar :user="$thread->user" type="inline" /></p>
 
     <div class="post-listing">
         @foreach ($posts as $post)
@@ -70,7 +70,7 @@
                         </div>
                     </div>
                     <div class="slot-subtitle">
-                        Posted @date($post->created_at)
+                        Posted <x-date :date="$post->created_at" />
                         @auth
                             <a class="float-end" href="{{ act('thread', 'locate-post', $post->id) }}">Post #{{ $post->id }}</a>
                         @endauth
