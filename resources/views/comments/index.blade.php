@@ -31,7 +31,7 @@
                             @if($comment->isDeletable())
                                 <a href="{{ act('comment', 'delete', $comment->id) }}" class="btn btn-danger btn-xs"><span class="fas fa-xmark"></span> <span class="hidden-xs">Delete</span></a>
                             @endif
-                            @if($comment->isEditable($comments))
+                            @if($comment->isEditable($comments->getCollection()))
                                 <a href="{{ act('comment', 'edit', $comment->id) }}" class="btn btn-primary btn-xs"><span class="fas fa-pencil"></span> <span class="hidden-xs">Edit</span></a>
                             @endif
                         </div>
