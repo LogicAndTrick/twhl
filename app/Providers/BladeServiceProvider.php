@@ -32,6 +32,10 @@ class BladeServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // block directive to capture output and remove all whitespace between tags
+        Blade::directive('collapsewhitespace', fn () => '<?php ob_start(); ?>');
+        Blade::directive('endcollapsewhitespace', fn () => "<?php echo preg_replace('/>\\s+</', '><', trim(ob_get_clean())); ?>");
+
         // @date(date)
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('date');
