@@ -32,32 +32,6 @@ class BladeServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // @avatar(user type show_name show_title show_border)
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('avatar');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['user', 'type'], ['show_image' => 'true', 'show_name' => 'true', 'show_title' => 'true', 'show_border' => 'false', 'link' => 'true', 'classes' => '']);
-                $user = $parameters['user'];
-                $class = $parameters['type'];
-                $border = $parameters['show_border'] == 'true' ? 'border' : '';
-                $img = $class != 'text' && $parameters['show_image'] == 'true';
-                $name = $parameters['show_name'] == 'true';
-                $title = $class == 'full' && $parameters['show_title'] == 'true';
-                $link = $parameters['link'] == 'true';
-                $extra_classes = $parameters['classes'];
-                return "{$matches[1]}<span class=\"avatar $class $border $extra_classes\" title=\"<?php echo e({$user}->name); ?>\" " .
-                    "data-user-id=\"<?php echo e({$user}->id); ?>\" " .
-                    "data-avatar-file=\"<?php echo e({$user}->avatar_file); ?>\" " .
-                    "data-avatar-custom=\"<?php echo e({$user}->avatar_custom); ?>\">" .
-                    ($link ? "\n<a href=\"<?php echo e(act('user', 'view', {$user}->id)); ?>\">" : '') .
-                    ($img ? "\n<img src=\"<?php echo e({$user}->getAvatarUrl('$class')); ?>\" alt=\"<?php echo e({$user}->name); ?>\"/>" : '') .
-                    ($name ? "\n<span class=\"name\"><?php echo e({$user}->name); ?></span>" : "") .
-                    ($link ? "</a>" : '') .
-                    ($title ? "<?php if ({$user}->title_custom) { ?><span class=\"title\"><?php echo e({$user}->title_text); ?></span><?php } ?>" : "") .
-                    "</span>";
-            }, $view);
-        });
-
         // @date(date)
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('date');

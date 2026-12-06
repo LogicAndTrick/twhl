@@ -2,7 +2,7 @@
 @extends('app')
 
 @section('content')
-    <h1>Delete user: @avatar($user inline)</h1>
+    <h1>Delete user: <x-avatar :user="$user" type="inline" /></h1>
 
     <ol class="breadcrumb">
         <li><a href="{{ act('panel', 'index', $user->id) }}">Control Panel</a></li>
@@ -28,7 +28,7 @@
         </p>
     </div>
 
-    <h2>Please confirm the deletion of @avatar($user inline)</h2>
+    <h2>Please confirm the deletion of <x-avatar :user="$user" type="inline" /></h2>
     @form(panel/remove)
         @hidden(id $user)
         @checkbox(sure) = I want to delete this user, which will delete all their data.

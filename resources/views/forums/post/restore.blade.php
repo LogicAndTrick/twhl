@@ -2,7 +2,7 @@
 @extends('app')
 
 @section('content')
-    <h1>Restore post by @avatar($post->user inline)</h1>
+    <h1>Restore post by <x-avatar :user="$post->user" type="inline" /></h1>
 
     <ol class="breadcrumb">
         <li><a href="{{ act('forum', 'index') }}">Forums</a></li>

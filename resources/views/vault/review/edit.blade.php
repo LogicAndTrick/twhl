@@ -2,7 +2,7 @@
 @extends('app')
 
 @section('content')
-    <h1>Edit vault item review by @avatar($review->user inline)</h1>
+    <h1>Edit vault item review by <x-avatar :user="$review->user" type="inline" /></h1>
 
     <ol class="breadcrumb">
         <li><a href="{{ act('vault', 'index') }}">Vault</a></li>

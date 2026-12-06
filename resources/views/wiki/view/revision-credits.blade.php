@@ -6,7 +6,7 @@
                 @if ($cred->type == \App\Models\Wiki\WikiRevisionCredit::CREDIT)
                     <span class="fas fa-pencil"></span>
                     @if ($cred->user_id)
-                        @avatar($cred->user inline)
+                        <x-avatar :user="$cred->user" type="inline" />
                     @elseif ($cred->url)
                         <a href="{{$cred->url}}">{{$cred->name}}</a>
                     @else

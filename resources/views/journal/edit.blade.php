@@ -2,7 +2,7 @@
 @extends('app')
 
 @section('content')
-    <h1>Edit journal: {{ $journal->getTitle() }} by @avatar($journal->user inline)</h1>
+    <h1>Edit journal: {{ $journal->getTitle() }} by <x-avatar :user="$journal->user" type="inline" /></h1>
 
     <ol class="breadcrumb">
         <li><a href="{{ act('journal', 'index') }}">Journals</a></li>

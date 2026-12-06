@@ -2,7 +2,7 @@
 @extends('app')
 
 @section('content')
-    <h1>Obliterate user: @avatar($user inline)</h1>
+    <h1>Obliterate user: <x-avatar :user="$user" type="inline" /></h1>
 
     <ol class="breadcrumb">
         <li><a href="{{ act('panel', 'index', $user->id) }}">Control Panel</a></li>
@@ -22,7 +22,7 @@
         </p>
     </div>
 
-    <h2>Please confirm the obliteration of @avatar($user inline)</h2>
+    <h2>Please confirm the obliteration of <x-avatar :user="$user" type="inline" /></h2>
     @form(panel/obliterate)
         @hidden(id $user)
         @checkbox(sure) = I want to obliterate this user, which will delete all their data and ban them.

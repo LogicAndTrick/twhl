@@ -19,7 +19,7 @@
             <?php $expand = $message->id == $thread->last_message_id || array_search($message->id, $unread) !== false; ?>
             <div class="message">
                 <div class="sender-info {{ $expand ? '' : 'collapsed' }}" data-bs-toggle="collapse" data-bs-target="#message-{{ $message->id }}">
-                    @avatar($message->user inline)
+                    <x-avatar :user="$message->user" type="inline" />
                     @date($message->created_at)
                     <span class="collapsed-only"></span>
                 </div>
@@ -43,7 +43,7 @@
     <ul class="inline-bullet message-thread-participants">
         <li>Thread participants</li>
         @foreach ($thread->participants as $p)
-            <li>@avatar($p inline)</li>
+            <li><x-avatar :user="$p" type="inline" /></li>
         @endforeach
     </ul>
     @form(message/send)

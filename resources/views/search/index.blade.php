@@ -72,7 +72,7 @@
                                 </td>
                                 <td class="hidden-sm-down">
                                     @date($wiki->created_at)
-                                    by @avatar($wiki->user inline)
+                                    by <x-avatar :user="$wiki->user" type="inline" />
                                 </td>
                                 <td class="hidden-md-down">
                                     <div class="bbcode">{!! bbcode_excerpt($wiki->content_text) !!}</div>
@@ -110,7 +110,7 @@
                                 <td class="hidden-md-down">
                                     @if ($thread->last_post)
                                         <a href="{{ act('thread', 'view', $thread->id) }}?page=last#post-{{ $thread->last_post->id }}">{{ $thread->last_post->created_at->diffForHumans() }}</a>
-                                        by @avatar($thread->last_post->user inline)
+                                        by <x-avatar :user="$thread->last_post->user" type="inline" />
                                     @endif
                                 </td>
                             </tr>
@@ -145,7 +145,7 @@
                                 </td>
                                 <td class="hidden-sm-down">
                                     @date($post->created_at)<br/>
-                                    by @avatar($post->user inline)
+                                    by <x-avatar :user="$post->user" type="inline" />
                                 </td>
                                 <td class="hidden-md-down">
                                     <div class="bbcode">{!! bbcode_excerpt($post->content_text) !!}</div>
@@ -186,7 +186,7 @@
                                 <td class="hidden-sm-down">{{ $vault->vault_type->name }}</td>
                                 <td class="hidden-sm-down">
                                     @date($vault->created_at)
-                                    by @avatar($vault->user inline)
+                                    by <x-avatar :user="$vault->user" type="inline" />
                                 </td>
                                 <td class="hidden-md-down">
                                     <div class="bbcode">{!! bbcode_excerpt($vault->content_text) !!}</div>
@@ -218,7 +218,7 @@
                         @foreach ($results_users as $user)
                             <tr>
                                 <td>
-                                    @avatar($user inline)
+                                    <x-avatar :user="$user" type="inline" />
                                 </td>
                                 <td class="hidden-sm-down">
                                     <div class="bbcode">{!! bbcode_excerpt($user->info_biography_text) !!}</div>

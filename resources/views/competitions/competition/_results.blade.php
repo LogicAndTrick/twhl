@@ -7,7 +7,7 @@
             <?php $i = 0; ?>
             @foreach ($comp->judges as $judge)
                 {!! $i++ == 0 ? '' : ' &bull; ' !!}
-                @avatar($judge inline)
+                <x-avatar :user="$judge" type="inline" />
             @endforeach
         </small>
     @endif
@@ -37,7 +37,7 @@
                         @endif
                     </div>
                     <div class="slot-avatar">
-                        @avatar($entry->user small show_name=false)
+                        <x-avatar :user="$entry->user" type="small" :show-name="false" />
                     </div>
                     <div class="slot-title">
                         @if ($result->rank == 1)
@@ -47,7 +47,7 @@
                         @elseif ($result->rank == 3)
                             3rd Place -
                         @endif
-                        @avatar($entry->user text)
+                        <x-avatar :user="$entry->user" type="text" />
                     </div>
                     <div class="slot-subtitle">
                         {{ $entry->title ? $entry->title : 'Unnamed entry' }}

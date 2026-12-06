@@ -17,7 +17,7 @@
             <div class="slot" id="news-{{ $news->id }}">
                 <div class="slot-heading">
                     <div class="slot-avatar">
-                        @avatar($news->user small show_name=false)
+                        <x-avatar :user="$news->user" type="small" :show-name="false" />
                     </div>
                     <div class="slot-title">
                         <a href="{{ act('news', 'view', $news->id) }}">{{ $news->title }}</a>
@@ -27,7 +27,7 @@
                         @endif
                     </div>
                     <div class="slot-subtitle">
-                        @avatar($news->user text) &bull;
+                        <x-avatar :user="$news->user" type="text" /> &bull;
                         @date($news->created_at) &bull;
                         <a href="{{ act('news', 'view', $news->id) }}">
                             <span class="fas fa-comment"></span>

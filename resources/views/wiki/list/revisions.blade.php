@@ -38,7 +38,7 @@
                     <td><input type="radio" name="compare1" value="{{ $rev->id }}" {{ $rev->id == $revision->id ? 'checked' : '' }} /></td>
                     <td><input type="radio" name="compare2" value="{{ $rev->id }}" {{ $rev->id == $next_id ? 'checked' : '' }} /></td>
                     <td><a href="{{ act('wiki', 'page', $rev->slug, $rev->id) }}">#{{ $rev->id }} - {{ Date::TimeAgo( $rev->created_at ) }}</a></td>
-                    <td>@avatar($rev->user inline)</td>
+                    <td><x-avatar :user="$rev->user" type="inline" /></td>
                     <td>{{ $rev->message }}</td>
                     @if ($can_revert)
                         <td>

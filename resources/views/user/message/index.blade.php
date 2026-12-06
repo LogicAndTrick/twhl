@@ -44,7 +44,7 @@
                     </td>
                     <td>
                         @date($thread->last_message->created_at) by
-                        @avatar($thread->last_message->user inline)
+                        <x-avatar :user="$thread->last_message->user" type="inline" />
                     </td>
                     <td class="col-mod">
                         <a href="{{ act('message', 'delete', $thread->id) }}" class="btn btn-danger btn-xs"><span class="fas fa-xmark"></span></a>

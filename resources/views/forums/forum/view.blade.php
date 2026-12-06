@@ -43,7 +43,7 @@
                             </a>
                         </span>
                         <a class="thread-title" href="{{ act('thread', 'view', $thread->id) }}">{{ $thread->title }}</a><br/>
-                        @avatar($thread->user text), @date($thread->created_at)
+                        <x-avatar :user="$thread->user" type="text" />, @date($thread->created_at)
                         <div class="hidden-md-up">
                             <span class="posts">{{ $thread->stat_posts - 1 }} {{ ($thread->stat_posts - 1 == 1 ? 'reply' : 'replies') }}</span> &bull;
                             <span class="views">{{ $thread->stat_views }} {{ ($thread->stat_views == 1 ? 'view' : 'views') }}</span>
@@ -55,8 +55,8 @@
                     </td>
                     <td class="col-last-post">
                         @if ($thread->last_post)
-                            @avatar($thread->last_post->user small show_name=false)
-                            @avatar($thread->last_post->user text)<br/>
+                            <x-avatar :user="$thread->last_post->user" type="small" :show-name="false" />
+                            <x-avatar :user="$thread->last_post->user" type="text" /><br/>
                             <a href="{{ act('thread', 'view', $thread->id) }}?page=last#post-{{ $thread->last_post->id }}">{{ $thread->last_post->created_at->diffForHumans() }}</a>
                         @endif
                     </td>

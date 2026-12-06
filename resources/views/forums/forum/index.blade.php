@@ -61,7 +61,7 @@
                                                 <a href="{{ act('thread', 'view', $thread->id) }}?page=last#post-{{ $thread->last_post->id }}">{{ $thread->last_post->updated_at->diffForHumans() }}</a>
                                             </td>
                                             <td class="col-user">
-                                                @avatar($thread->last_post->user inline)
+                                                <x-avatar :user="$thread->last_post->user" type="inline" />
                                             </td>
                                         </tr>
                                     @endforeach

@@ -13,7 +13,7 @@
     <div class="alert alert-info">
         <h2>
             Reviewing: {{ $item->name }}
-            by @avatar($item->user inline)
+            by <x-avatar :user="$item->user" type="inline" />
         </h2>
         <p>
             Reviews allow you to rate a map in more depth than a regular comment.

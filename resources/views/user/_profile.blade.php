@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-md-4 text-center">
-        @avatar($user full show_border=true)
+        <x-avatar :user="$user" type="full" :show-border="true" />
         <a href="{{ act('message', 'send', $user->id) }}" class="btn btn-xs btn-info"><span class="fas fa-envelope"></span> Send Message</a>
         <hr title="Stats"/>
         <dl class="row">

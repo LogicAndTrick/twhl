@@ -16,11 +16,11 @@
                     <div class="slot-heading">
                         @if ($comment->user)
                             <div class="slot-avatar">
-                                @avatar($comment->user small show_name=false)
+                                <x-avatar :user="$comment->user" type="small" :show-name="false" />
                             </div>
                         @endif
                         <div class="slot-title">
-                            @avatar($comment->user text)
+                            <x-avatar :user="$comment->user" type="text" />
                             @if ($comment->hasRating())
                                 <span class="stars">
                                     @foreach ($comment->getRatingStars() as $star)

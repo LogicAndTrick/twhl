@@ -14,10 +14,10 @@
             <div class="col-sm-6 col-md-4 col-lg-3">
                 <div class="d-flex flex-row">
                     <div>
-                        @avatar($user small show_name=false)
+                        <x-avatar :user="$user" type="small" :show-name="false" />
                     </div>
                     <div>
-                        @avatar($user text)<br/>
+                        <x-avatar :user="$user" type="text" /><br/>
                         Joined: @date($user->created_at)
                         @if (permission('Admin'))
                             <br/>

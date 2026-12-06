@@ -21,10 +21,10 @@
     <div class="slot">
         <div class="slot-heading">
             <div class="slot-avatar hidden-md-up">
-                @avatar($journal->user small show_name=false)
+                <x-avatar :user="$journal->user" type="small" :show-name="false" />
             </div>
             <div class="slot-title hidden-md-up">
-                @avatar($journal->user text)
+                <x-avatar :user="$journal->user" type="text" />
             </div>
             <div class="slot-subtitle">
                 Posted @date($journal->created_at)
@@ -32,7 +32,7 @@
         </div>
         <div class="slot-row">
             <div class="slot-left hidden-sm-down">
-                @avatar($journal->user full)
+                <x-avatar :user="$journal->user" type="full" />
             </div>
             <div class="slot-main">
                 <div class="bbcode {{$journal->user->getClasses()}}">{!! $journal->content_html !!}</div>

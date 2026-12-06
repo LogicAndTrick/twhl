@@ -23,10 +23,10 @@
     <div class="slot">
         <div class="slot-heading">
             <div class="slot-avatar hidden-md-up">
-                @avatar($news->user small show_name=false)
+                <x-avatar :user="$news->user" type="small" :show-name="false" />
             </div>
             <div class="slot-title hidden-md-up">
-                @avatar($news->user text)
+                <x-avatar :user="$news->user" type="text" />
             </div>
             <div class="slot-subtitle">
                 Posted @date($news->created_at)
@@ -34,7 +34,7 @@
         </div>
         <div class="slot-row">
             <div class="slot-left hidden-sm-down">
-                @avatar($news->user full)
+                <x-avatar :user="$news->user" type="full" />
             </div>
             <div class="slot-main">
                 <div class="bbcode">{!! $news->content_html !!}</div>

@@ -34,11 +34,11 @@
                 <small class="d-block">{{ $item->game->abbreviation }}</small>
             </div>
             <div class="slot-avatar">
-                @avatar($item->user small show_name=false)
+                <x-avatar :user="$item->user" type="small" :show-name="false" />
             </div>
             <div class="slot-title">
                 {{ $item->name }}
-                by @avatar($item->user text)
+                by <x-avatar :user="$item->user" type="text" />
             </div>
             <div class="slot-subtitle">
                 Posted @date($item->created_at) &bull;
@@ -85,7 +85,7 @@
                         <div class="col-12 col-md-4 col-xl-12">
                             <dl class="dl-horizontal dl-wide dl-unresponsive">
                                 <dt>Name</dt><dd>{{ $item->name }}</dd>
-                                <dt>By</dt><dd>@avatar($item->user inline)</dd>
+                                <dt>By</dt><dd><x-avatar :user="$item->user" type="inline" /></dd>
                                 <dt>Type</dt><dd>{{ $item->vault_type->name }}</dd>
                                 <dt>Engine</dt><dd>{{ $item->engine->name }}</dd>
                                 <dt>Game</dt><dd>{{ $item->game->name }}</dd>

@@ -67,7 +67,7 @@
                         {{ $entry->title }}
                     </div>
                     <div class="tile-subtitle">
-                        By @avatar($entry->user inline)
+                        By <x-avatar :user="$entry->user" type="inline" />
 
                     </div>
                     @if ($comp->canVote())

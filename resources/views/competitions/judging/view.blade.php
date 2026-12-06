@@ -28,10 +28,10 @@
             <div class="slot" data-id="{{ $entry->id }}" data-title="{{ ($entry->title ? $entry->title : 'Unnamed entry') . ' - ' . $entry->user->name }}">
                 <div class="slot-heading">
                     <div class="slot-avatar">
-                        @avatar($entry->user small show_name=false)
+                        <x-avatar :user="$entry->user" type="small" :show-name="false" />
                     </div>
                     <div class="slot-title">
-                        @avatar($entry->user text)
+                        <x-avatar :user="$entry->user" type="text" />
 
                         @if (permission('CompetitionAdmin'))
                             <a href="{{ act('competition-entry', 'delete', $entry->id) }}" class="btn btn-danger btn-xs"><span class="fas fa-xmark"></span> Delete Entry</a>

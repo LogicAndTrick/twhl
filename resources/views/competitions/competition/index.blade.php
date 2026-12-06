@@ -33,7 +33,7 @@
                                 <h5>Winners</h5>
                                 @foreach ($comp->getEntriesForWinners() as $entry)
                                     <?php $result = $comp->results->where('entry_id', $entry->id)->first(); ?>
-                                    @avatar($entry->user small show_border=true show_name=false)
+                                    <x-avatar :user="$entry->user" type="small" :show-border="true" :show-name="false" />
                                 @endforeach
                             </div>
                         @else

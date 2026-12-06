@@ -8,7 +8,7 @@
         <li><a href="{{ act('forum', 'index') }}">Forums</a></li>
         @if ($user)
             <li><a href="{{ act('post', 'index') }}">Posts</a></li>
-            <li class="active">Posted by @avatar($user inline)</li>
+            <li class="active">Posted by <x-avatar :user="$user" type="inline" /></li>
         @else
             <li class="active">Posts</li>
         @endif
@@ -23,10 +23,10 @@
                 @if ($thread != null)
                     <div class="slot-heading">
                         <div class="slot-avatar hidden-md-up">
-                            @avatar($post->user small show_name=false)
+                            <x-avatar :user="$post->user" type="small" :show-name="false" />
                         </div>
                         <div class="slot-title hidden-md-up">
-                            @avatar($post->user text)
+                            <x-avatar :user="$post->user" type="text" />
                             <div class="float-end">
                                 @if ($post->isEditable($post->thread))
                                     <a href="{{ act('post', 'edit', $post->id) }}" class="btn btn-xs btn-outline-primary">
@@ -57,7 +57,7 @@
                             @include('reactions.list', [ 'type' => App\Models\Reactions\Reaction::FORUM_POST, 'item' => $post ])
                         </div>
                         <div class="slot-right hidden-sm-down">
-                            @avatar($post->user full)
+                            <x-avatar :user="$post->user" type="full" />
                             @if ($post->isEditable($post->thread))
                                 <a href="{{ act('post', 'edit', $post->id) }}" class="btn btn-xs btn-outline-primary">
                                     <span class="fas fa-pencil"></span>

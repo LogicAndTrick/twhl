@@ -9,7 +9,7 @@
 
     <h1 class="d-flex align-items-center">
         <span class="me-auto">{{ $thread->title }}</span>
-        <small class="hidden-sm-down">Created @date($thread->created_at) by @avatar($thread->user inline)</small>
+        <small class="hidden-sm-down">Created @date($thread->created_at) by <x-avatar :user="$thread->user" type="inline" /></small>
         @if (permission('ForumAdmin'))
             @if ($thread->deleted_at)
                 <a href="{{ act('thread', 'restore', $thread->id) }}" class="btn btn-xs btn-outline-info"><span class="fas fa-arrow-rotate-right"></span></a>
@@ -43,17 +43,17 @@
 
     {!! $posts->render() !!}
 
-    <p class="hidden-md-up">Created @date($thread->created_at) by @avatar($thread->user inline)</p>
+    <p class="hidden-md-up">Created @date($thread->created_at) by <x-avatar :user="$thread->user" type="inline" /></p>
 
     <div class="post-listing">
         @foreach ($posts as $post)
             <div class="slot post" id="post-{{ $post->id }}">
                 <div class="slot-heading">
                     <div class="slot-avatar hidden-md-up">
-                        @avatar($post->user small show_name=false)
+                        <x-avatar :user="$post->user" type="small" :show-name="false" />
                     </div>
                     <div class="slot-title hidden-md-up">
-                        @avatar($post->user text)
+                        <x-avatar :user="$post->user" type="text" />
                         <div class="float-end">
                             @if ($post->isEditable($thread))
                                 <a href="{{ act('post', 'edit', $post->id) }}" class="btn btn-xs btn-outline-primary">
@@ -82,7 +82,7 @@
                         @include('reactions.list', [ 'type' => App\Models\Reactions\Reaction::FORUM_POST, 'item' => $post ])
                     </div>
                     <div class="slot-right hidden-sm-down">
-                        @avatar($post->user full)
+                        <x-avatar :user="$post->user" type="full" />
                         @if ($post->isEditable($thread))
                             <a href="{{ act('post', 'edit', $post->id) }}" class="btn btn-xs btn-outline-primary">
                                 <span class="fas fa-pencil"></span>

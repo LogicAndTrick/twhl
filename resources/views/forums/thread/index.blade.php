@@ -9,7 +9,7 @@
         <li><a href="{{ act('forum', 'index') }}">Forums</a></li>
         @if ($user)
             <li><a href="{{ act('thread', 'index') }}">Threads</a></li>
-            <li class="active">Posted by @avatar($user inline)</li>
+            <li class="active">Posted by <x-avatar :user="$user" type="inline" /></li>
         @else
             <li class="active">Threads</li>
         @endif
@@ -45,7 +45,7 @@
                             </a>
                         </span>
                         <a class="thread-title" href="{{ act('thread', 'view', $thread->id) }}">{{ $thread->title }}</a><br/>
-                        @avatar($thread->user text), @date($thread->created_at)
+                        <x-avatar :user="$thread->user" type="text" />, @date($thread->created_at)
                         <div class="hidden-lg-up">
                             In <a href="{{ act('forum', 'view', $thread->forum->slug) }}">{{ $thread->forum->name }}</a>
                         </div>
@@ -63,8 +63,8 @@
                     </td>
                     <td class="col-last-post">
                         @if ($thread->last_post)
-                            @avatar($thread->last_post->user small show_name=false)
-                            @avatar($thread->last_post->user text)<br/>
+                            <x-avatar :user="$thread->last_post->user" type="small" :show-name="false" />
+                            <x-avatar :user="$thread->last_post->user" type="text" /><br/>
                             <a href="{{ act('thread', 'view', $thread->id) }}?page=last#post-{{ $thread->last_post->id }}">{{ $thread->last_post->created_at->diffForHumans() }}</a>
                         @endif
                     </td>

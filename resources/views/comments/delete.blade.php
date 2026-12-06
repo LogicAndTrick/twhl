@@ -5,7 +5,7 @@
     <h1>
         Delete comment by
         @if ($comment->user)
-            @avatar($comment->user inline)
+            <x-avatar :user="$comment->user" type="inline" />
         @else
             [nobody]
         @endif

@@ -15,13 +15,13 @@
                     <div class="slot">
                         <div class="slot-heading">
                             <div class="slot-avatar">
-                                @avatar($news->user small show_name=false)
+                                <x-avatar :user="$news->user" type="small" :show-name="false" />
                             </div>
                             <div class="slot-title">
                                 <a href="{{ act('news', 'view', $news->id) }}">{{ $news->title }}</a>
                             </div>
                             <div class="slot-subtitle">
-                                @avatar($news->user text) &bull;
+                                <x-avatar :user="$news->user" type="text" /> &bull;
                                 @date($news->created_at) &bull;
                                 <a href="{{ act('news', 'view', $news->id) }}">
                                     <span class="fas fa-comment"></span>
@@ -54,7 +54,7 @@
                         <?php $user = Auth::user(); ?>
                         <div class="user slot-heading">
                             <div>
-                                @avatar($user small show_name=false show_border=true)
+                                <x-avatar :user="$user" type="small" :show-name="false" :show-border="true" />
                             </div>
                             <div>
                                 <h3>{{$user->name}}</h3>
@@ -198,7 +198,7 @@
                         <img alt="{{ $item->name }}" src="{{ asset($item->getMediumAsset()) }}">
                     </span>
                     <span class="tile-title">{{ $item->name }}</span>
-                    <span class="tile-subtitle">@avatar($item->user inline link=false)</span>
+                    <span class="tile-subtitle"><x-avatar :user="$item->user" type="inline" :link="false" /></span>
                 </a>
             @endforeach
         </div>
@@ -216,13 +216,13 @@
                     <div class="slot">
                         <div class="slot-heading">
                             <div class="slot-avatar">
-                                @avatar($thread->last_post->user small show_name=false)
+                                <x-avatar :user="$thread->last_post->user" type="small" :show-name="false" />
                             </div>
                             <div class="slot-title">
                                 <a href="{{ act('thread', 'view', $thread->id) }}?page=last">{{ $thread->title }}</a>
                             </div>
                             <div class="slot-subtitle">
-                                @avatar($thread->last_post->user text) &bull;
+                                <x-avatar :user="$thread->last_post->user" type="text" /> &bull;
                                 @date($thread->last_post->updated_at) &bull;
                                 <a href="{{ act('thread', 'view', $thread->id) }}?page=last">
                                     <span class="fas fa-reply"></span>
@@ -283,14 +283,14 @@
                 @foreach ($journals as $journal)
                     <a href="{{ act('journal', 'view', $journal->id) }}" class="slip">
                         <span class="slip-avatar">
-                            @avatar($journal->user small link=false show_name=false)
+                            <x-avatar :user="$journal->user" type="small" :link="false" :show-name="false" />
                         </span>
                         <span class="slip-content">
                             <span class="slip-title">
                                 {{ $journal->getTitle() }}
                             </span>
                             <span class="slip-subtitle">
-                                @avatar($journal->user text link=false) &bull;
+                                <x-avatar :user="$journal->user" type="text" :link="false" /> &bull;
                                 <span class="hidden-md-only">@date($journal->created_at) &bull;</span>
                                 <span class="fas fa-comment"></span> {{ $journal->stat_comments }}
                             </span>
@@ -337,7 +337,7 @@
                 <ul class="list-unstyled">
                     @foreach ($onliners as $o)
                         <li class="d-flex flex-row">
-                            @avatar($o inline)
+                            <x-avatar :user="$o" type="inline" />
                             <em class="ms-auto">
                                 {{ $o->last_access_time->diffForHumans() }}
                             </em>

@@ -44,7 +44,7 @@
                             <span class="tile-main">
                                 <img alt="{{ $item->name }}" src="{{ asset($item->getMediumAsset()) }}">
                             </span>
-                            <span class="tile-title">By @avatar($item->user inline link=false)</span>
+                            <span class="tile-title">By <x-avatar :user="$item->user" type="inline" :link="false" /></span>
                             <span class="tile-subtitle">
                                 @date($item->created_at) &bull;
                                 <span class="stars">
@@ -82,14 +82,14 @@
                 @forelse ($journals as $journal)
                     <div class="slip position-relative">
                         <div class="slip-avatar">
-                            @avatar($journal->user small link=false show_name=false)
+                            <x-avatar :user="$journal->user" type="small" :link="false" :show-name="false" />
                         </div>
                         <div class="slip-content">
                             <div class="slip-title">
                                 {{ $journal->getTitle() }}
                             </div>
                             <div class="slip-subtitle">
-                                @avatar($journal->user text link=false) &bull;
+                                <x-avatar :user="$journal->user" type="text" :link="false" /> &bull;
                                 @date($journal->created_at)
                             </div>
                             <div class="bbcode {{$journal->user->getClasses()}}">

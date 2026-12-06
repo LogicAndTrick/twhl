@@ -13,7 +13,7 @@
     @if ($user)
         <ol class="breadcrumb">
             <li><a href="{{ act('journal', 'index') }}">Journals</a></li>
-            <li class="active">Posted by @avatar($user inline)</li>
+            <li class="active">Posted by <x-avatar :user="$user" type="inline" /></li>
         </ol>
     @endif
 
@@ -24,7 +24,7 @@
             <div class="slot" id="journal-{{ $journal->id }}">
                 <div class="slot-heading">
                     <div class="slot-avatar">
-                        @avatar($journal->user small show_name=false)
+                        <x-avatar :user="$journal->user" type="small" :show-name="false" />
                     </div>
                     <div class="slot-title">
                         <a href="{{ act('journal', 'view', $journal->id) }}">{{ $journal->getTitle() }}</a>
@@ -40,7 +40,7 @@
                         @endif
                     </div>
                     <div class="slot-subtitle">
-                        @avatar($journal->user text) &bull;
+                        <x-avatar :user="$journal->user" type="text" /> &bull;
                         @date($journal->created_at) &bull;
                         <a href="{{ act('journal', 'view', $journal->id) }}">
                             <span class="fas fa-comment"></span>

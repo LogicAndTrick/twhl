@@ -22,7 +22,7 @@
             @if (isset($message) && $message === true)
                 &bull;
                 @date($rev->created_at)
-                by @avatar($rev->user inline)
+                by <x-avatar :user="$rev->user" type="inline" />
                 @if ($rev->message)
                     &mdash;
                     <em>{{ $rev->message }}</em>

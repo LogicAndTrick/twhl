@@ -80,7 +80,7 @@
                             <dd>
                                 <ul class="list-unstyled">
                                     @foreach ($comp->judges as $judge)
-                                        <li>@avatar($judge inline)</li>
+                                        <li><x-avatar :user="$judge" type="inline" /></li>
                                     @endforeach
                                 </ul>
                             </dd>
