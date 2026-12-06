@@ -37,12 +37,8 @@ class BladeServiceProvider extends ServiceProvider
         Blade::directive('endcollapsewhitespace', fn () => "<?php echo preg_replace('/>\\s+</', '><', trim(ob_get_clean())); ?>");
 
         // @title(page_title)
-        Blade::extend(function ($view, $compiler) {
-            $pattern = '/(?<!\w)\s*@title\((.*)\)(?!\w)/';
-            return preg_replace_callback($pattern, function ($matches) {
-                $page_title = $matches[1];
-                return '<?php $page_title = (' . $page_title . '); ?>';
-            }, $view);
+        Blade::directive('title', function ($expression) {
+            return "<?php \$page_title = ($expression); ?>";
         });
 
         // @form(url)
