@@ -31,7 +31,7 @@
         </ul>
     </div>
     @form(wiki/create-upload upload=true)
-        @text(title $slug_title pattern_name=wiki-title) = File Name
+        <x-input.text name="title" :value="$slug_title" pattern-name="wiki-title" label="File Name" />
         @file(file) = Choose File
         <div class="wikicode-input">
             @textarea(content_text) = File Details

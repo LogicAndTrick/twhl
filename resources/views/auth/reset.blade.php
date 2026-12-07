@@ -10,7 +10,7 @@
         <div class="col-xl-4 offset-xl-4 col-md-6 offset-md-3">
             @form(password/reset)
                 @hidden(token $token)
-                @text(email) = Email
+                <x-input.text name="email" label="Email" />
                 @password(password) = New Password
                 @password(password_confirmation) = Confirm Password
 

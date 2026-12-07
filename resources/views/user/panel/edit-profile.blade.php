@@ -20,7 +20,7 @@
                     <div class="card-body">
                         <div class="alert alert-info">If enabled, the custom title appears underneath your avatar on your profile and forum posts.</div>
                         @checkbox(title_custom $user) = Enable Custom Title
-                        @text(title_text $user) = Custom Title Text
+                        <x-input.text name="title_text" :value="$user" label="Custom Title Text" />
                     </div>
                 </div>
             </div>
@@ -50,17 +50,17 @@
                 <div class="alert alert-info">Tell everyone a little bit about yourself. If you don't want to fill something in, just leave it blank!</div>
                 <div class="row">
                     <div class="col-md-6">
-                        @text(info_name $user) = Your real name
-                        @text(info_pronouns $user) = Preferred pronouns
-                        @text(info_website $user) = Website/blog URL
-                        @text(info_occupation $user) = Your occupation (or field of study)
-                        @text(info_interests $user) = What interests you
+                        <x-input.text name="info_name" :value="$user" label="Your real name" />
+                        <x-input.text name="info_pronouns" :value="$user" label="Preferred pronouns" />
+                        <x-input.text name="info_website" :value="$user" label="Website/blog URL" />
+                        <x-input.text name="info_occupation" :value="$user" label="Your occupation (or field of study)" />
+                        <x-input.text name="info_interests" :value="$user" label="What interests you" />
                     </div>
                     <div class="col-md-6">
-                        @text(info_location $user) = Where you live
-                        @text(info_languages $user) = What languages you speak
-                        @text(info_birthday_formatted $user) = Your birthday (format: DD/MM)
-                        @text(info_steam_profile $user) = Your Steam name
+                        <x-input.text name="info_location" :value="$user" label="Where you live" />
+                        <x-input.text name="info_languages" :value="$user" label="What languages you speak" />
+                        <x-input.text name="info_birthday_formatted" :value="$user" label="Your birthday (format: DD/MM)" />
+                        <x-input.text name="info_steam_profile" :value="$user" label="Your Steam name" />
                         <p class="help-block">To find your Steam name, go to "Edit Profile" in Steam. Set up a custom URL and enter the same value in the box above.</p>
                     </div>
                     <div class="col-md-6"></div>

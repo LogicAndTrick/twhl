@@ -21,15 +21,15 @@
         <span class="d-none" id="promptForm"></span>
         @hidden(id $revision)
         @if ($revision->wiki_object->type_id == \App\Models\Wiki\WikiType::PAGE)
-            @text(title $revision pattern_name=wiki-title) = Page Title
+            <x-input.text name="title" :value="$revision" pattern-name="wiki-title" label="Page Title" />
         @elseif ($revision->wiki_object->type_id == \App\Models\Wiki\WikiType::UPLOAD)
-            @text(title $revision pattern_name=wiki-title) = Page Title
+            <x-input.text name="title" :value="$revision" pattern-name="wiki-title" label="Page Title" />
             @file(file) = Choose File (leave blank to keep the existing file)
         @endif
         <div class="wikicode-input">
             @textarea(content_text $revision) = Page Content
         </div>
-        @text(message) = Description of Edit
+        <x-input.text name="message" label="Description of Edit" />
         @if (permission('WikiAdmin'))
             @autocomplete(permission_id api/permissions $revision->wiki_object clearable=true) = Permission required to modify
         @endif

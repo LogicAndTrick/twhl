@@ -23,7 +23,7 @@
                     Your email address is the only way we can contact you if you forget your password.
                     Please make sure it's correct!
                 </p>
-                @text(email $user) = Email
+                <x-input.text name="email" :value="$user" label="Email" />
                 <hr/>
 
 

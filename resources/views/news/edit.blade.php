@@ -12,7 +12,7 @@
 
     @form(news/edit)
         @hidden(id $news)
-        @text(title $news) = News Post Title
+        <x-input.text name="title" :value="$news" label="News Post Title" />
         <div class="wikicode-input">
             @textarea(content_text:text $news) = News Post Content
         </div>

@@ -49,8 +49,8 @@
     <h2>Ban This User</h2>
     @form(panel/add-ban)
         @hidden(id $user)
-        @text(reason) = Reason
-        @text(duration) = Number of units
+        <x-input.text name="reason" label="Reason" />
+        <x-input.text name="duration" label="Number of units" />
         <div class="form-group">
             <label for="unit">Unit</label>
             <select class="form-select" id="unit" name="unit">

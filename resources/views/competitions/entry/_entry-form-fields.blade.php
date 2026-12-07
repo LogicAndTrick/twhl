@@ -1,5 +1,5 @@
 @hidden(id $comp)
-@text(title $entry) = Entry Name
+<x-input.text name="title" :value="$entry" label="Entry Name" />
 
 <?php $method = Request::old('__upload_method') ? Request::old('__upload_method') : ($entry && $entry->is_hosted_externally ? 'link' : 'file'); ?>
 <div class="card mb-3 option-panel">
@@ -18,7 +18,7 @@
         </fieldset>
         <fieldset name="link-fields">
             <?php $location = $entry && $entry->is_hosted_externally ? $entry->file_location : ''; ?>
-            @text(link $location) = Link to File (Dropbox, Steam Workshop, etc.)
+            <x-input.text name="link" :value="$location" label="Link to File (Dropbox, Steam Workshop, etc.)" />
         </fieldset>
     </div>
 </div>

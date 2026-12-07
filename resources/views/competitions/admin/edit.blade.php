@@ -12,7 +12,7 @@
 
     @form(competition-admin/edit upload=true)
         @hidden(id $comp)
-        @text(name:competition_name $comp) = Competition Name
+        <x-input.text name="name" field-name="competition_name" :value="$comp" label="Competition Name" />
         @autocomplete(status_id api/competition-statuses $comp) = Competition Status
         @autocomplete(type_id api/competition-types $comp) = Competition Type
         @autocomplete(judge_type_id api/competition-judge-types $comp) = Judging Method
@@ -21,9 +21,9 @@
         <div class="wikicode-input">
             @textarea(brief_text $comp) = Competition Brief
         </div>
-        @text(open_date format=d/m/Y $comp) = Date Open (dd/mm/yyyy)
-        @text(close_date format=d/m/Y $comp) = Date Closed (dd/mm/yyyy)
-        @text(voting_close_date format=d/m/Y $comp) = Date Voting Closed (if applicable) (dd/mm/yyyy)
+        <x-input.text name="open_date" :value="$comp" format="d/m/Y" label="Date Open (dd/mm/yyyy)" />
+        <x-input.text name="close_date" :value="$comp" format="d/m/Y" label="Date Closed (dd/mm/yyyy)" />
+        <x-input.text name="voting_close_date" :value="$comp" format="d/m/Y" label="Date Voting Closed (if applicable) (dd/mm/yyyy)" />
         @file(brief_attachment $comp) = (Optional) Attachment (16mb limit)
         @if ($comp->brief_attachment)
             <p>Current Attachment: {{ $comp->brief_attachment }}</p>

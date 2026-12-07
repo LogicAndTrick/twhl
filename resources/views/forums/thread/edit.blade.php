@@ -13,7 +13,7 @@
 
     @form(thread/edit)
         @hidden(id $thread)
-        @text(title $thread) = Title
+        <x-input.text name="title" :value="$thread" label="Title" />
         @autocomplete(forum_id api/forums $thread) = Forum
         @autocomplete(user_id api/users $thread) = Thread Creator
         @checkbox(is_open $thread) = Thread is open

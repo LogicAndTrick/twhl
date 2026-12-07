@@ -9,11 +9,12 @@
         <li class="active">Create Journal</li>
     </ol>
 
-    @form(journal/create)
-        @text(title) = Journal Title
+    <form method="post" action="{{ act('journal', 'create') }}">
+        @csrf
+        <x-input.text name="title" label="Journal Title" />
         <div class="wikicode-input">
             @textarea(text) = Journal Content
         </div>
         @submit = Create Journal
-    @endform
+    </form>
 @endsection

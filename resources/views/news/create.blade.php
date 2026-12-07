@@ -10,7 +10,7 @@
     </ol>
 
     @form(news/create)
-        @text(title) = News Post Title
+        <x-input.text name="title" label="News Post Title" />
         <div class="wikicode-input">
             @textarea(text) = News Post Content
         </div>

@@ -15,7 +15,7 @@
 @if (permission('WikiCreate'))
     <p>You can create it if you think it is missing.</p>
     @form(wiki/create)
-        @text(title $slug_title) = Page Title
+        <x-input.text name="title" :value="$slug_title" label="Page Title" />
         <div class="wikicode-input">
             @textarea(content_text) = Page Content
         </div>

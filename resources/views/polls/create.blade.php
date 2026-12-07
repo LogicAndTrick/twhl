@@ -10,8 +10,8 @@
     </ol>
 
     @form(poll/create)
-        @text(title) = Poll Title
-        @text(close_date) = Close Date (dd/mm/yyyy)
+        <x-input.text name="title" label="Poll Title" />
+        <x-input.text name="close_date" label="Close Date (dd/mm/yyyy)" />
         <div class="wikicode-input">
             @textarea(content_text class=small) = Poll Description (don't put the items in here)
         </div>

@@ -90,7 +90,7 @@
                                 @form(auth/login)
                                     <div class="navbar-form login-form">
                                         <?php $login_form_checked = true; ?>
-                                        @text(email placeholder=Email/username) = Email or Username
+                                        <x-input.text name="email" placeholder="Email/username" label="Email or Username" />
                                         @password(password) = Password
                                         @checkbox(remember $login_form_checked) = Remember Me
                                         <div>

@@ -34,7 +34,7 @@
 
     <h3>Add Group</h3>
     @form(competition-group/create)
-        @text(title) = Group Title
+        <x-input.text name="title" label="Group Title" />
         @checkbox(is_multiple) = Allow Multiple Selection
         @submit = Create Group
     @endform

@@ -12,7 +12,7 @@
 
     @form(thread/create)
         <input type="hidden" name="forum_id" value="{{ $forum->id }}" />
-        @text(title) = Thread Title
+        <x-input.text name="title" label="Thread Title" />
         <div class="wikicode-input">
             @textarea(text) = Post Content
         </div>

@@ -17,7 +17,7 @@
         @form(wiki/revert)
             @hidden(id $revision)
             <p>Continuing will revert this page to the revision displayed below. Are you sure you want to continue?</p>
-            @text(reason) = Reason for revert
+            <x-input.text name="reason" label="Reason for revert" />
             @submit = Revert to this Revision
         @endform
     </div>

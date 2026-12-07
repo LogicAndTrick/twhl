@@ -12,7 +12,7 @@
 
     @form(journal/edit)
         @hidden(id $journal)
-        @text(title $journal) = Journal Title
+        <x-input.text name="title" :value="$journal" label="Journal Title" />
         <div class="wikicode-input">
             @textarea(content_text:text $journal) = Journal Content
         </div>

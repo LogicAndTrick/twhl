@@ -18,7 +18,7 @@
         @autocomplete(type_id api/vault-types required=true) = Content Type
         @autocomplete(license_id api/licenses) = Content License
         <p id="license-help" class="help-block form-text mx-4"></p>
-        @text(name:item_name required=true) = Name
+        <x-input.text name="name" field-name="item_name" label="Name" required />
 
         <div class="card mb-3">
             <div class="card-header">
@@ -53,7 +53,7 @@
                     @file(file required=true accept=.zip,.rar,.7z maxsize=64) = File Upload (.zip, .rar, .7z, maximum size: 64mb)
                 </fieldset>
                 <fieldset name="link-fields">
-                    @text(link format=url required=true) = Link to File (Dropbox, Steam Workshop, etc.)
+                    <x-input.text name="link" type="url" label="Link to File (Dropbox, Steam Workshop, etc.)" required />
                 </fieldset>
             </div>
         </div>

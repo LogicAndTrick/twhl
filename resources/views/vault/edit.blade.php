@@ -19,7 +19,7 @@
         @autocomplete(type_id api/vault-types $item) = Content Type
         @autocomplete(license_id api/licenses $item) = Content License
         <p id="license-help" class="help-block form-text mx-4">{{ $item->license->description }}</p>
-        @text(name:item_name $item required=true) = Name
+        <x-input.text name="name" field-name="item_name" :value="$item" label="Name" required />
 
         <div class="card mb-3">
             <div class="card-header">
@@ -54,7 +54,7 @@
                     @file(file required=!$has_upload accept=.zip,.rar,.7z maxsize=64) = File Upload (.zip, .rar, .7z, maximum size: 64mb)@if ($has_upload) - Leave blank to use current file @endif
                 </fieldset>
                 <fieldset name="link-fields">
-                    @text(link $location format=url required=true) = Link to File (Dropbox, Steam Workshop, etc.)
+                    <x-input.text name="link" :value="$location" type="url" label="Link to File (Dropbox, Steam Workshop, etc.)" required />
                     @if (!$has_upload)
                         @checkbox(link_broken $item) = Broken download - Check this if the download link has stopped working
                     @endif

@@ -22,7 +22,7 @@
                             This email is what TWHL will use to communicate with you, including password resets.
                             Be very careful that it's valid! If it's not, your account may not be recoverable.
                         </div>
-                        @text(email $user) = Email address
+                        <x-input.text name="email" :value="$user" label="Email address" />
                         <div class="alert alert-info">
                             If you aren't afraid of spammers and want others to be able to contact you easily, you can show
                             your email address on your public profile.

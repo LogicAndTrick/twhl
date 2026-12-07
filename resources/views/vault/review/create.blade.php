@@ -30,26 +30,26 @@
                 <h3 class="review-scores-label">Scores:</h3>
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_architecture) = Architecture (0-10)
+                <x-input.text name="score_architecture" type="number" min="0" max="10" step="any" label="Architecture (0-10)" />
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_texturing) = Texturing (0-10)
+                <x-input.text name="score_texturing" type="number" min="0" max="10" step="any" label="Texturing (0-10)" />
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_ambience) = Ambience (0-10)
+                <x-input.text name="score_ambience" type="number" min="0" max="10" step="any" label="Ambience (0-10)" />
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_lighting) = Lighting (0-10)
+                <x-input.text name="score_lighting" type="number" min="0" max="10" step="any" label="Lighting (0-10)" />
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_gameplay) = Gameplay (0-10)
+                <x-input.text name="score_gameplay" type="number" min="0" max="10" step="any" label="Gameplay (0-10)" />
             </div>
         </div>
 
         <div class="wikicode-input">
             @textarea(content_text) = Review Content
         </div>
-    
+
         @submit = Add Review
     @endform
 

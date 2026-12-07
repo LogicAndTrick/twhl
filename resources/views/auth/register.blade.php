@@ -15,15 +15,15 @@
     <div class="row">
         <div class="col-xl-4 offset-xl-4 col-md-6 offset-md-3">
             @form(auth/register)
-                @text(name) = Username
+                <x-input.text name="name" label="Username" />
 
                 <hr/>
                 <p class="text-info">
                     Your email address is the only way we can contact you if you forget your password.
                     Please make sure it's correct!
                 </p>
-                @text(email) = Email
-                @text(email_confirmation) = Confirm Email
+                <x-input.text name="email" label="Email" />
+                <x-input.text name="email_confirmation" label="Confirm Email" />
                 <hr/>
 
                 @password(password) = Password

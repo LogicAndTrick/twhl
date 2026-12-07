@@ -11,7 +11,7 @@
 
     @form(competition-group/edit)
         @hidden(id $group)
-        @text(title $group) = Group Title
+        <x-input.text name="title" :value="$group" label="Group Title" />
         @checkbox(is_multiple $group) = Allow Multiple Selection
         @submit = Edit Group
     @endform

@@ -17,19 +17,19 @@
                 <h3 class="review-scores-label">Scores:</h3>
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_architecture $review) = Architecture (0-10)
+                <x-input.text name="score_architecture" :value="$review" type="number" min="0" max="10" step="any" label="Architecture (0-10)" />
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_texturing $review) = Texturing (0-10)
+                <x-input.text name="score_texturing" :value="$review" type="number" min="0" max="10" step="any" label="Texturing (0-10)" />
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_ambience $review) = Ambience (0-10)
+                <x-input.text name="score_ambience" :value="$review" type="number" min="0" max="10" step="any" label="Ambience (0-10)" />
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_lighting $review) = Lighting (0-10)
+                <x-input.text name="score_lighting" :value="$review" type="number" min="0" max="10" step="any" label="Lighting (0-10)" />
             </div>
             <div class="col-md-2 col-sm-4 col-xs-6">
-                @text(score_gameplay $review) = Gameplay (0-10)
+                <x-input.text name="score_gameplay" :value="$review" type="number" min="0" max="10" step="any" label="Gameplay (0-10)" />
             </div>
         </div>
 

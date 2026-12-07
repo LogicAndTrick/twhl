@@ -20,7 +20,7 @@
             <strong>Current Username</strong><br>
             {{ $user->name }}
         </div>
-        @text(new_name $user->name) = New Username
+        <x-input.text name="new_name" :value="$user->name" label="New Username" />
         @submit = Update Username
     @endform
 @endsection

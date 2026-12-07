@@ -11,8 +11,8 @@
 
     @form(forum/create)
         <h3>Create Forum</h3>
-        @text(name:forum_name) = Name
-        @text(slug) = URL Slug
+        <x-input.text name="name" field-name="forum_name" label="Name" />
+        <x-input.text name="slug" label="URL Slug" />
         <div class="wikicode-input">
             @textarea(description) = Description
         </div>

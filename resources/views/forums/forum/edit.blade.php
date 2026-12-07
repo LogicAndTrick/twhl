@@ -11,8 +11,8 @@
 
     @form(forum/edit)
         @hidden(id $forum)
-        @text(name:forum_name $forum) = Name
-        @text(slug $forum) = URL Slug
+        <x-input.text name="name" field-name="forum_name" :value="$forum" label="Name" />
+        <x-input.text name="slug" :value="$forum" label="URL Slug" />
         <div class="wikicode-input">
             @textarea(description $forum) = Description
         </div>

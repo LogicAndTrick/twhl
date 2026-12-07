@@ -13,7 +13,7 @@
 
     @form(message/send)
         @autocomplete(users[] api/users $recipients multiple=true) = Message recipients
-        @text(subject) = Subject
+        <x-input.text name="subject" label="Subject" />
         <div class="wikicode-input">
             @textarea(content_text) = Message content
         </div>

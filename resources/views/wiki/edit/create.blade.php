@@ -13,7 +13,7 @@
 
     @form(wiki/create)
         <span class="d-none" id="promptForm"></span>
-        @text(title $slug_title pattern_name=wiki-title) = Page Title
+        <x-input.text name="title" :value="$slug_title" pattern-name="wiki-title" label="Page Title" />
         <div class="wikicode-input">
             @textarea(content_text) = Page Content
         </div>

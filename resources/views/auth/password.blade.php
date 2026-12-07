@@ -16,7 +16,7 @@
     <div class="row">
         <div id="password-reset-form" class="col-xl-4 offset-xl-4 col-md-6 offset-md-3">
             @form(password/email)
-                @text(email) = Email
+                <x-input.text name="email" label="Email" />
                 <div class="text-center">
                     <button type="submit" class="btn btn-primary">Send Password Reset Link</button>
                 </div>

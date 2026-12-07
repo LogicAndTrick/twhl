@@ -46,7 +46,7 @@
     <h2>Generate a new API key</h2>
     @form(panel/add-key)
         @hidden(id $user)
-        @text(app) = Context (what the key will be used for)
+        <x-input.text name="app" label="Context (what the key will be used for)" />
         @submit = Create Key
     @endform
 @endsection
