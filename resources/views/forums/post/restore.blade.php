@@ -12,7 +12,7 @@
     </ol>
 
     @form(post/restore)
-        @hidden(id $post)
+        <x-input.hidden name="id" :value="$post" />
         <p>Restoring this post will make it visible again. Are you sure?</p>
         <div class="card card-body">
             <div class="bbcode {{$post->user->getClasses()}}">{!! $post->content_html !!}</div>

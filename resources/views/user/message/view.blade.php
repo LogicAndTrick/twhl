@@ -47,7 +47,7 @@
         @endforeach
     </ul>
     @form(message/send)
-        @hidden(id $thread)
+        <x-input.hidden name="id" :value="$thread" />
         @autocomplete(users[] api/users multiple=true) = Invite additional users to this thread
         <div class="wikicode-input">
             @textarea(content_text) = Message content

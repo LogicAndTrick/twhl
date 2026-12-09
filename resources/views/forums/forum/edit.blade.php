@@ -10,7 +10,7 @@
     </ol>
 
     @form(forum/edit)
-        @hidden(id $forum)
+        <x-input.hidden name="id" :value="$forum" />
         <x-input.text name="name" field-name="forum_name" :value="$forum" label="Name" />
         <x-input.text name="slug" :value="$forum" label="URL Slug" />
         <div class="wikicode-input">

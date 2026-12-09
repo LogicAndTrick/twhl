@@ -60,13 +60,18 @@ abstract class Field extends Component
         $this->defaultValue = $value;
     }
 
+    /**
+     * Set to true to ignore the request->old value for this field
+     */
+    protected bool $ignoreOld = false;
+
     protected function getValue(): mixed
     {
         $val = null;
         $req_name = str_replace('[]', '', $this->fieldName ?? $this->name);
         $model_name = str_replace('[]', '', $this->name);
 
-        if ($this->request->old($req_name)) $val = $this->request->old($req_name);
+        if (!$this->ignoreOld && $this->request->old($req_name)) $val = $this->request->old($req_name);
         else if ($this->defaultValue instanceof Model) $val = $this->defaultValue->{$model_name};
         else $val = $this->defaultValue;
 

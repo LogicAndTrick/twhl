@@ -79,7 +79,7 @@
                         <?php $result = $comp->results->where('entry_id', $entry->id)->first(); ?>
                         <div>
                             @form(competition-judging/edit)
-                                @hidden(id $entry)
+                                <x-input.hidden name="id" :value="$entry" />
                                 @select(rank $rank_values $result ) = Rank
                                 <div class="wikicode-input">
                                     @textarea(content_text $result class=tiny) = Review Text

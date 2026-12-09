@@ -12,7 +12,7 @@
     </ol>
 
     @form(thread/restore)
-        @hidden(id $thread)
+        <x-input.hidden name="id" :value="$thread" />
         <p>Restoring this thread will make all posts in the thread visible again. Are you sure?</p>
         @submit = Restore Thread
     @endform

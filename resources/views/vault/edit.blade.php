@@ -11,7 +11,7 @@
     </ol>
 
     @form(vault/edit upload=true)
-        @hidden(id $item)
+        <x-input.hidden name="id" :value="$item" />
         @autocomplete(engine_id api/engines $item) = Game Engine
         @autocomplete(game_id api/games $item) = Game
         @autocomplete(category_id api/vault-categories $item) = Category

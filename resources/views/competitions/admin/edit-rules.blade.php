@@ -11,7 +11,7 @@
     </ol>
 
     @form(competition-admin/edit-rules)
-        @hidden(id $comp)
+        <x-input.hidden name="id" :value="$comp" />
 
         @foreach ($groups as $group)
             <h4>{{ $group->title }}</h4>

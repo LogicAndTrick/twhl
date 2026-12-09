@@ -9,7 +9,7 @@
     <div class="row">
         <div class="col-xl-4 offset-xl-4 col-md-6 offset-md-3">
             @form(password/reset)
-                @hidden(token $token)
+                <x-input.hidden name="token" :value="$token" />
                 <x-input.text name="email" label="Email" />
                 <x-input.text name="password" type="password" label="New Password" autocomplete="new-password" />
                 <x-input.text name="password_confirmation" type="password" label="Confirm Password" autocomplete="new-password" />

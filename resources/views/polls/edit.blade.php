@@ -11,7 +11,7 @@
     </ol>
 
     @form(poll/edit)
-        @hidden(id $poll)
+        <x-input.hidden name="id" :value="$poll" />
         <x-input.text name="title" :value="$poll" label="Poll Title" />
         <x-input.text name="close_date" :value="$poll" format="d/m/Y" label="Close Date (dd/mm/yyyy)" />
         <div class="wikicode-input">

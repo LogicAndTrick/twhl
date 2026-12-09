@@ -15,7 +15,7 @@
     </div>
 
     @form(panel/edit-name)
-        @hidden(id $user)
+        <x-input.hidden name="id" :value="$user" />
         <div class="form-group">
             <strong>Current Username</strong><br>
             {{ $user->name }}

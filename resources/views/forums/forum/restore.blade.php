@@ -10,7 +10,7 @@
     </ol>
 
     @form(forum/restore)
-        @hidden(id $forum)
+        <x-input.hidden name="id" :value="$forum" />
         <p>Restoring this forum will make it visible again. Are you sure?</p>
         @submit = Restore Forum
     @endform

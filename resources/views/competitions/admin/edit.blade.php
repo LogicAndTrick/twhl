@@ -11,7 +11,7 @@
     </ol>
 
     @form(competition-admin/edit upload=true)
-        @hidden(id $comp)
+        <x-input.hidden name="id" :value="$comp" />
         <x-input.text name="name" field-name="competition_name" :value="$comp" label="Competition Name" />
         @autocomplete(status_id api/competition-statuses $comp) = Competition Status
         @autocomplete(type_id api/competition-types $comp) = Competition Type

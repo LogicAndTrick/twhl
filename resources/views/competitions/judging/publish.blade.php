@@ -16,7 +16,7 @@
         and the results will be visible to all users. Are you sure you want to continue?
     </p>
     @form(competition-judging/publish)
-        @hidden(id $comp)
+        <x-input.hidden name="id" :value="$comp" />
         @submit = Publish Results
     @endform
 @endsection

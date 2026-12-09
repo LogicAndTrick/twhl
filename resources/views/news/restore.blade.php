@@ -12,7 +12,7 @@
 
     @form(news/restore)
         <p>Are you sure you want to restore this news post?</p>
-        @hidden(id $news)
+        <x-input.hidden name="id" :value="$news" />
         @submit = Restore News Post
     @endform
 @endsection

@@ -12,7 +12,7 @@
 
     @form(journal/restore)
         <p>Are you sure you want to restore this journal?</p>
-        @hidden(id $journal)
+        <x-input.hidden name="id" :value="$journal" />
         @submit = Restore Journal
     @endform
 @endsection

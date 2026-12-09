@@ -28,7 +28,7 @@
                 <td>{{ $up->permission->description }}</td>
                 <td>
                     @form(panel/delete-permission)
-                        @hidden(id $up)
+                        <x-input.hidden name="id" :value="$up" />
                         <button class="btn btn-danger btn-xs" type="submit">
                             <span class="fas fa-xmark"></span>
                             Delete
@@ -41,7 +41,7 @@
 
     <h2>Add a permission to this user</h2>
     @form(panel/add-permission)
-        @hidden(id $user)
+        <x-input.hidden name="id" :value="$user" />
         @autocomplete(permission_id api/permissions clearable=true) = Permission to add
         @submit = Add permission
     @endform

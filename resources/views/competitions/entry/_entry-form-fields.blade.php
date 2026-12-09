@@ -1,4 +1,4 @@
-@hidden(id $comp)
+<x-input.hidden name="id" :value="$comp" />
 <x-input.text name="title" :value="$entry" label="Entry Name" />
 
 <?php $method = Request::old('__upload_method') ? Request::old('__upload_method') : ($entry && $entry->is_hosted_externally ? 'link' : 'file'); ?>

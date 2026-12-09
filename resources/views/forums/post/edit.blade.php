@@ -12,7 +12,7 @@
     </ol>
 
     @form(post/edit)
-        @hidden(id $post)
+        <x-input.hidden name="id" :value="$post" />
         @if (permission('ForumAdmin'))
             @autocomplete(user_id api/users $post) = Post Owner
         @endif

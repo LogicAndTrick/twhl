@@ -27,7 +27,7 @@
     </div>
 
     @form(panel/edit-avatar upload=true)
-        @hidden(id $user)
+        <x-input.hidden name="id" :value="$user" />
         <input type="hidden" name="type" value="upload" />
         @file(upload) = Choose Image (png or jpg)
         @submit = Upload Avatar
@@ -53,7 +53,7 @@
                     @foreach ($avatars as $avatar)
                         <div class="col-md-2 col-sm-3 col-xs-6 mb-3">
                             @form(panel/edit-avatar)
-                                @hidden(id $user)
+                                <x-input.hidden name="id" :value="$user" />
                                 <input type="hidden" name="type" value="preset" />
                                 <input type="hidden" name="preset" value="{{ $avatar }}" />
                                 <button class="btn btn-{{ $avatar == $sel ? 'primary' : 'outline-secondary' }}" style="cursor: pointer;" type="submit">

@@ -10,7 +10,7 @@
     </ol>
 
     @form(competition-group/edit)
-        @hidden(id $group)
+        <x-input.hidden name="id" :value="$group" />
         <x-input.text name="title" :value="$group" label="Group Title" />
         @checkbox(is_multiple $group) = Allow Multiple Selection
         @submit = Edit Group

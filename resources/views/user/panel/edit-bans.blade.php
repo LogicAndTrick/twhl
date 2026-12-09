@@ -28,7 +28,7 @@
                 <td>{{ !$ban->ends_at ? 'Never' : $ban->ends_at->format('Y-m-d H:i:s') . 'Z (' . $ban->ends_at->diffForHumans() . ')' }}</td>
                 <td>
                     @form(panel/delete-ban)
-                        @hidden(id $ban)
+                        <x-input.hidden name="id" :value="$ban" />
                         <button class="btn btn-danger btn-xs" type="submit">
                             <span class="fas fa-xmark"></span>
                             Delete
@@ -48,7 +48,7 @@
 
     <h2>Ban This User</h2>
     @form(panel/add-ban)
-        @hidden(id $user)
+        <x-input.hidden name="id" :value="$user" />
         <x-input.text name="reason" label="Reason" />
         <x-input.text name="duration" label="Number of units" />
         <div class="form-group">

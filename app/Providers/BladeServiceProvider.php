@@ -59,24 +59,6 @@ class BladeServiceProvider extends ServiceProvider
             return preg_replace($pattern, '$1</form>$2', $view);
         });
 
-        // @hidden(name:mapped_name $model)
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('hidden');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['name']);
-
-                $expl_name = explode(':', $parameters['name']);
-                $name = $expl_name[0];
-                $mapped_name = Arr::get($expl_name, 1, $name);
-
-                $var = Arr::get($parameters, '$', 'null');
-                $var = Arr::get($parameters, 'value', $var);
-                $collect = "<?php echo \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name'); ?>";
-
-                return "{$matches[1]}<input type='hidden' name='$mapped_name' value='$collect'>";
-            }, $view);
-        });
-
         // @select(name:mapped_name $model items=$values) = Label
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('select');

@@ -15,7 +15,7 @@
 
     <div class="card card-body">
         @form(wiki/revert)
-            @hidden(id $revision)
+            <x-input.hidden name="id" :value="$revision" />
             <p>Continuing will revert this page to the revision displayed below. Are you sure you want to continue?</p>
             <x-input.text name="reason" label="Reason for revert" />
             @submit = Revert to this Revision

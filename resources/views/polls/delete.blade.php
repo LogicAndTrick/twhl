@@ -12,7 +12,7 @@
 
     <p>Are you sure you want to delete this poll?</p>
     @form(poll/delete)
-        @hidden(id $poll)
+        <x-input.hidden name="id" :value="$poll" />
         @submit = Delete poll
     @endform
 @endsection

@@ -5,14 +5,14 @@
     @if (Auth::check())
         @if ($subscription)
             @form(comment/unsubscribe)
-                @hidden(type $article_type)
-                @hidden(article_id $article_id)
+                <x-input.hidden name="type" :value="$article_type" />
+                <x-input.hidden name="article_id" :value="$article_id" />
                 <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Unsubscribe</button>
             @endform
         @else
             @form(comment/subscribe)
-                @hidden(type $article_type)
-                @hidden(article_id $article_id)
+                <x-input.hidden name="type" :value="$article_type" />
+                <x-input.hidden name="article_id" :value="$article_id" />
                 <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Subscribe</button>
             @endform
         @endif

@@ -12,7 +12,7 @@
     </ol>
 
     @form(post/delete)
-        @hidden(id $post)
+        <x-input.hidden name="id" :value="$post" />
         <p>Are you sure you want to delete this post?</p>
         <div class="form-group">
             <div class="card card-body">

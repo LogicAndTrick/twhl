@@ -12,7 +12,7 @@
 
     @form(news/delete)
         <p>Are you sure you want to delete this news post?</p>
-        @hidden(id $news)
+        <x-input.hidden name="id" :value="$news" />
         @submit = Delete News Post
     @endform
 @endsection

@@ -12,7 +12,7 @@
 
     @form(journal/delete)
         <p>Are you sure you want to delete this journal?</p>
-        @hidden(id $journal)
+        <x-input.hidden name="id" :value="$journal" />
         @submit = Delete Journal
     @endform
 @endsection

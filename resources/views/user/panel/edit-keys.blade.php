@@ -32,7 +32,7 @@
                 </td>
                 <td>
                     @form(panel/delete-key)
-                        @hidden(id $key)
+                        <x-input.hidden name="id" :value="$key" />
                         <button class="btn btn-danger btn-xs" type="submit">
                             <span class="fas fa-xmark"></span>
                             Delete
@@ -45,7 +45,7 @@
 
     <h2>Generate a new API key</h2>
     @form(panel/add-key)
-        @hidden(id $user)
+        <x-input.hidden name="id" :value="$user" />
         <x-input.text name="app" label="Context (what the key will be used for)" />
         @submit = Create Key
     @endform

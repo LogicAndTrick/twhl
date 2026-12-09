@@ -19,7 +19,7 @@
 
     @form(wiki/edit upload=true)
         <span class="d-none" id="promptForm"></span>
-        @hidden(id $revision)
+        <x-input.hidden name="id" :value="$revision" />
         @if ($revision->wiki_object->type_id == \App\Models\Wiki\WikiType::PAGE)
             <x-input.text name="title" :value="$revision" pattern-name="wiki-title" label="Page Title" />
         @elseif ($revision->wiki_object->type_id == \App\Models\Wiki\WikiType::UPLOAD)

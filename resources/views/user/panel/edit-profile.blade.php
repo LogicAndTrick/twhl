@@ -10,7 +10,7 @@
     </ol>
 
     @form(panel/edit-profile)
-        @hidden(id $user)
+        <x-input.hidden name="id" :value="$user" />
         <div class="row">
             <div class="col-md-6">
                 <div class="card">

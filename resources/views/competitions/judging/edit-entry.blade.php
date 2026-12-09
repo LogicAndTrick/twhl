@@ -12,7 +12,7 @@
     </ol>
 
     @form(competition-judging/edit-entry upload=true)
-        @hidden(user_id $entry)
+        <x-input.hidden name="user_id" :value="$entry" />
         @include('competitions.entry._entry-form-fields', [ 'comp' => $comp, 'entry' => $entry ])
     @endform
 @endsection

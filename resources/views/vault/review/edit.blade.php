@@ -11,7 +11,7 @@
     </ol>
 
     @form(vault-review/edit)
-        @hidden(id $review)
+        <x-input.hidden name="id" :value="$review" />
         <div class="row">
             <div class="col-md-2 col-sm-4 col-xs-6">
                 <h3 class="review-scores-label">Scores:</h3>

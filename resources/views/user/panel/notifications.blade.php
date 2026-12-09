@@ -14,7 +14,7 @@
     <h2>
         <span class="fas fa-bell"></span> Notifications
         @form(panel/clear-notifications)
-            @hidden(id $user)
+            <x-input.hidden name="id" :value="$user" />
             <button type="submit" class="btn btn-xs btn-outline-primary"><span class="fas fa-check"></span> Mark all as read</button>
         @endform
     </h2>
@@ -58,7 +58,7 @@
                     <td><a href="{{ $subscription->link }}">{{ $subscription->title && strlen($subscription->title) > 0 ? $subscription->title : '[No title]' }}</a></td>
                     <td class="text-end col-15p">
                         @form(panel/delete-subscription)
-                            @hidden(id $subscription)
+                            <x-input.hidden name="id" :value="$subscription" />
                             <button type="submit" class="btn btn-xs btn-outline-danger"><span class="fas fa-xmark"></span> Unsubscribe</button>
                         @endform
                     </td>

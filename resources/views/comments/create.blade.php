@@ -1,12 +1,12 @@
 <?php $meta = \App\Models\Comments\CommentMeta::GetMetaFor($article_type); ?>
 @if (isset($comment))
 @form(comment/edit)
-    @hidden(id $comment)
+    <x-input.hidden name="id" :value="$comment" />
 @else
     @form(comment/create)
 @endif
-    @hidden(article_id $article_id)
-    @hidden(article_type $article_type)
+    <x-input.hidden name="article_id" :value="$article_id" />
+    <x-input.hidden name="article_type" :value="$article_type" />
     @foreach ($meta as $m)
         @if ($article->commentsCanAddMeta($m))
             @if ($m == \App\Models\Comments\CommentMeta::RATING)

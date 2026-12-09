@@ -1,6 +1,6 @@
 <div class="poll-form">
     @form(poll/vote)
-        @hidden(id $poll)
+        <x-input.hidden name="id" :value="$poll" />
         @if ($errors->has('item_id'))
             <div class="has-error"><p class="help-block">Pick something to vote for!</p></div>
         @endif

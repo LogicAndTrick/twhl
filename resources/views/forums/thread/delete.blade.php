@@ -12,7 +12,7 @@
     </ol>
 
     @form(thread/delete)
-        @hidden(id $thread)
+        <x-input.hidden name="id" :value="$thread" />
         <p>You are about to delete a thread, making all the posts inaccessible. Are you sure?</p>
         @submit = Delete Thread
     @endform

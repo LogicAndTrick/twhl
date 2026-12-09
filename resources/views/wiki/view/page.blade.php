@@ -26,12 +26,12 @@
         @if (Auth::check())
             @if ($obj_subscription)
                 @form(wiki/unsubscribe)
-                    @hidden(id $revision->object_id)
+                    <x-input.hidden name="id" :value="$revision->object_id" />
                     <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Unsubscribe</button>
                 @endform
             @else
                 @form(wiki/subscribe)
-                    @hidden(id $revision->object_id)
+                    <x-input.hidden name="id" :value="$revision->object_id" />
                     <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Subscribe</button>
                 @endform
             @endif

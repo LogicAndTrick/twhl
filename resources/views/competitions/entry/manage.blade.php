@@ -22,7 +22,7 @@
                             <a href="{{ asset('uploads/competition/'.$shot->image_full) }}" target="_blank">See full image</a>
                         </p>
                         @form(competition-entry/delete-screenshot)
-                            @hidden(id $shot)
+                            <x-input.hidden name="id" :value="$shot" />
                             <button type="submit" class="delete-button btn btn-danger btn-xs"><span class="fas fa-xmark"></span> Delete</button>
                         @endform
                     </div>
@@ -36,7 +36,7 @@
     <hr/>
     <h3>Add Screenshot</h3>
     @form(competition-entry/add-screenshot upload=true)
-        @hidden(id $entry)
+        <x-input.hidden name="id" :value="$entry" />
         @file(screenshot) = Screenshot
         @submit = Add Screenshot
     @endform

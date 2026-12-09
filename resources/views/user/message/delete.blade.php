@@ -14,7 +14,7 @@
     <p>Are you sure you want to remove this message thread from your list?</p>
     <p>If another user replies to the thread, it will re-appear in the list.</p>
     @form(message/delete)
-        @hidden(id $thread)
+        <x-input.hidden name="id" :value="$thread" />
         @submit = Remove message thread
     @endform
 

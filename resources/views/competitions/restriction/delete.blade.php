@@ -11,7 +11,7 @@
     </ol>
 
     @form(competition-restriction/delete)
-        @hidden(id $restriction)
+        <x-input.hidden name="id" :value="$restriction" />
         <p>Are you sure you want to delete this restriction?</p>
         <div class="well bbcode">{!! $restriction->content_html !!}</div>
         @submit = Delete Restriction

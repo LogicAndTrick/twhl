@@ -24,7 +24,7 @@
     </div>
 
     @form(vault-review/create)
-        @hidden(item_id $item->id)
+        <x-input.hidden name="item_id" :value="$item->id" />
         <div class="row">
             <div class="col-md-2 col-sm-4 col-xs-6">
                 <h3 class="review-scores-label">Scores:</h3>

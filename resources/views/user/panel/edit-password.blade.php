@@ -10,7 +10,7 @@
     </ol>
 
     @form(panel/edit-password)
-        @hidden(id $user)
+        <x-input.hidden name="id" :value="$user" />
         @if ($need_original)
             <x-input.text name="original_password" type="password" label="Current Password" autocomplete="current-password" />
         @endif

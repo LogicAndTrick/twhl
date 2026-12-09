@@ -11,7 +11,7 @@
     </ol>
 
     @form(competition-group/delete)
-        @hidden(id $group)
+        <x-input.hidden name="id" :value="$group" />
         <p>Are you sure you want to delete this restriction group?</p>
         @submit = Delete Group
     @endform
