@@ -10,12 +10,13 @@
         <li class="active">Delete Entry</li>
     </ol>
 
-    @form(competition-entry/delete)
+    <form method="post" action="{{ act('competition-entry', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$entry" />
         <p>Are you sure you want to delete this competition entry?</p>
         @include('competitions.entry._entry', [ 'comp' => $comp, 'entry' => $entry, 'deleting' => true ])
         @include('competitions._gallery_javascript')
         @submit = Delete Entry
-    @endform
+    </form>
 
 @endsection

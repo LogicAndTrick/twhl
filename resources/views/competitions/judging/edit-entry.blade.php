@@ -11,8 +11,9 @@
         <li class="active">Edit Entry</li>
     </ol>
 
-    @form(competition-judging/edit-entry upload=true)
+    <form method="post" action="{{ act('competition-judging', 'edit-entry') }}" enctype="multipart/form-data">
+        @csrf
         <x-input.hidden name="user_id" :value="$entry" />
         @include('competitions.entry._entry-form-fields', [ 'comp' => $comp, 'entry' => $entry ])
-    @endform
+    </form>
 @endsection

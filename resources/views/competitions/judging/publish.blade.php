@@ -15,8 +15,9 @@
         Publishing the results will set the competition status to <strong>Closed</strong>
         and the results will be visible to all users. Are you sure you want to continue?
     </p>
-    @form(competition-judging/publish)
+    <form method="post" action="{{ act('competition-judging', 'publish') }}">
+        @csrf
         <x-input.hidden name="id" :value="$comp" />
         @submit = Publish Results
-    @endform
+    </form>
 @endsection

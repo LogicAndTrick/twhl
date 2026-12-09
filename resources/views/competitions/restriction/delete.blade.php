@@ -10,10 +10,11 @@
         <li class="active">Delete Restriction</li>
     </ol>
 
-    @form(competition-restriction/delete)
+    <form method="post" action="{{ act('competition-restriction', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$restriction" />
         <p>Are you sure you want to delete this restriction?</p>
         <div class="well bbcode">{!! $restriction->content_html !!}</div>
         @submit = Delete Restriction
-    @endform
+    </form>
 @endsection

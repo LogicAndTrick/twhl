@@ -9,7 +9,8 @@
         <li class="active">Create Poll</li>
     </ol>
 
-    @form(poll/create)
+    <form method="post" action="{{ act('poll', 'create') }}">
+        @csrf
         <x-input.text name="title" label="Poll Title" />
         <x-input.text name="close_date" label="Close Date (dd/mm/yyyy)" />
         <div class="wikicode-input">
@@ -17,5 +18,5 @@
         </div>
         @textarea(items class=small) = Poll Items (one per line)
         @submit = Create poll
-    @endform
+    </form>
 @endsection

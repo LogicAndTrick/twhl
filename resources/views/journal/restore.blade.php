@@ -10,9 +10,10 @@
         <li class="active">Restore Journal</li>
     </ol>
 
-    @form(journal/restore)
+    <form method="post" action="{{ act('journal', 'restore') }}">
+        @csrf
         <p>Are you sure you want to restore this journal?</p>
         <x-input.hidden name="id" :value="$journal" />
         @submit = Restore Journal
-    @endform
+    </form>
 @endsection

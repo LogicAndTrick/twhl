@@ -33,9 +33,10 @@
     <hr />
 
     <h3>Add Group</h3>
-    @form(competition-group/create)
+    <form method="post" action="{{ act('competition-group', 'create') }}">
+        @csrf
         <x-input.text name="title" label="Group Title" />
         @checkbox(is_multiple) = Allow Multiple Selection
         @submit = Create Group
-    @endform
+    </form>
 @endsection

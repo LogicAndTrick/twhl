@@ -17,7 +17,8 @@
     </div>
     <div class="row">
         <div class="col-xl-4 offset-xl-4 col-md-6 offset-md-3">
-            @form(auth/convert)
+            <form method="post" action="{{ act('auth', 'convert') }}">
+                @csrf
 
                 <p class="text-info">
                     Your email address is the only way we can contact you if you forget your password.
@@ -53,7 +54,7 @@
                 <div class="text-center">
                     <button type="submit" class="btn btn-primary">Continue</button>
                 </div>
-            @endform
+            </form>
         </div>
     </div>
 @endsection

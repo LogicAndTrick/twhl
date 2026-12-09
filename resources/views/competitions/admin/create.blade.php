@@ -9,7 +9,8 @@
         <li class="active">Create Competition</li>
     </ol>
 
-    @form(competition-admin/create upload=true)
+    <form method="post" action="{{ act('competition-admin', 'create') }}" enctype="multipart/form-data">
+        @csrf
         <x-input.text name="name" field-name="competition_name" label="Competition Name" />
         <?php $status = \App\Models\Competitions\CompetitionStatus::DRAFT; ?>
         @autocomplete(status_id api/competition-statuses $status) = Initial Status
@@ -25,5 +26,5 @@
         <x-input.text name="voting_close_date" label="Date Voting Closed (if applicable) (dd/mm/yyyy)" />
         @file(brief_attachment) = (Optional) Attachment (16mb limit)
         @submit = Create Competition
-    @endform
+    </form>
 @endsection

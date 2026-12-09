@@ -9,10 +9,11 @@
         <li class="active">Edit Group</li>
     </ol>
 
-    @form(competition-group/edit)
+    <form method="post" action="{{ act('competition-group', 'edit') }}">
+        @csrf
         <x-input.hidden name="id" :value="$group" />
         <x-input.text name="title" :value="$group" label="Group Title" />
         @checkbox(is_multiple $group) = Allow Multiple Selection
         @submit = Edit Group
-    @endform
+    </form>
 @endsection

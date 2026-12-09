@@ -13,8 +13,9 @@
 
     <p>Are you sure you want to delete this comment?</p>
     <div class="bbcode {{$comment->user->getClasses()}}">{!! $comment->content_html !!}</div>
-    @form(comment/delete)
+    <form method="post" action="{{ act('comment', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$comment" />
         @submit = Delete Comment
-    @endform
+    </form>
 @endsection

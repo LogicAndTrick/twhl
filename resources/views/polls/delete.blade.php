@@ -11,8 +11,9 @@
     </ol>
 
     <p>Are you sure you want to delete this poll?</p>
-    @form(poll/delete)
+    <form method="post" action="{{ act('poll', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$poll" />
         @submit = Delete poll
-    @endform
+    </form>
 @endsection

@@ -11,8 +11,9 @@
         <li class="active">Create Entry</li>
     </ol>
 
-    @form(competition-judging/create-entry upload=true)
+    <form method="post" action="{{ act('competition-judging', 'create-entry') }}" enctype="multipart/form-data">
+        @csrf
         @autocomplete(user_id api/users) = User
         @include('competitions.entry._entry-form-fields', [ 'comp' => $comp, 'entry' => null ])
-    @endform
+    </form>
 @endsection

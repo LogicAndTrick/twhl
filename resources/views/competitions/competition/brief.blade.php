@@ -132,9 +132,10 @@
         <div class="alert alert-info">
             <span class="fas fa-circle-info"></span> You can update your entry as many times as you like, prior to the competition close date. Only the most recent submission will be used.
         </div>
-        @form(competition-entry/submit upload=true)
+        <form method="post" action="{{ act('competition-entry', 'submit') }}" enctype="multipart/form-data">
+            @csrf
             @include('competitions.entry._entry-form-fields', [ 'comp' => $comp, 'entry' => $user_entry ])
-        @endform
+        </form>
     @endif
     @if ($comp->isClosed())
         @include('competitions.competition._results', [ 'comp' => $comp ])

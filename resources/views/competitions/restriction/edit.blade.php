@@ -10,12 +10,13 @@
         <li class="active">Edit Restriction</li>
     </ol>
 
-    @form(competition-restriction/edit)
+    <form method="post" action="{{ act('competition-restriction', 'edit') }}">
+        @csrf
         <x-input.hidden name="id" :value="$restriction" />
         @autocomplete(group_id api/competition-restriction-groups $restriction text=title) = Restriction Group
         <div class="wikicode-input">
             @textarea(content_text $restriction) = Restriction Content
         </div>
         @submit = Edit Restriction
-    @endform
+    </form>
 @endsection

@@ -10,9 +10,10 @@
         <li class="active">Delete</li>
     </ol>
 
-    @form(news/delete)
+    <form method="post" action="{{ act('news', 'delete') }}">
+        @csrf
         <p>Are you sure you want to delete this news post?</p>
         <x-input.hidden name="id" :value="$news" />
         @submit = Delete News Post
-    @endform
+    </form>
 @endsection

@@ -21,10 +21,11 @@
                         <p>
                             <a href="{{ asset('uploads/competition/'.$shot->image_full) }}" target="_blank">See full image</a>
                         </p>
-                        @form(competition-entry/delete-screenshot)
+                        <form method="post" action="{{ act('competition-entry', 'delete-screenshot') }}">
+                            @csrf
                             <x-input.hidden name="id" :value="$shot" />
                             <button type="submit" class="delete-button btn btn-danger btn-xs"><span class="fas fa-xmark"></span> Delete</button>
-                        @endform
+                        </form>
                     </div>
                 </li>
             @endforeach
@@ -35,9 +36,10 @@
 
     <hr/>
     <h3>Add Screenshot</h3>
-    @form(competition-entry/add-screenshot upload=true)
+    <form method="post" action="{{ act('competition-entry', 'add-screenshot') }}" enctype="multipart/form-data">
+        @csrf
         <x-input.hidden name="id" :value="$entry" />
         @file(screenshot) = Screenshot
         @submit = Add Screenshot
-    @endform
+    </form>
 @endsection

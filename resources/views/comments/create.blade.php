@@ -1,9 +1,11 @@
 <?php $meta = \App\Models\Comments\CommentMeta::GetMetaFor($article_type); ?>
 @if (isset($comment))
-@form(comment/edit)
+<form method="post" action="{{ act('comment', 'edit') }}">
+    @csrf
     <x-input.hidden name="id" :value="$comment" />
 @else
-    @form(comment/create)
+<form method="post" action="{{ act('comment', 'create') }}">
+    @csrf
 @endif
     <x-input.hidden name="article_id" :value="$article_id" />
     <x-input.hidden name="article_type" :value="$article_type" />
@@ -42,4 +44,4 @@
         @textarea(text $text) = Comment Text
     </div>
     @submit = Post Comment
-@endform
+</form>

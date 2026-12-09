@@ -10,12 +10,13 @@
         <li class="active">Edit Journal</li>
     </ol>
 
-    @form(journal/edit)
+    <form method="post" action="{{ act('journal', 'edit') }}">
+        @csrf
         <x-input.hidden name="id" :value="$journal" />
         <x-input.text name="title" :value="$journal" label="Journal Title" />
         <div class="wikicode-input">
             @textarea(content_text:text $journal) = Journal Content
         </div>
         @submit = Edit Journal
-    @endform
+    </form>
 @endsection

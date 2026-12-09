@@ -10,9 +10,10 @@
         <li class="active">Restore</li>
     </ol>
 
-    @form(news/restore)
+    <form method="post" action="{{ act('news', 'restore') }}">
+        @csrf
         <p>Are you sure you want to restore this news post?</p>
         <x-input.hidden name="id" :value="$news" />
         @submit = Restore News Post
-    @endform
+    </form>
 @endsection

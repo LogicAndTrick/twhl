@@ -10,7 +10,8 @@
         <li class="active">Edit Rules</li>
     </ol>
 
-    @form(competition-admin/edit-rules)
+    <form method="post" action="{{ act('competition-admin', 'edit-rules') }}">
+        @csrf
         <x-input.hidden name="id" :value="$comp" />
 
         @foreach ($groups as $group)
@@ -36,5 +37,5 @@
         @endforeach
 
         @submit = Edit Rules
-    @endform
+    </form>
 @endsection

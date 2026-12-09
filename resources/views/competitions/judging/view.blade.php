@@ -78,14 +78,15 @@
 
                         <?php $result = $comp->results->where('entry_id', $entry->id)->first(); ?>
                         <div>
-                            @form(competition-judging/edit)
+                            <form method="post" action="{{ act('competition-judging', 'edit') }}">
+                                @csrf
                                 <x-input.hidden name="id" :value="$entry" />
                                 @select(rank $rank_values $result ) = Rank
                                 <div class="wikicode-input">
                                     @textarea(content_text $result class=tiny) = Review Text
                                 </div>
                                 @submit = Save
-                            @endform
+                            </form>
                         </div>
                     </div>
                 </div>

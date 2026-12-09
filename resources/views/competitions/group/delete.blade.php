@@ -10,9 +10,10 @@
         <li class="active">Delete Group</li>
     </ol>
 
-    @form(competition-group/delete)
+    <form method="post" action="{{ act('competition-group', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$group" />
         <p>Are you sure you want to delete this restriction group?</p>
         @submit = Delete Group
-    @endform
+    </form>
 @endsection

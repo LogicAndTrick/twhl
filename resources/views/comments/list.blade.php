@@ -4,17 +4,19 @@
     <h2 class="me-auto">{{ $cc == 0 ? '' : $cc }} Comment{{ $cc == 1 ? '' : 's' }}</h2>
     @if (Auth::check())
         @if ($subscription)
-            @form(comment/unsubscribe)
+            <form method="post" action="{{ act('comment', 'unsubscribe') }}">
+                @csrf
                 <x-input.hidden name="type" :value="$article_type" />
                 <x-input.hidden name="article_id" :value="$article_id" />
                 <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Unsubscribe</button>
-            @endform
+            </form>
         @else
-            @form(comment/subscribe)
+            <form method="post" action="{{ act('comment', 'subscribe') }}">
+                @csrf
                 <x-input.hidden name="type" :value="$article_type" />
                 <x-input.hidden name="article_id" :value="$article_id" />
                 <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Subscribe</button>
-            @endform
+            </form>
         @endif
     @endif
 </div>

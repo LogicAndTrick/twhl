@@ -10,7 +10,8 @@
         <li class="active">Edit</li>
     </ol>
 
-    @form(competition-admin/edit upload=true)
+    <form method="post" action="{{ act('competition-admin', 'edit') }}" enctype="multipart/form-data">
+        @csrf
         <x-input.hidden name="id" :value="$comp" />
         <x-input.text name="name" field-name="competition_name" :value="$comp" label="Competition Name" />
         @autocomplete(status_id api/competition-statuses $comp) = Competition Status
@@ -36,5 +37,5 @@
             @textarea(results_outro_text $comp) = Results Outro Text (optional)
         </div>
         @submit = Edit Competition
-    @endform
+    </form>
 @endsection

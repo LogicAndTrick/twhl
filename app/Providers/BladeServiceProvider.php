@@ -381,19 +381,4 @@ class BladeServiceProvider extends ServiceProvider
         if ($expression === 'true') return $attributeName;
         return "<?php if ($expression) echo '$attributeName'; ?>";
     }
-
-    private static function inputPatternByName(string $pattern_name): string
-    {
-        $description = null;
-        $pattern = null;
-
-        if ($pattern_name === 'wiki-title') {
-            $characters = WikiRevision::disallowedTitleCharacters();
-            $description = "These symbols are not allowed: $characters";
-            $pattern = '[^' . preg_quote($characters) . ']*';
-        }
-
-        if (!$pattern) return '';
-        return 'pattern="' . BladeServiceProvider::esc($pattern) . '" data-patterndescription="' . BladeServiceProvider::esc($description) . '"';
-    }
 }

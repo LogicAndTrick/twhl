@@ -1,5 +1,6 @@
 <div class="poll-form">
-    @form(poll/vote)
+    <form method="post" action="{{ act('poll', 'vote') }}">
+        @csrf
         <x-input.hidden name="id" :value="$poll" />
         @if ($errors->has('item_id'))
             <div class="has-error"><p class="help-block">Pick something to vote for!</p></div>
@@ -19,5 +20,5 @@
                 <button class="btn btn-info" type="button" disabled>Login to vote</button>
             @endif
         </p>
-    @endform
+    </form>
 </div>

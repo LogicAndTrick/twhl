@@ -10,7 +10,8 @@
         <li class="active">Edit Poll</li>
     </ol>
 
-    @form(poll/edit)
+    <form method="post" action="{{ act('poll', 'edit') }}">
+        @csrf
         <x-input.hidden name="id" :value="$poll" />
         <x-input.text name="title" :value="$poll" label="Poll Title" />
         <x-input.text name="close_date" :value="$poll" format="d/m/Y" label="Close Date (dd/mm/yyyy)" />
@@ -20,5 +21,5 @@
         <div class="alert alert-warning">Changing the order of the items or deleting from the middle will screw up the votes. Be careful.</div>
         @textarea(items $items class=small) = Poll Items (one per line)
         @submit = Edit poll
-    @endform
+    </form>
 @endsection

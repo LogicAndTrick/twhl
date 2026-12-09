@@ -8,7 +8,8 @@
     </h1>
     <div class="row">
         <div class="col-xl-4 offset-xl-4 col-md-6 offset-md-3">
-            @form(password/reset)
+            <form method="post" action="{{ act('password', 'reset') }}">
+                @csrf
                 <x-input.hidden name="token" :value="$token" />
                 <x-input.text name="email" label="Email" />
                 <x-input.text name="password" type="password" label="New Password" autocomplete="new-password" />
@@ -17,7 +18,7 @@
                 <div class="text-center">
                     <button type="submit" class="btn btn-primary">Reset Password</button>
                 </div>
-            @endform
+            </form>
         </div>
     </div>
 @endsection

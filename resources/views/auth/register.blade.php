@@ -14,7 +14,8 @@
 
     <div class="row">
         <div class="col-xl-4 offset-xl-4 col-md-6 offset-md-3">
-            @form(auth/register)
+            <form method="post" action="{{ act('auth', 'register') }}">
+                @csrf
                 <x-input.text name="name" label="Username" />
 
                 <hr/>
@@ -54,7 +55,7 @@
                 <div class="text-center">
                     <button type="submit" class="btn btn-primary">Register</button>
                 </div>
-            @endform
+            </form>
         </div>
     </div>
 @endsection

@@ -9,11 +9,12 @@
         <li class="active">Create News</li>
     </ol>
 
-    @form(news/create)
+    <form method="post" action="{{ act('news', 'create') }}">
+        @csrf
         <x-input.text name="title" label="News Post Title" />
         <div class="wikicode-input">
             @textarea(text) = News Post Content
         </div>
         @submit = Create News Post
-    @endform
+    </form>
 @endsection
