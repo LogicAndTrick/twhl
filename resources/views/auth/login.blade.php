@@ -12,7 +12,7 @@
             @form(auth/login)
                 <?php $login_form_checked = true; ?>
                 <x-input.text name="email" label="Email or Username" />
-                @password(password) = Password
+                <x-input.text name="password" type="password" label="Password" autocomplete="current-password" />
                 @checkbox(remember $login_form_checked) = Remember Me
                 <div>
                     <button type="submit" class="btn btn-primary">Login</button>

@@ -11,8 +11,8 @@
             @form(password/reset)
                 @hidden(token $token)
                 <x-input.text name="email" label="Email" />
-                @password(password) = New Password
-                @password(password_confirmation) = Confirm Password
+                <x-input.text name="password" type="password" label="New Password" autocomplete="new-password" />
+                <x-input.text name="password_confirmation" type="password" label="Confirm Password" autocomplete="new-password" />
 
                 <div class="text-center">
                     <button type="submit" class="btn btn-primary">Reset Password</button>

@@ -12,10 +12,10 @@
     @form(panel/edit-password)
         @hidden(id $user)
         @if ($need_original)
-            @password(original_password) = Current Password
+            <x-input.text name="original_password" type="password" label="Current Password" autocomplete="current-password" />
         @endif
-        @password(password) = New Password
-        @password(password_confirmation) = Confirm New Password
+        <x-input.text name="password" type="password" label="New Password" autocomplete="new-password" />
+        <x-input.text name="password_confirmation" type="password" label="Confirm New Password" autocomplete="new-password" />
         @submit = Update Password
     @endform
 @endsection

@@ -77,65 +77,6 @@ class BladeServiceProvider extends ServiceProvider
             }, $view);
         });
 
-        // @text(name:mapped_name $model) = Label
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('text');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['name'], ['format' => null, 'pattern_name' => '', 'placeholder' => '', 'required' => 'false'], 'label');
-
-                $expl_name = explode(':', $parameters['name']);
-                $name = $expl_name[0];
-                $mapped_name = Arr::get($expl_name, 1, $name);
-                $name_array = "['$name', '$mapped_name']";
-                $format = $parameters['format'];
-                $required = $this->evaluatedBooleanAttribute($parameters, 'required');
-                $type = in_array($format, ['url']) ? $format : 'text';
-                $pattern_attributes = BladeServiceProvider::inputPatternByName($parameters['pattern_name']);
-
-                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
-                $id = $this->generateHtmlId($name);
-                $var = Arr::get($parameters, '$', 'null');
-                $var = Arr::get($parameters, 'value', $var);
-                $placeholder = BladeServiceProvider::esc($parameters['placeholder']);
-                if (!$placeholder) $placeholder = $label;
-
-                $collect = "<?php echo \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name', '$format'); ?>";
-                $error_class = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorClass(\$errors, $name_array); ?>";
-                $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
-
-                return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                    "<input type='$type' class='form-control' id='$id' name='$mapped_name' value='$collect' placeholder='$placeholder' $pattern_attributes $required />" .
-                    "$error_message</div>";
-            }, $view);
-        });
-
-        // @password(name:mapped_name $model) = Label
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('password');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['name'], ['format' => null, 'placeholder' => 'Password'], 'label');
-
-                $expl_name = explode(':', $parameters['name']);
-                $name = $expl_name[0];
-                $mapped_name = Arr::get($expl_name, 1, $name);
-                $name_array = "['$name', '$mapped_name']";
-                $format = $parameters['format'];
-
-                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
-                $id = $this->generateHtmlId($name);
-                $var = Arr::get($parameters, '$', 'null');
-                $var = Arr::get($parameters, 'value', $var);
-
-                $collect = "<?php echo \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name', '$format'); ?>";
-                $error_class = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorClass(\$errors, $name_array); ?>";
-                $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
-
-                return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                    "<input type='password' class='form-control' id='$id' name='$mapped_name' value='$collect' placeholder='${parameters['placeholder']}' />" .
-                    "$error_message</div>";
-            }, $view);
-        });
-
         // @select(name:mapped_name $model items=$values) = Label
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('select');

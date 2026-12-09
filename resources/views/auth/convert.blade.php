@@ -31,9 +31,9 @@
                     Your password must be reset to use TWHL's new encryption method.
                     You can reset to the same password if you want to.
                 </p>
-                @password(old_password) = Current Password
-                @password(password) = New Password
-                @password(password_confirmation) = Confirm New Password
+                <x-input.text name="old_password" type="password" label="Current Password" autocomplete="current-password" />
+                <x-input.text name="password" type="password" label="New Password" autocomplete="new-password" />
+                <x-input.text name="password_confirmation" type="password" label="Confirm New Password" autocomplete="new-password" />
                 <hr/>
 
                 <p>

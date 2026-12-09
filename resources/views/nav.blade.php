@@ -91,7 +91,7 @@
                                     <div class="navbar-form login-form">
                                         <?php $login_form_checked = true; ?>
                                         <x-input.text name="email" placeholder="Email/username" label="Email or Username" />
-                                        @password(password) = Password
+                                        <x-input.text name="password" type="password" label="Password" autocomplete="current-password" />
                                         @checkbox(remember $login_form_checked) = Remember Me
                                         <div>
                                             <button type="submit" class="btn btn-primary d-block w-100">Login</button>

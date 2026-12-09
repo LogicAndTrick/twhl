@@ -26,8 +26,8 @@
                 <x-input.text name="email_confirmation" label="Confirm Email" />
                 <hr/>
 
-                @password(password) = Password
-                @password(password_confirmation) = Confirm Password
+                <x-input.text name="password" type="password" label="Password" autocomplete="new-password" />
+                <x-input.text name="password_confirmation" type="password" label="Confirm Password" autocomplete="new-password" />
                 <hr/>
 
                 <div class="d-flex justify-content-center">
