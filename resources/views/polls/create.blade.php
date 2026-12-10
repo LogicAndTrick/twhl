@@ -13,10 +13,8 @@
         @csrf
         <x-input.text name="title" label="Poll Title" />
         <x-input.text name="close_date" label="Close Date (dd/mm/yyyy)" />
-        <div class="wikicode-input">
-            @textarea(content_text class=small) = Poll Description (don't put the items in here)
-        </div>
-        @textarea(items class=small) = Poll Items (one per line)
+        <x-input.textarea name="content_text" class="small" label="Poll Description (don't put the items in here)" />
+        <x-input.textarea name="items" class="small" label="Poll Items (one per line)" :wikicode="false" />
         @submit = Create poll
     </form>
 @endsection

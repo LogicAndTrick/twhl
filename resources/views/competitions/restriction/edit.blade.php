@@ -14,9 +14,7 @@
         @csrf
         <x-input.hidden name="id" :value="$restriction" />
         @autocomplete(group_id api/competition-restriction-groups $restriction text=title) = Restriction Group
-        <div class="wikicode-input">
-            @textarea(content_text $restriction) = Restriction Content
-        </div>
+        <x-input.textarea name="content_text" :value="$restriction" label="Restriction Content" />
         @submit = Edit Restriction
     </form>
 @endsection

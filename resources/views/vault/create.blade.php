@@ -64,9 +64,7 @@
         <?php $fr_def = !old('_token') || !!old('flag_ratings') ?>
         <x-input.checkbox name="flag_ratings" :value="$fr_def" label="Allow ratings for this content" />
 
-        <div class="wikicode-input">
-            @textarea(content_text required=true) = Description
-        </div>
+        <x-input.textarea name="content_text" required label="Description" />
 
         @submit = Create Vault Item
     </form>

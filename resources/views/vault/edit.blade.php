@@ -65,9 +65,7 @@
 
         <x-input.checkbox name="flag_ratings" :value="$item" label="Allow ratings for this content" />
 
-        <div class="wikicode-input">
-            @textarea(content_text $item required=true) = Description
-        </div>
+        <x-input.textarea name="content_text" :value="$item" required label="Description" />
 
         @submit = Edit Vault Item
     </form>

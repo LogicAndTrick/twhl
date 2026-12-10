@@ -34,9 +34,7 @@
             </div>
         </div>
 
-        <div class="wikicode-input">
-            @textarea(content_text $review) = Review Content
-        </div>
+        <x-input.textarea name="content_text" :value="$review" label="Review Content" />
 
         @submit = Edit Review
     </form>

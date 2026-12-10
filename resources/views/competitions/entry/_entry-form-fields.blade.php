@@ -28,9 +28,7 @@
     <div class="alert alert-info"><span class="fas fa-circle-info"></span> You can add more screenshots to your entry later.</div>
 @endif
 
-<div class="wikicode-input">
-    @textarea(content_text class=small $entry) = Entry Description
-</div>
+<x-input.textarea name="content_text" :value="$entry" class="small" label="Entry Description" />
 @submit = Submit Entry
 
 <script type="text/javascript" defer>

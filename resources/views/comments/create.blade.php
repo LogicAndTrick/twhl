@@ -40,8 +40,6 @@
         @endif
     @endforeach
     <?php $text = Request::old('text') !== null ? Request::old('text') : (isset($comment) ? $comment->content_text : $text); ?>
-    <div class="wikicode-input">
-        @textarea(text $text) = Comment Text
-    </div>
+    <x-input.textarea name="text" :value="$text" label="Comment Text" />
     @submit = Post Comment
 </form>

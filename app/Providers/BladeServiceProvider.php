@@ -59,34 +59,6 @@ class BladeServiceProvider extends ServiceProvider
             return preg_replace($pattern, '$1</form>$2', $view);
         });
 
-        // @textarea(name:mapped_name $model) = Label
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('textarea');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['name'], ['class' => '', 'required' => 'false'], 'label');
-
-                $expl_name = explode(':', $parameters['name']);
-                $name = $expl_name[0];
-                $mapped_name = Arr::get($expl_name, 1, $name);
-                $name_array = "['$name', '$mapped_name']";
-                $class = $parameters['class'];
-                $required = $this->evaluatedBooleanAttribute($parameters, 'required');
-
-                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
-                $id = $this->generateHtmlId($name);
-                $var = Arr::get($parameters, '$', 'null');
-                $var = Arr::get($parameters, 'value', $var);
-
-                $collect = "<?php echo \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name'); ?>";
-                $error_class = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorClass(\$errors, $name_array); ?>";
-                $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
-
-                return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                    "<textarea class='form-control $class' id='$id' name='$mapped_name' $required>$collect</textarea>" .
-                    "$error_message</div>";
-            }, $view);
-        });
-
         // @autocomplete(name:mapped_name url $model) = Label
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('autocomplete');

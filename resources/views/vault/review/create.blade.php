@@ -47,9 +47,7 @@
             </div>
         </div>
 
-        <div class="wikicode-input">
-            @textarea(content_text) = Review Content
-        </div>
+        <x-input.textarea name="content_text" label="Review Content" />
 
         @submit = Add Review
     </form>

@@ -82,9 +82,7 @@
                                 @csrf
                                 <x-input.hidden name="id" :value="$entry" />
                                 <x-input.select name="rank" :items="$rank_values" :value="$result" label="Rank" />
-                                <div class="wikicode-input">
-                                    @textarea(content_text $result class=tiny) = Review Text
-                                </div>
+                                <x-input.textarea name="content_text" :value="$result" class="tiny" label="Review Text" />
                                 @submit = Save
                             </form>
                         </div>

@@ -19,9 +19,7 @@
         @autocomplete(judge_type_id api/competition-judge-types $comp) = Judging Method
         @autocomplete(engines[] api/engines multiple=true $comp) = Allowed Engines
         @autocomplete(judges[] api/users multiple=true $comp) = Judges (if applicable)
-        <div class="wikicode-input">
-            @textarea(brief_text $comp) = Competition Brief
-        </div>
+        <x-input.textarea name="brief_text" :value="$comp" label="Competition Brief" />
         <x-input.text name="open_date" :value="$comp" format="d/m/Y" label="Date Open (dd/mm/yyyy)" />
         <x-input.text name="close_date" :value="$comp" format="d/m/Y" label="Date Closed (dd/mm/yyyy)" />
         <x-input.text name="voting_close_date" :value="$comp" format="d/m/Y" label="Date Voting Closed (if applicable) (dd/mm/yyyy)" />
@@ -30,12 +28,8 @@
             <p>Current Attachment: {{ $comp->brief_attachment }}</p>
             <x-input.checkbox name="delete_attachment" label="Delete the attachment" />
         @endif
-        <div class="wikicode-input">
-            @textarea(results_intro_text $comp) = Results Intro Text (required to close)
-        </div>
-        <div class="wikicode-input">
-            @textarea(results_outro_text $comp) = Results Outro Text (optional)
-        </div>
+        <x-input.textarea name="results_intro_text" :value="$comp" label="Results Intro Text (required to close)" />
+        <x-input.textarea name="results_outro_text" :value="$comp" label="Results Outro Text (optional)" />
         @submit = Edit Competition
     </form>
 @endsection

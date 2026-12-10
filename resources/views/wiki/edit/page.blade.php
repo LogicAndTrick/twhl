@@ -26,9 +26,7 @@
             <x-input.text name="title" :value="$revision" pattern-name="wiki-title" label="Page Title" />
             @file(file) = Choose File (leave blank to keep the existing file)
         @endif
-        <div class="wikicode-input">
-            @textarea(content_text $revision) = Page Content
-        </div>
+        <x-input.textarea name="content_text" :value="$revision" label="Page Content" />
         <x-input.text name="message" label="Description of Edit" />
         @if (permission('WikiAdmin'))
             @autocomplete(permission_id api/permissions $revision->wiki_object clearable=true) = Permission required to modify

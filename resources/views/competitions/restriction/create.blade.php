@@ -13,9 +13,7 @@
     <form method="post" action="{{ act('competition-restriction', 'create') }}">
         @csrf
         @autocomplete(group_id api/competition-restriction-groups $group_id text=title) = Restriction Group
-        <div class="wikicode-input">
-            @textarea(content_text) = Restriction Content
-        </div>
+        <x-input.textarea name="content_text" label="Restriction Content" />
         @submit = Add Restriction
     </form>
 @endsection

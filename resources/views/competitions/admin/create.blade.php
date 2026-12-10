@@ -18,9 +18,7 @@
         @autocomplete(judge_type_id api/competition-judge-types) = Judging Method
         @autocomplete(engines[] api/engines multiple=true) = Allowed Engines
         @autocomplete(judges[] api/users multiple=true) = Judges (if applicable)
-        <div class="wikicode-input">
-            @textarea(brief_text) = Competition Brief
-        </div>
+        <x-input.textarea name="brief_text" label="Competition Brief" />
         <x-input.text name="open_date" label="Date Open (dd/mm/yyyy)" />
         <x-input.text name="close_date" label="Date Closed (dd/mm/yyyy)" />
         <x-input.text name="voting_close_date" label="Date Voting Closed (if applicable) (dd/mm/yyyy)" />

@@ -65,9 +65,7 @@
                     </div>
                     <div class="col-md-6"></div>
                 </div>
-                <div class="wikicode-input">
-                    @textarea(info_biography_text $user class=medium) = Enter any additional interesting information here
-                </div>
+                <x-input.textarea name="info_biography_text" :value="$user" class="medium" label="Enter any additional interesting information here" />
             </div>
         </div>
         <div class="text-center m-3">

@@ -14,9 +14,7 @@
         <x-input.hidden name="id" :value="$forum" />
         <x-input.text name="name" field-name="forum_name" :value="$forum" label="Name" />
         <x-input.text name="slug" :value="$forum" label="URL Slug" />
-        <div class="wikicode-input">
-            @textarea(description $forum) = Description
-        </div>
+        <x-input.textarea name="description" :value="$forum" label="Description" />
         @autocomplete(permission_id api/permissions $forum clearable=true) = Required Permission
         @submit
     </form>

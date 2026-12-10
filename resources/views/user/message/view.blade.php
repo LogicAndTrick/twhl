@@ -49,9 +49,7 @@
     @form(message/send)
         <x-input.hidden name="id" :value="$thread" />
         @autocomplete(users[] api/users multiple=true) = Invite additional users to this thread
-        <div class="wikicode-input">
-            @textarea(content_text) = Message content
-        </div>
+        <x-input.textarea name="content_text" label="Message content" />
         @submit = Send Message
     @endform
 

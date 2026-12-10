@@ -14,9 +14,7 @@
         @csrf
         <input type="hidden" name="forum_id" value="{{ $forum->id }}" />
         <x-input.text name="title" label="Thread Title" />
-        <div class="wikicode-input">
-            @textarea(text) = Post Content
-        </div>
+        <x-input.textarea name="text" label="Post Content" />
         @submit = Create Thread
     </form>
 @endsection

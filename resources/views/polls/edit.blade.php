@@ -15,11 +15,9 @@
         <x-input.hidden name="id" :value="$poll" />
         <x-input.text name="title" :value="$poll" label="Poll Title" />
         <x-input.text name="close_date" :value="$poll" format="d/m/Y" label="Close Date (dd/mm/yyyy)" />
-        <div class="wikicode-input">
-            @textarea(content_text $poll class=small) = Poll Description (don't put the items in here)
-        </div>
+        <x-input.textarea name="content_text" :value="$poll" class="small" label="Poll Description (don't put the items in here)" />
         <div class="alert alert-warning">Changing the order of the items or deleting from the middle will screw up the votes. Be careful.</div>
-        @textarea(items $items class=small) = Poll Items (one per line)
+        <x-input.textarea name="items" :value="$items" class="small" label="Poll Items (one per line)" :wikicode="false" />
         @submit = Edit poll
     </form>
 @endsection

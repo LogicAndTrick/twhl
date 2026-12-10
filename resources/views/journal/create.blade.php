@@ -12,9 +12,7 @@
     <form method="post" action="{{ act('journal', 'create') }}">
         @csrf
         <x-input.text name="title" label="Journal Title" />
-        <div class="wikicode-input">
-            @textarea(text) = Journal Content
-        </div>
+        <x-input.textarea name="text" label="Journal Content" />
         @submit = Create Journal
     </form>
 @endsection

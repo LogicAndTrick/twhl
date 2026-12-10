@@ -125,9 +125,7 @@
             @csrf
             <h3>Post a Reply</h3>
             <input type="hidden" name="thread_id" value="{{ $thread->id }}" />
-            <div class="wikicode-input">
-                @textarea(text) = Post Content
-            </div>
+            <x-input.textarea name="text" label="Post Content" />
             @submit
         </form>
     @endif

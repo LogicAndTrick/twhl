@@ -17,9 +17,7 @@
         @if (permission('ForumAdmin'))
             @autocomplete(user_id api/users $post) = Post Owner
         @endif
-        <div class="wikicode-input">
-            @textarea(content_text $post) = Post Content
-        </div>
+        <x-input.textarea name="content_text" :value="$post" label="Post Content" />
         @submit = Edit Post
     </form>
 @endsection

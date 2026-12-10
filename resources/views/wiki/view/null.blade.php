@@ -16,9 +16,7 @@
     <p>You can create it if you think it is missing.</p>
     @form(wiki/create)
         <x-input.text name="title" :value="$slug_title" label="Page Title" />
-        <div class="wikicode-input">
-            @textarea(content_text) = Page Content
-        </div>
+        <x-input.textarea name="content_text" label="Page Content" />
         @submit = Create Page
     @endform
 @endif

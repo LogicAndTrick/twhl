@@ -14,9 +14,7 @@
         @csrf
         <x-input.hidden name="id" :value="$news" />
         <x-input.text name="title" :value="$news" label="News Post Title" />
-        <div class="wikicode-input">
-            @textarea(content_text:text $news) = News Post Content
-        </div>
+        <x-input.textarea name="content_text" field-name="text" :value="$news" label="News Post Content" />
         @submit = Edit News Post
     </form>
 @endsection
