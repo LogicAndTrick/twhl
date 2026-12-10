@@ -9,7 +9,8 @@
         <li class="active">Edit</li>
     </ol>
 
-    @form(forum/edit)
+    <form method="post" action="{{ act('forum', 'edit') }}">
+        @csrf
         <x-input.hidden name="id" :value="$forum" />
         <x-input.text name="name" field-name="forum_name" :value="$forum" label="Name" />
         <x-input.text name="slug" :value="$forum" label="URL Slug" />
@@ -18,5 +19,5 @@
         </div>
         @autocomplete(permission_id api/permissions $forum clearable=true) = Required Permission
         @submit
-    @endform
+    </form>
 @endsection

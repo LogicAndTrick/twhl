@@ -23,7 +23,8 @@
         </p>
     </div>
 
-    @form(vault-review/create)
+    <form method="post" action="{{ act('vault-review', 'create') }}">
+        @csrf
         <x-input.hidden name="item_id" :value="$item->id" />
         <div class="row">
             <div class="col-md-2 col-sm-4 col-xs-6">
@@ -51,6 +52,6 @@
         </div>
 
         @submit = Add Review
-    @endform
+    </form>
 
 @endsection

@@ -10,9 +10,10 @@
         <li class="active">Delete Item</li>
     </ol>
 
-    @form(vault/delete)
+    <form method="post" action="{{ act('vault', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$item" />
         <p>You are about to delete this vault item. If you proceed, the content will no longer be available on TWHL. Are you sure?</p>
         @submit = Delete Vault Item
-    @endform
+    </form>
 @endsection

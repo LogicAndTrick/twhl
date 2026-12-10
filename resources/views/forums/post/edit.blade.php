@@ -11,7 +11,8 @@
         <li class="active">Edit Post</li>
     </ol>
 
-    @form(post/edit)
+    <form method="post" action="{{ act('post', 'edit') }}">
+        @csrf
         <x-input.hidden name="id" :value="$post" />
         @if (permission('ForumAdmin'))
             @autocomplete(user_id api/users $post) = Post Owner
@@ -20,5 +21,5 @@
             @textarea(content_text $post) = Post Content
         </div>
         @submit = Edit Post
-    @endform
+    </form>
 @endsection

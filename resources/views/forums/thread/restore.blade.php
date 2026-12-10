@@ -11,9 +11,10 @@
         <li class="active">Restore Thread</li>
     </ol>
 
-    @form(thread/restore)
+    <form method="post" action="{{ act('thread', 'restore') }}">
+        @csrf
         <x-input.hidden name="id" :value="$thread" />
         <p>Restoring this thread will make all posts in the thread visible again. Are you sure?</p>
         @submit = Restore Thread
-    @endform
+    </form>
 @endsection

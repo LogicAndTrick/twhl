@@ -11,12 +11,13 @@
         <li class="active">Restore Post</li>
     </ol>
 
-    @form(post/restore)
+    <form method="post" action="{{ act('post', 'restore') }}">
+        @csrf
         <x-input.hidden name="id" :value="$post" />
         <p>Restoring this post will make it visible again. Are you sure?</p>
         <div class="card card-body">
             <div class="bbcode {{$post->user->getClasses()}}">{!! $post->content_html !!}</div>
         </div>
         @submit = Restore Post
-    @endform
+    </form>
 @endsection

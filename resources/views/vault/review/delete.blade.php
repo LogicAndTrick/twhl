@@ -10,10 +10,11 @@
         <li class="active">Delete Review</li>
     </ol>
 
-    @form(vault-review/delete)
+    <form method="post" action="{{ act('vault-review', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$review" />
         <p>You are about to delete this review. If you proceed, the review will no longer be available on TWHL. Are you sure?</p>
         @submit = Delete Review
-    @endform
+    </form>
 
 @endsection

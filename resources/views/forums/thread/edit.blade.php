@@ -11,7 +11,8 @@
         <li class="active">Edit Thread</li>
     </ol>
 
-    @form(thread/edit)
+    <form method="post" action="{{ act('thread', 'edit') }}">
+        @csrf
         <x-input.hidden name="id" :value="$thread" />
         <x-input.text name="title" :value="$thread" label="Title" />
         @autocomplete(forum_id api/forums $thread) = Forum
@@ -19,5 +20,5 @@
         <x-input.checkbox name="is_open" :value="$thread" label="Thread is open" />
         <x-input.checkbox name="is_sticky" :value="$thread" label="Thread is sticky" />
         @submit = Edit Thread
-    @endform
+    </form>
 @endsection

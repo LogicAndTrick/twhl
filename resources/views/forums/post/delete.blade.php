@@ -11,7 +11,8 @@
         <li class="active">Delete Post</li>
     </ol>
 
-    @form(post/delete)
+    <form method="post" action="{{ act('post', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$post" />
         <p>Are you sure you want to delete this post?</p>
         <div class="form-group">
@@ -20,5 +21,5 @@
             </div>
         </div>
         @submit = Delete Post
-    @endform
+    </form>
 @endsection

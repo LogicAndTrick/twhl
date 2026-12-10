@@ -10,7 +10,8 @@
     </ol>
 
     <p>Here you can upload a map, mod, texture pack, model, or other modding resources to the TWHL vault!</p>
-    @form(vault/create upload=true)
+    <form method="post" action="{{ act('vault', 'create') }}" enctype="multipart/form-data">
+        @csrf
         @autocomplete(engine_id api/engines required=true) = Game Engine
         @autocomplete(game_id api/games required=true) = Game
         @autocomplete(category_id api/vault-categories required=true) = Category
@@ -68,7 +69,7 @@
         </div>
 
         @submit = Create Vault Item
-    @endform
+    </form>
 @endsection
 
 @section('scripts')

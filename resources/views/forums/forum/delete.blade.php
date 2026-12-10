@@ -9,9 +9,10 @@
         <li class="active">Delete</li>
     </ol>
 
-    @form(forum/delete)
+    <form method="post" action="{{ act('forum', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$forum" />
         <p>Deleting a forum is probably not a great idea. Are you sure?</p>
         @submit = Delete Forum
-    @endform
+    </form>
 @endsection

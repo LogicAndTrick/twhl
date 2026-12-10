@@ -9,9 +9,10 @@
         <li class="active">Restore</li>
     </ol>
 
-    @form(forum/restore)
+    <form method="post" action="{{ act('forum', 'restore') }}">
+        @csrf
         <x-input.hidden name="id" :value="$forum" />
         <p>Restoring this forum will make it visible again. Are you sure?</p>
         @submit = Restore Forum
-    @endform
+    </form>
 @endsection

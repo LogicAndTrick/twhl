@@ -10,9 +10,10 @@
         <li class="active">Restore Item</li>
     </ol>
 
-    @form(vault/restore)
+    <form method="post" action="{{ act('vault', 'restore') }}">
+        @csrf
         <x-input.hidden name="id" :value="$item" />
         <p>You are about to restore this deleted vault item. This will un-delete the content and make it visible to all users again. Are you sure?</p>
         @submit = Restore Vault Item
-    @endform
+    </form>
 @endsection

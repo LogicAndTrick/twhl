@@ -10,12 +10,13 @@
         <li class="active">Create Thread</li>
     </ol>
 
-    @form(thread/create)
+    <form method="post" action="{{ act('thread', 'create') }}">
+        @csrf
         <input type="hidden" name="forum_id" value="{{ $forum->id }}" />
         <x-input.text name="title" label="Thread Title" />
         <div class="wikicode-input">
             @textarea(text) = Post Content
         </div>
         @submit = Create Thread
-    @endform
+    </form>
 @endsection

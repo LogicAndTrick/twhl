@@ -27,15 +27,17 @@
         <li class="ms-auto no-breadcrumb">
             @if (Auth::check())
                 @if ($subscription)
-                    @form(thread/unsubscribe)
+                    <form method="post" action="{{ act('thread', 'unsubscribe') }}">
+                        @csrf
                         <x-input.hidden name="id" :value="$thread->id" />
                         <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Unsubscribe</button>
-                    @endform
+                    </form>
                 @else
-                    @form(thread/subscribe)
+                    <form method="post" action="{{ act('thread', 'subscribe') }}">
+                        @csrf
                         <x-input.hidden name="id" :value="$thread->id" />
                         <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Subscribe</button>
-                    @endform
+                    </form>
                 @endif
             @endif
         </li>
@@ -119,13 +121,14 @@
                 This thread is closed, regular users are not able to post in it.
             </div>
         @endif
-        @form(post/create)
+        <form method="post" action="{{ act('post', 'create') }}">
+            @csrf
             <h3>Post a Reply</h3>
             <input type="hidden" name="thread_id" value="{{ $thread->id }}" />
             <div class="wikicode-input">
                 @textarea(text) = Post Content
             </div>
             @submit
-        @endform
+        </form>
     @endif
 @endsection

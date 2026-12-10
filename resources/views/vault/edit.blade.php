@@ -10,7 +10,8 @@
         <li class="active">Edit Item</li>
     </ol>
 
-    @form(vault/edit upload=true)
+    <form method="post" action="{{ act('vault', 'edit') }}" enctype="multipart/form-data">
+        @csrf
         <x-input.hidden name="id" :value="$item" />
         @autocomplete(engine_id api/engines $item) = Game Engine
         @autocomplete(game_id api/games $item) = Game
@@ -69,7 +70,7 @@
         </div>
 
         @submit = Edit Vault Item
-    @endform
+    </form>
 @endsection
 
 @section('scripts')

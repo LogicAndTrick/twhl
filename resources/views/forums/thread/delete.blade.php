@@ -11,9 +11,10 @@
         <li class="active">Delete Thread</li>
     </ol>
 
-    @form(thread/delete)
+    <form method="post" action="{{ act('thread', 'delete') }}">
+        @csrf
         <x-input.hidden name="id" :value="$thread" />
         <p>You are about to delete a thread, making all the posts inaccessible. Are you sure?</p>
         @submit = Delete Thread
-    @endform
+    </form>
 @endsection

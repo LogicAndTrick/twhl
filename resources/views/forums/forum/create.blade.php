@@ -9,7 +9,8 @@
         <li class="active">Create</li>
     </ol>
 
-    @form(forum/create)
+    <form method="post" action="{{ act('forum', 'create') }}">
+        @csrf
         <h3>Create Forum</h3>
         <x-input.text name="name" field-name="forum_name" label="Name" />
         <x-input.text name="slug" label="URL Slug" />
@@ -18,5 +19,5 @@
         </div>
         @autocomplete(permission_id api/permissions clearable=true) = Required Permission
         @submit = Create Forum
-    @endform
+    </form>
 @endsection

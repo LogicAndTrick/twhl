@@ -10,7 +10,8 @@
         <li class="active">Edit Review</li>
     </ol>
 
-    @form(vault-review/edit)
+    <form method="post" action="{{ act('vault-review', 'edit') }}">
+        @csrf
         <x-input.hidden name="id" :value="$review" />
         <div class="row">
             <div class="col-md-2 col-sm-4 col-xs-6">
@@ -38,6 +39,6 @@
         </div>
 
         @submit = Edit Review
-    @endform
+    </form>
 
 @endsection
