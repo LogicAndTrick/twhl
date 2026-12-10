@@ -14,7 +14,7 @@
                 <?php $login_form_checked = true; ?>
                 <x-input.text name="email" label="Email or Username" />
                 <x-input.text name="password" type="password" label="Password" autocomplete="current-password" />
-                @checkbox(remember $login_form_checked) = Remember Me
+                <x-input.checkbox name="remember" :value="$login_form_checked" label="Remember Me" />
                 <div>
                     <button type="submit" class="btn btn-primary">Login</button>
                     <a class="btn btn-link" href="{{ url('/password/email') }}">Forgot Your Password?</a>

@@ -28,7 +28,7 @@
         @file(brief_attachment $comp) = (Optional) Attachment (16mb limit)
         @if ($comp->brief_attachment)
             <p>Current Attachment: {{ $comp->brief_attachment }}</p>
-            @checkbox(delete_attachment) = Delete the attachment
+            <x-input.checkbox name="delete_attachment" label="Delete the attachment" />
         @endif
         <div class="wikicode-input">
             @textarea(results_intro_text $comp) = Results Intro Text (required to close)

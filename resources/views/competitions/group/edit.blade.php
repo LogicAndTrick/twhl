@@ -13,7 +13,7 @@
         @csrf
         <x-input.hidden name="id" :value="$group" />
         <x-input.text name="title" :value="$group" label="Group Title" />
-        @checkbox(is_multiple $group) = Allow Multiple Selection
+        <x-input.checkbox name="is_multiple" :value="$group" label="Allow Multiple Selection" />
         @submit = Edit Group
     </form>
 @endsection

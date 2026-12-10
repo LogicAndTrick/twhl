@@ -61,7 +61,7 @@
         @file(screen) = (Optional) Upload a screenshot (.jpg, .png, maximum size: 2mb). You can add extra screenshots later.
 
         <?php $fr_def = !old('_token') || !!old('flag_ratings') ?>
-        @checkbox(flag_ratings $fr_def) = Allow ratings for this content
+        <x-input.checkbox name="flag_ratings" :value="$fr_def" label="Allow ratings for this content" />
 
         <div class="wikicode-input">
             @textarea(content_text required=true) = Description

@@ -31,8 +31,8 @@
     <h2>Please confirm the deletion of <x-avatar :user="$user" type="inline" /></h2>
     @form(panel/remove)
         <x-input.hidden name="id" :value="$user" />
-        @checkbox(sure) = I want to delete this user, which will delete all their data.
-        @checkbox(sure_confirmation) = Double check: I'm definitely sure that I want to delete this user!
+        <x-input.checkbox name="sure" label="I want to delete this user, which will delete all their data." />
+        <x-input.checkbox name="sure_confirmation" label="Double check: I'm definitely sure that I want to delete this user!" />
         @submit = Delete User - THIS ACTION CANNOT BE REVERSED!
     @endform
 @endsection

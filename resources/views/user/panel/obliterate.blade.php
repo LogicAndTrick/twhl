@@ -25,8 +25,8 @@
     <h2>Please confirm the obliteration of <x-avatar :user="$user" type="inline" /></h2>
     @form(panel/obliterate)
         <x-input.hidden name="id" :value="$user" />
-        @checkbox(sure) = I want to obliterate this user, which will delete all their data and ban them.
-        @checkbox(sure_confirmation) = Double check: I'm definitely sure that I want to obliterate this user!
+        <x-input.checkbox name="sure" label="I want to obliterate this user, which will delete all their data and ban them." />
+        <x-input.checkbox name="sure_confirmation" label="Double check: I'm definitely sure that I want to obliterate this user!" />
         @submit = Obliterate User - THIS ACTION CANNOT BE REVERSED!
     @endform
 @endsection

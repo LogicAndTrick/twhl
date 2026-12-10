@@ -48,7 +48,7 @@
                     <li>No piracy.</li>
                     <li>No spam.</li>
                 </ol>
-                @checkbox(agree_rules) = I agree to follow the rules of the site
+                <x-input.checkbox name="agree_rules" label="I agree to follow the rules of the site" />
                 <hr/>
 
                 <div class="text-center">

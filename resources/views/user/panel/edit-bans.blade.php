@@ -62,7 +62,7 @@
                 <option value="-1">Forever</option>
             </select>
         </div>
-        @checkbox(ip_ban) = Also ban by IP address (prevent anonymous log in)
+        <x-input.checkbox name="ip_ban" label="Also ban by IP address (prevent anonymous log in)" />
         @submit = Ban User
     @endform
 @endsection

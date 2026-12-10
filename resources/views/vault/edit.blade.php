@@ -56,13 +56,13 @@
                 <fieldset name="link-fields">
                     <x-input.text name="link" :value="$location" type="url" label="Link to File (Dropbox, Steam Workshop, etc.)" required />
                     @if (!$has_upload)
-                        @checkbox(link_broken $item) = Broken download - Check this if the download link has stopped working
+                        <x-input.checkbox name="link_broken" :value="$item" label="Broken download - Check this if the download link has stopped working" />
                     @endif
                 </fieldset>
             </div>
         </div>
 
-        @checkbox(flag_ratings $item) = Allow ratings for this content
+        <x-input.checkbox name="flag_ratings" :value="$item" label="Allow ratings for this content" />
 
         <div class="wikicode-input">
             @textarea(content_text $item required=true) = Description

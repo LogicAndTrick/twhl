@@ -27,7 +27,7 @@
                             If you aren't afraid of spammers and want others to be able to contact you easily, you can show
                             your email address on your public profile.
                         </div>
-                        @checkbox(show_email $user) = Show my email address on my public profile
+                        <x-input.checkbox name="show_email" :value="$user" label="Show my email address on my public profile" />
                     </div>
                 </div>
             </div>

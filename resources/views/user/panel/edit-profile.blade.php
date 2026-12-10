@@ -19,7 +19,7 @@
                     </div>
                     <div class="card-body">
                         <div class="alert alert-info">If enabled, the custom title appears underneath your avatar on your profile and forum posts.</div>
-                        @checkbox(title_custom $user) = Enable Custom Title
+                        <x-input.checkbox name="title_custom" :value="$user" label="Enable Custom Title" />
                         <x-input.text name="title_text" :value="$user" label="Custom Title Text" />
                     </div>
                 </div>
@@ -31,13 +31,13 @@
                     </div>
                     <div class="card-body">
                         <div class="alert alert-info">Which of these skills are you experienced with?</div>
-                        @checkbox(skill_map $user) = Mapping
-                        @checkbox(skill_model $user) = Modelling
-                        @checkbox(skill_code $user) = Programming
-                        @checkbox(skill_music $user) = Music/Sound Effects
-                        @checkbox(skill_voice $user) = Voice Acting
-                        @checkbox(skill_animate $user) = Model Animation
-                        @checkbox(skill_texture $user) = Texture Creation
+                        <x-input.checkbox name="skill_map" :value="$user" label="Mapping" />
+                        <x-input.checkbox name="skill_model" :value="$user" label="Modelling" />
+                        <x-input.checkbox name="skill_code" :value="$user" label="Programming" />
+                        <x-input.checkbox name="skill_music" :value="$user" label="Music/Sound Effects" />
+                        <x-input.checkbox name="skill_voice" :value="$user" label="Voice Acting" />
+                        <x-input.checkbox name="skill_animate" :value="$user" label="Model Animation" />
+                        <x-input.checkbox name="skill_texture" :value="$user" label="Texture Creation" />
                     </div>
                 </div>
             </div>

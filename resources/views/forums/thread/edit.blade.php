@@ -16,8 +16,8 @@
         <x-input.text name="title" :value="$thread" label="Title" />
         @autocomplete(forum_id api/forums $thread) = Forum
         @autocomplete(user_id api/users $thread) = Thread Creator
-        @checkbox(is_open $thread) = Thread is open
-        @checkbox(is_sticky $thread) = Thread is sticky
+        <x-input.checkbox name="is_open" :value="$thread" label="Thread is open" />
+        <x-input.checkbox name="is_sticky" :value="$thread" label="Thread is sticky" />
         @submit = Edit Thread
     @endform
 @endsection

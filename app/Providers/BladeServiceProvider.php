@@ -59,32 +59,6 @@ class BladeServiceProvider extends ServiceProvider
             return preg_replace($pattern, '$1</form>$2', $view);
         });
 
-        // @checkbox(name:mapped_name $model) = Label
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('checkbox');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['name'], [], 'label');
-
-                $expl_name = explode(':', $parameters['name']);
-                $name = $expl_name[0];
-                $mapped_name = Arr::get($expl_name, 1, $name);
-                $name_array = "['$name', '$mapped_name']";
-
-                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
-                $id = $this->generateHtmlId($name);
-                $var = Arr::get($parameters, '$', 'null');
-                $var = Arr::get($parameters, 'value', $var);
-
-                $collect = "<?php echo \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name') ? 'checked' : ''; ?>";
-                $error_class = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorClass(\$errors, $name_array); ?>";
-                $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
-
-                return "{$matches[1]}<div class='checkbox $error_class'><label for='$id'>" .
-                    "<input type='checkbox' id='$id' name='$mapped_name' $collect />" .
-                    " $label</label>$error_message</div>";
-            }, $view);
-        });
-
         // @radio(name:mapped_name $model) = Label
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('radio');

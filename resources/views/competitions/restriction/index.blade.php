@@ -36,7 +36,7 @@
     <form method="post" action="{{ act('competition-group', 'create') }}">
         @csrf
         <x-input.text name="title" label="Group Title" />
-        @checkbox(is_multiple) = Allow Multiple Selection
+        <x-input.checkbox name="is_multiple" label="Allow Multiple Selection" />
         @submit = Create Group
     </form>
 @endsection
