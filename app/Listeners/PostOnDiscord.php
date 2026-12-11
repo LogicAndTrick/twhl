@@ -6,6 +6,7 @@ use App\Events\ForumThreadCreated;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use App\Events\ShoutCreated;
+use App\Events\WikiRevisionCreated;
 
 class PostOnDiscord
 {
@@ -14,7 +15,7 @@ class PostOnDiscord
         //
     }
 
-    public function handle(ShoutCreated|ForumThreadCreated $event): void
+    public function handle(ShoutCreated|ForumThreadCreated|WikiRevisionCreated $event): void
     {
         try {
             $discordUrl = config('services.discord-bot.url');
@@ -30,10 +31,15 @@ class PostOnDiscord
                 if (!$event->thread->forum || $event->thread->forum->permission_id !== null) return;
                 $data = $event->thread;
                 $endpoint = '/forum-thread';
-                // @phpstan-ignore instanceof.alwaysTrue
             } elseif ($event instanceof ShoutCreated) {
                 $data = $event->shout;
                 $endpoint = '/shout';
+                // @phpstan-ignore instanceof.alwaysTrue
+            } elseif ($event instanceof WikiRevisionCreated) {
+                $data = $event->revision;
+                // load the relations
+                $data->load('user', 'wiki_object');
+                $endpoint = '/wiki-revision';
             } else {
                 return;
             }
