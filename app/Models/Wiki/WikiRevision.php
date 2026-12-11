@@ -12,7 +12,7 @@ class WikiRevision extends ModelWithExtraTypeInfo
     use SoftDeletes;
 
     protected $table = 'wiki_revisions';
-    protected $fillable = ['object_id', 'user_id', 'slug', 'title', 'content_text', 'content_html', 'content_plain', 'message'];
+    protected $fillable = ['object_id', 'user_id', 'is_active', 'slug', 'title', 'content_text', 'content_html', 'content_plain', 'message'];
     public $visible = ['id', 'object_id', 'user_id', 'is_active', 'slug', 'title', 'content_text', 'content_html', 'content_plain', 'message', 'created_at', 'wiki_object', 'user', 'wiki_revision_metas', 'wiki_revision_books', 'wiki_revision_credits'];
     protected $casts = [
         'is_active' => 'boolean',

@@ -144,7 +144,8 @@ class ThreadController extends Controller
             'forum_id' => $id,
             'user_id' => Auth::id(),
             'title' => $request->input('title'),
-            'is_open' => true
+            'is_open' => true,
+            'is_sticky' => false
         ]);
         $result = bbcode_result($request->input('text'));
         $post = ForumPost::Create([
@@ -162,11 +163,17 @@ class ThreadController extends Controller
             'send_push_notification' => false,
             'is_own_article' => true
         ]);
+
+        // set these for the events
+        $thread->stat_views = 0;
+        $thread->stat_posts = 0;
+        $thread->last_post_id = $post->id;
         $thread->setRelation('last_post', $post);
         $thread->setRelation('forum', $forum);
         $thread->setRelation('user', Auth::user());
         event(new ForumThreadCreated($thread));
         if ($forum->permission_id == null) UsersMentioned::fire($result, $post); // only post mentions in public forums
+
         return redirect('thread/view/' . $thread->id . '?page=last');
     }
 

@@ -471,13 +471,13 @@ class WikiController extends Controller
      * @param WikiRevision|null $existing_revision
      * @return WikiRevision
      */
-    public static function createRevision(Request $request, $object, $existing_revision = null): WikiRevision
+    public static function createRevision(Request $request, WikiObject $object, WikiRevision|null $existing_revision = null): WikiRevision
     {
         $parse_result = bbcode_result($request->input('content_text'));
 
         // The title can only change for standard/upload pages
-        $title = $request->input('title');
-        $slug = WikiRevision::CreateSlug($request->input('title'));
+        $title = $request->input('title', '');
+        $slug = WikiRevision::CreateSlug($title);
         if ($object->type_id == WikiType::UPLOAD) {
             $slug = 'upload:' . $slug;
         }
@@ -495,6 +495,7 @@ class WikiController extends Controller
         $revision = WikiRevision::Create([
             'object_id' => $object->id,
             'user_id' => Auth::id(),
+            'is_active' => true,
             'slug' => $slug,
             'title' => $title,
             'content_text' => $request->input('content_text'),
@@ -659,6 +660,8 @@ class WikiController extends Controller
         ];
         if ($obj->type_id == WikiType::PAGE || $obj->type_id == WikiType::UPLOAD) {
             $rules['title'] = ['required', 'max:200', 'unique_wiki_slug', 'invalid_title'];
+        } else {
+            $rules['title'] = ['missing'];
         }
         $this->validate($request, $rules, [
             'must_change' => 'At least one field must be changed to apply an edit.',
@@ -710,6 +713,7 @@ class WikiController extends Controller
         $revision = WikiRevision::Create([
             'object_id' => $obj->id,
             'user_id' => Auth::id(),
+            'is_active' => true,
             'slug' => $same_slug ? $current_rev->slug : $rev->slug,
             'title' => $same_slug ? $current_rev->title : $rev->title,
             'content_text' => $rev->content_text,
