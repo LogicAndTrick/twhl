@@ -126,7 +126,7 @@
             <h3>Post a Reply</h3>
             <input type="hidden" name="thread_id" value="{{ $thread->id }}" />
             <x-input.textarea name="text" label="Post Content" />
-            @submit
+            <button type="submit" class="btn btn-primary">Submit</button>
         </form>
     @endif
 @endsection

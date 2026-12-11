@@ -15,6 +15,6 @@
         <input type="hidden" name="forum_id" value="{{ $forum->id }}" />
         <x-input.text name="title" label="Thread Title" />
         <x-input.textarea name="text" label="Post Content" />
-        @submit = Create Thread
+        <button type="submit" class="btn btn-primary">Create Thread</button>
     </form>
 @endsection

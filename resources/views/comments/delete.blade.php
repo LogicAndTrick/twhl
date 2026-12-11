@@ -16,6 +16,6 @@
     <form method="post" action="{{ act('comment', 'delete') }}">
         @csrf
         <x-input.hidden name="id" :value="$comment" />
-        @submit = Delete Comment
+        <button type="submit" class="btn btn-primary">Delete Comment</button>
     </form>
 @endsection

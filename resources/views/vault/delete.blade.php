@@ -14,6 +14,6 @@
         @csrf
         <x-input.hidden name="id" :value="$item" />
         <p>You are about to delete this vault item. If you proceed, the content will no longer be available on TWHL. Are you sure?</p>
-        @submit = Delete Vault Item
+        <button type="submit" class="btn btn-primary">Delete Vault Item</button>
     </form>
 @endsection

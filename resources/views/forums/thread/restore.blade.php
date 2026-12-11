@@ -15,6 +15,6 @@
         @csrf
         <x-input.hidden name="id" :value="$thread" />
         <p>Restoring this thread will make all posts in the thread visible again. Are you sure?</p>
-        @submit = Restore Thread
+        <button type="submit" class="btn btn-primary">Restore Thread</button>
     </form>
 @endsection

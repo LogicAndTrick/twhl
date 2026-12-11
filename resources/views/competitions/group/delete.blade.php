@@ -14,6 +14,6 @@
         @csrf
         <x-input.hidden name="id" :value="$group" />
         <p>Are you sure you want to delete this restriction group?</p>
-        @submit = Delete Group
+        <button type="submit" class="btn btn-primary">Delete Group</button>
     </form>
 @endsection

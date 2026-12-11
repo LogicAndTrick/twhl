@@ -18,6 +18,6 @@
     <form method="post" action="{{ act('competition-judging', 'publish') }}">
         @csrf
         <x-input.hidden name="id" :value="$comp" />
-        @submit = Publish Results
+        <button type="submit" class="btn btn-primary">Publish Results</button>
     </form>
 @endsection

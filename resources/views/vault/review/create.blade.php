@@ -49,7 +49,7 @@
 
         <x-input.textarea name="content_text" label="Review Content" />
 
-        @submit = Add Review
+        <button type="submit" class="btn btn-primary">Add Review</button>
     </form>
 
 @endsection

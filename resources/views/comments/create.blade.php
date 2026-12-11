@@ -41,5 +41,5 @@
     @endforeach
     <?php $text = Request::old('text') !== null ? Request::old('text') : (isset($comment) ? $comment->content_text : $text); ?>
     <x-input.textarea name="text" :value="$text" label="Comment Text" />
-    @submit = Post Comment
+    <button type="submit" class="btn btn-primary">Post Comment</button>
 </form>

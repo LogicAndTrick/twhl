@@ -13,6 +13,6 @@
         @csrf
         <x-input.text name="title" label="News Post Title" />
         <x-input.textarea name="text" label="News Post Content" />
-        @submit = Create News Post
+        <button type="submit" class="btn btn-primary">Create News Post</button>
     </form>
 @endsection

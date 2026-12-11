@@ -14,6 +14,6 @@
         @csrf
         <p>Are you sure you want to restore this news post?</p>
         <x-input.hidden name="id" :value="$news" />
-        @submit = Restore News Post
+        <button type="submit" class="btn btn-primary">Restore News Post</button>
     </form>
 @endsection

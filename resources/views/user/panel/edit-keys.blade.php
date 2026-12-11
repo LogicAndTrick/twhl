@@ -49,6 +49,6 @@
         @csrf
         <x-input.hidden name="id" :value="$user" />
         <x-input.text name="app" label="Context (what the key will be used for)" />
-        @submit = Create Key
+        <button type="submit" class="btn btn-primary">Create Key</button>
     </form>
 @endsection

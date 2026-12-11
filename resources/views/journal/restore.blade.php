@@ -14,6 +14,6 @@
         @csrf
         <p>Are you sure you want to restore this journal?</p>
         <x-input.hidden name="id" :value="$journal" />
-        @submit = Restore Journal
+        <button type="submit" class="btn btn-primary">Restore Journal</button>
     </form>
 @endsection

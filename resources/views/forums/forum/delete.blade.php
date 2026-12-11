@@ -13,6 +13,6 @@
         @csrf
         <x-input.hidden name="id" :value="$forum" />
         <p>Deleting a forum is probably not a great idea. Are you sure?</p>
-        @submit = Delete Forum
+        <button type="submit" class="btn btn-primary">Delete Forum</button>
     </form>
 @endsection

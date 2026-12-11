@@ -37,7 +37,7 @@
         @if (permission('WikiAdmin'))
             <x-input.autocomplete name="permission_id" url="api/permissions" :value="$revision->wiki_object" clearable label="Permission required to modify" />
         @endif
-        @submit = Edit Page
+        <button type="submit" class="btn btn-primary">Edit Page</button>
     </form>
 
     <script>

@@ -15,6 +15,6 @@
         <x-input.hidden name="id" :value="$restriction" />
         <x-input.autocomplete name="group_id" url="api/competition-restriction-groups" :value="$restriction" text-field="title" label="Restriction Group" />
         <x-input.textarea name="content_text" :value="$restriction" label="Restriction Content" />
-        @submit = Edit Restriction
+        <button type="submit" class="btn btn-primary">Edit Restriction</button>
     </form>
 @endsection

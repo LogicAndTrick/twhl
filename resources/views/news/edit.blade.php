@@ -15,6 +15,6 @@
         <x-input.hidden name="id" :value="$news" />
         <x-input.text name="title" :value="$news" label="News Post Title" />
         <x-input.textarea name="content_text" field-name="text" :value="$news" label="News Post Content" />
-        @submit = Edit News Post
+        <button type="submit" class="btn btn-primary">Edit News Post</button>
     </form>
 @endsection

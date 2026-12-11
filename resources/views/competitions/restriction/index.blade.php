@@ -37,6 +37,6 @@
         @csrf
         <x-input.text name="title" label="Group Title" />
         <x-input.checkbox name="is_multiple" label="Allow Multiple Selection" />
-        @submit = Create Group
+        <button type="submit" class="btn btn-primary">Create Group</button>
     </form>
 @endsection

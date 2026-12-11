@@ -34,6 +34,6 @@
         <x-input.hidden name="id" :value="$user" />
         <x-input.checkbox name="sure" label="I want to delete this user, which will delete all their data." />
         <x-input.checkbox name="sure_confirmation" label="Double check: I'm definitely sure that I want to delete this user!" />
-        @submit = Delete User - THIS ACTION CANNOT BE REVERSED!
+        <button type="submit" class="btn btn-primary">Delete User - THIS ACTION CANNOT BE REVERSED!</button>
     </form>
 @endsection

@@ -13,6 +13,6 @@
         @csrf
         <x-input.text name="title" label="Journal Title" />
         <x-input.textarea name="text" label="Journal Content" />
-        @submit = Create Journal
+        <button type="submit" class="btn btn-primary">Create Journal</button>
     </form>
 @endsection

@@ -16,7 +16,7 @@
     <form method="post" action="{{ act('message', 'delete') }}">
         @csrf
         <x-input.hidden name="id" :value="$thread" />
-        @submit = Remove message thread
+        <button type="submit" class="btn btn-primary">Remove message thread</button>
     </form>
 
 @endsection

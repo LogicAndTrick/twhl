@@ -16,6 +16,6 @@
         <x-input.text name="slug" label="URL Slug" />
         <x-input.textarea name="description" label="Description" />
         <x-input.autocomplete name="permission_id" url="api/permissions" clearable label="Required Permission" />
-        @submit = Create Forum
+        <button type="submit" class="btn btn-primary">Create Forum</button>
     </form>
 @endsection

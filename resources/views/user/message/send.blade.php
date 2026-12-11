@@ -16,6 +16,6 @@
         <x-input.autocomplete name="users[]" url="api/users" :value="$recipients" multiple label="Message recipients" />
         <x-input.text name="subject" label="Subject" />
         <x-input.textarea name="content_text" label="Message content" />
-        @submit = Send Message
+        <button type="submit" class="btn btn-primary">Send Message</button>
     </form>
 @endsection

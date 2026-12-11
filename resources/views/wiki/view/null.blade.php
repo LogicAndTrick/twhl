@@ -18,6 +18,6 @@
         @csrf
         <x-input.text name="title" :value="$slug_title" label="Page Title" />
         <x-input.textarea name="content_text" label="Page Content" />
-        @submit = Create Page
+        <button type="submit" class="btn btn-primary">Create Page</button>
     </form>
 @endif

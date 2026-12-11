@@ -18,6 +18,6 @@
             <x-input.autocomplete name="user_id" url="api/users" :value="$post" label="Post Owner" />
         @endif
         <x-input.textarea name="content_text" :value="$post" label="Post Content" />
-        @submit = Edit Post
+        <button type="submit" class="btn btn-primary">Edit Post</button>
     </form>
 @endsection

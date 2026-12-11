@@ -41,7 +41,7 @@
             label="Choose File"
         />
         <x-input.textarea name="content_text" label="File Details" />
-        @submit = Upload File
+        <button type="submit" class="btn btn-primary">Upload File</button>
     </form>
 @endsection
 

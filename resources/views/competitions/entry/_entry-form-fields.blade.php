@@ -29,7 +29,7 @@
 @endif
 
 <x-input.textarea name="content_text" :value="$entry" class="small" label="Entry Description" />
-@submit = Submit Entry
+<button type="submit" class="btn btn-primary">Submit Entry</button>
 
 <script type="text/javascript" defer>
     document.addEventListener('DOMContentLoaded', () => {

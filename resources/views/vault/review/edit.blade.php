@@ -36,7 +36,7 @@
 
         <x-input.textarea name="content_text" :value="$review" label="Review Content" />
 
-        @submit = Edit Review
+        <button type="submit" class="btn btn-primary">Edit Review</button>
     </form>
 
 @endsection

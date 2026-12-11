@@ -45,6 +45,6 @@
         @csrf
         <x-input.hidden name="id" :value="$user" />
         <x-input.autocomplete name="permission_id" url="api/permissions" clearable label="Permission to add" />
-        @submit = Add permission
+        <button type="submit" class="btn btn-primary">Add permission</button>
     </form>
 @endsection

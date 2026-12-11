@@ -3,7 +3,7 @@
 
 @section('content')
     <h1>Update profile: {{ $user->name }}</h1>
-    
+
     <ol class="breadcrumb">
         <li><a href="{{ act('panel', 'index', $user->id) }}">Control Panel</a></li>
         <li class="active">Update Profile</li>
@@ -70,7 +70,7 @@
             </div>
         </div>
         <div class="text-center m-3">
-            @submit = Save Profile
+            <button type="submit" class="btn btn-primary">Save Profile</button>
         </div>
     </form>
 @endsection

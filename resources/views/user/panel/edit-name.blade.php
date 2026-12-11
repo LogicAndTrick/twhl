@@ -22,6 +22,6 @@
             {{ $user->name }}
         </div>
         <x-input.text name="new_name" :value="$user->name" label="New Username" />
-        @submit = Update Username
+        <button type="submit" class="btn btn-primary">Update Username</button>
     </form>
 @endsection

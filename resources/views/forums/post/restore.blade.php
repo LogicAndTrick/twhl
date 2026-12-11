@@ -18,6 +18,6 @@
         <div class="card card-body">
             <div class="bbcode {{$post->user->getClasses()}}">{!! $post->content_html !!}</div>
         </div>
-        @submit = Restore Post
+        <button type="submit" class="btn btn-primary">Restore Post</button>
     </form>
 @endsection

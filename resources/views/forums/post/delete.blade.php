@@ -20,6 +20,6 @@
                 <div class="bbcode {{$post->user->getClasses()}}">{!! $post->content_html !!}</div>
             </div>
         </div>
-        @submit = Delete Post
+        <button type="submit" class="btn btn-primary">Delete Post</button>
     </form>
 @endsection

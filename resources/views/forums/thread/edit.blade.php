@@ -19,6 +19,6 @@
         <x-input.autocomplete name="user_id" url="api/users" :value="$thread" label="Thread Creator" />
         <x-input.checkbox name="is_open" :value="$thread" label="Thread is open" />
         <x-input.checkbox name="is_sticky" :value="$thread" label="Thread is sticky" />
-        @submit = Edit Thread
+        <button type="submit" class="btn btn-primary">Edit Thread</button>
     </form>
 @endsection

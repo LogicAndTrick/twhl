@@ -16,7 +16,7 @@
         <p>Are you sure you want to delete this competition entry?</p>
         @include('competitions.entry._entry', [ 'comp' => $comp, 'entry' => $entry, 'deleting' => true ])
         @include('competitions._gallery_javascript')
-        @submit = Delete Entry
+        <button type="submit" class="btn btn-primary">Delete Entry</button>
     </form>
 
 @endsection

@@ -36,6 +36,6 @@
             </ul>
         @endforeach
 
-        @submit = Edit Rules
+        <button type="submit" class="btn btn-primary">Edit Rules</button>
     </form>
 @endsection

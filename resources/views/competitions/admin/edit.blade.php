@@ -30,6 +30,6 @@
         @endif
         <x-input.textarea name="results_intro_text" :value="$comp" label="Results Intro Text (required to close)" />
         <x-input.textarea name="results_outro_text" :value="$comp" label="Results Outro Text (optional)" />
-        @submit = Edit Competition
+        <button type="submit" class="btn btn-primary">Edit Competition</button>
     </form>
 @endsection

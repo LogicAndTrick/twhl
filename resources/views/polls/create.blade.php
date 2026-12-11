@@ -15,6 +15,6 @@
         <x-input.text name="close_date" label="Close Date (dd/mm/yyyy)" />
         <x-input.textarea name="content_text" class="small" label="Poll Description (don't put the items in here)" />
         <x-input.textarea name="items" class="small" label="Poll Items (one per line)" :wikicode="false" />
-        @submit = Create poll
+        <button type="submit" class="btn btn-primary">Create poll</button>
     </form>
 @endsection

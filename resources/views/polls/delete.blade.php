@@ -14,6 +14,6 @@
     <form method="post" action="{{ act('poll', 'delete') }}">
         @csrf
         <x-input.hidden name="id" :value="$poll" />
-        @submit = Delete poll
+        <button type="submit" class="btn btn-primary">Delete poll</button>
     </form>
 @endsection

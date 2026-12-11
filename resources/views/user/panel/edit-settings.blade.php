@@ -49,7 +49,7 @@
             </div>
         </div>
         <div class="text-center m-3">
-            @submit = Update Settings
+            <button type="submit" class="btn btn-primary">Update Settings</button>
         </div>
     </form>
 @endsection

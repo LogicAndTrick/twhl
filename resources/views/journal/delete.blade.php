@@ -14,6 +14,6 @@
         @csrf
         <p>Are you sure you want to delete this journal?</p>
         <x-input.hidden name="id" :value="$journal" />
-        @submit = Delete Journal
+        <button type="submit" class="btn btn-primary">Delete Journal</button>
     </form>
 @endsection

@@ -17,6 +17,6 @@
         @csrf
         <x-input.hidden name="id" :value="$revision->wiki_object" />
         <p>Are you sure you want to delete this wiki page? This will make all content and history of this page invisible to all users.</p>
-        @submit = Delete this wiki page
+        <button type="submit" class="btn btn-primary">Delete this wiki page</button>
     </form>
 @endsection

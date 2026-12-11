@@ -15,6 +15,6 @@
         @csrf
         <x-input.hidden name="id" :value="$thread" />
         <p>You are about to delete a thread, making all the posts inaccessible. Are you sure?</p>
-        @submit = Delete Thread
+        <button type="submit" class="btn btn-primary">Delete Thread</button>
     </form>
 @endsection

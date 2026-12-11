@@ -31,7 +31,7 @@
         <x-input.hidden name="id" :value="$user" />
         <input type="hidden" name="type" value="upload" />
         <x-input.file name="upload" accept=".gif,.jpg,.jpeg,.png" required label="Choose Image (png or jpg)" />
-        @submit = Upload Avatar
+        <button type="submit" class="btn btn-primary">Upload Avatar</button>
     </form>
 
     <hr/>

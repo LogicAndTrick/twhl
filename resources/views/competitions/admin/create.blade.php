@@ -23,6 +23,6 @@
         <x-input.text name="close_date" label="Date Closed (dd/mm/yyyy)" />
         <x-input.text name="voting_close_date" label="Date Voting Closed (if applicable) (dd/mm/yyyy)" />
         <x-input.file name="brief_attachment" accept=".zip,.rar,.7z,.pdf,.png,.jpg,.jpeg" maxsize="16" label="(Optional) Attachment (16mb limit)" />
-        @submit = Create Competition
+        <button type="submit" class="btn btn-primary">Create Competition</button>
     </form>
 @endsection

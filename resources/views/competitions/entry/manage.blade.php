@@ -40,6 +40,6 @@
         @csrf
         <x-input.hidden name="id" :value="$entry" />
         <x-input.file name="screenshot" accept=".jpg,.jpeg,.png" maxsize="2" required label="Screenshot" />
-        @submit = Add Screenshot
+        <button type="submit" class="btn btn-primary">Add Screenshot</button>
     </form>
 @endsection

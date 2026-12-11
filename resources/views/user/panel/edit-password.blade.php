@@ -17,6 +17,6 @@
         @endif
         <x-input.text name="password" type="password" label="New Password" autocomplete="new-password" />
         <x-input.text name="password_confirmation" type="password" label="Confirm New Password" autocomplete="new-password" />
-        @submit = Update Password
+        <button type="submit" class="btn btn-primary">Update Password</button>
     </form>
 @endsection

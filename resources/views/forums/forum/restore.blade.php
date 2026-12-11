@@ -13,6 +13,6 @@
         @csrf
         <x-input.hidden name="id" :value="$forum" />
         <p>Restoring this forum will make it visible again. Are you sure?</p>
-        @submit = Restore Forum
+        <button type="submit" class="btn btn-primary">Restore Forum</button>
     </form>
 @endsection

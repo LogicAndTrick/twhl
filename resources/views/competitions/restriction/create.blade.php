@@ -14,6 +14,6 @@
         @csrf
         <x-input.autocomplete name="group_id" url="api/competition-restriction-groups" :value="$group_id" text-field="title" label="Restriction Group" />
         <x-input.textarea name="content_text" label="Restriction Content" />
-        @submit = Add Restriction
+        <button type="submit" class="btn btn-primary">Add Restriction</button>
     </form>
 @endsection

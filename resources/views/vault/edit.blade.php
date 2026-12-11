@@ -72,7 +72,7 @@
 
         <x-input.textarea name="content_text" :value="$item" required label="Description" />
 
-        @submit = Edit Vault Item
+        <button type="submit" class="btn btn-primary">Edit Vault Item</button>
     </form>
 @endsection
 

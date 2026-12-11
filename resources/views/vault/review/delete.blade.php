@@ -14,7 +14,7 @@
         @csrf
         <x-input.hidden name="id" :value="$review" />
         <p>You are about to delete this review. If you proceed, the review will no longer be available on TWHL. Are you sure?</p>
-        @submit = Delete Review
+        <button type="submit" class="btn btn-primary">Delete Review</button>
     </form>
 
 @endsection

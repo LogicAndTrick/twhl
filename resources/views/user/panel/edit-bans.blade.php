@@ -65,6 +65,6 @@
             </select>
         </div>
         <x-input.checkbox name="ip_ban" label="Also ban by IP address (prevent anonymous log in)" />
-        @submit = Ban User
+        <button type="submit" class="btn btn-primary">Ban User</button>
     </form>
 @endsection

@@ -83,7 +83,7 @@
                                 <x-input.hidden name="id" :value="$entry" />
                                 <x-input.select name="rank" :items="$rank_values" :value="$result" label="Rank" />
                                 <x-input.textarea name="content_text" :value="$result" class="tiny" label="Review Text" />
-                                @submit = Save
+                                <button type="submit" class="btn btn-primary">Save</button>
                             </form>
                         </div>
                     </div>

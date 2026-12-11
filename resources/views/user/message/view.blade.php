@@ -51,7 +51,7 @@
         <x-input.hidden name="id" :value="$thread" />
         <x-input.autocomplete name="users[]" url="api/users" multiple="true" label="Invite additional users to this thread" />
         <x-input.textarea name="content_text" label="Message content" />
-        @submit = Send Message
+        <button type="submit" class="btn btn-primary">Send Message</button>
     </form>
 
 @endsection

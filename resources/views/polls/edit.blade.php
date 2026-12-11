@@ -18,6 +18,6 @@
         <x-input.textarea name="content_text" :value="$poll" class="small" label="Poll Description (don't put the items in here)" />
         <div class="alert alert-warning">Changing the order of the items or deleting from the middle will screw up the votes. Be careful.</div>
         <x-input.textarea name="items" :value="$items" class="small" label="Poll Items (one per line)" :wikicode="false" />
-        @submit = Edit poll
+        <button type="submit" class="btn btn-primary">Edit poll</button>
     </form>
 @endsection

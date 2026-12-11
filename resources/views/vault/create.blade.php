@@ -66,7 +66,7 @@
 
         <x-input.textarea name="content_text" required label="Description" />
 
-        @submit = Create Vault Item
+        <button type="submit" class="btn btn-primary">Create Vault Item</button>
     </form>
 @endsection
 

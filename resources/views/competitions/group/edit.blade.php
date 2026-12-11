@@ -14,6 +14,6 @@
         <x-input.hidden name="id" :value="$group" />
         <x-input.text name="title" :value="$group" label="Group Title" />
         <x-input.checkbox name="is_multiple" :value="$group" label="Allow Multiple Selection" />
-        @submit = Edit Group
+        <button type="submit" class="btn btn-primary">Edit Group</button>
     </form>
 @endsection

@@ -14,6 +14,6 @@
         @csrf
         <p>Are you sure you want to delete this news post?</p>
         <x-input.hidden name="id" :value="$news" />
-        @submit = Delete News Post
+        <button type="submit" class="btn btn-primary">Delete News Post</button>
     </form>
 @endsection

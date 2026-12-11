@@ -19,7 +19,7 @@
             <x-input.hidden name="id" :value="$revision" />
             <p>Continuing will revert this page to the revision displayed below. Are you sure you want to continue?</p>
             <x-input.text name="reason" label="Reason for revert" />
-            @submit = Revert to this Revision
+            <button type="submit" class="btn btn-primary">Revert to this Revision</button>
         </form>
     </div>
     @if ($revision->wiki_object->type_id == \App\Models\Wiki\WikiType::UPLOAD)
