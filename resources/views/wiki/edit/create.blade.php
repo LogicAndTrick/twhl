@@ -11,12 +11,13 @@
         <li class="active">Create Page</li>
     </ol>
 
-    @form(wiki/create)
+    <form method="post" action="{{ act('wiki', 'create') }}">
+        @csrf
         <span class="d-none" id="promptForm"></span>
         <x-input.text name="title" :value="$slug_title" pattern-name="wiki-title" label="Page Title" />
         <x-input.textarea name="content_text" label="Page Content" />
         @submit = Create Page
-    @endform
+    </form>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {

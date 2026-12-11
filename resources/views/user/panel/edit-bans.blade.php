@@ -27,13 +27,14 @@
                 <td>{{ $ban->created_at->format('Y-m-d H:i:s') }}Z ({{ $ban->created_at->diffForHumans() }})</td>
                 <td>{{ !$ban->ends_at ? 'Never' : $ban->ends_at->format('Y-m-d H:i:s') . 'Z (' . $ban->ends_at->diffForHumans() . ')' }}</td>
                 <td>
-                    @form(panel/delete-ban)
+                    <form method="post" action="{{ act('panel', 'delete-ban') }}">
+                        @csrf
                         <x-input.hidden name="id" :value="$ban" />
                         <button class="btn btn-danger btn-xs" type="submit">
                             <span class="fas fa-xmark"></span>
                             Delete
                         </button>
-                    @endform
+                    </form>
                 </td>
             </tr>
         @endforeach
@@ -47,7 +48,8 @@
     </div>
 
     <h2>Ban This User</h2>
-    @form(panel/add-ban)
+    <form method="post" action="{{ act('panel', 'add-ban') }}">
+        @csrf
         <x-input.hidden name="id" :value="$user" />
         <x-input.text name="reason" label="Reason" />
         <x-input.text name="duration" label="Number of units" />
@@ -64,5 +66,5 @@
         </div>
         <x-input.checkbox name="ip_ban" label="Also ban by IP address (prevent anonymous log in)" />
         @submit = Ban User
-    @endform
+    </form>
 @endsection

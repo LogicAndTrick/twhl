@@ -17,7 +17,8 @@
         <li class="active">Edit Page</li>
     </ol>
 
-    @form(wiki/edit upload=true)
+    <form method="post" action="{{ act('wiki', 'edit') }}" enctype="multipart/form-data">
+        @csrf
         <span class="d-none" id="promptForm"></span>
         <x-input.hidden name="id" :value="$revision" />
         @if ($revision->wiki_object->type_id == \App\Models\Wiki\WikiType::PAGE)
@@ -32,7 +33,7 @@
             @autocomplete(permission_id api/permissions $revision->wiki_object clearable=true) = Permission required to modify
         @endif
         @submit = Edit Page
-    @endform
+    </form>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {

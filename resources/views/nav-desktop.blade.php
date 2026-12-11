@@ -50,7 +50,8 @@
                         Login/Register
                     </a>
                     <div class="dropdown-menu dropdown-menu-end">
-                        @form(auth/login)
+                        <form method="post" action="{{ act('auth', 'login') }}">
+                            @csrf
                             <div class="navbar-form login-form">
                                 <?php $login_form_checked = true; ?>
                                 <input type="text" class="form-control mb-2" name="email" placeholder="Email or username">
@@ -62,7 +63,7 @@
                                 <div>New user?</div>
                                 <a class="btn btn-success d-block w-100 mt-1" href="{{ url('/auth/register') }}">Create an account</a>
                             </div>
-                        @endform
+                        </form>
                     </div>
                 </li>
             @else

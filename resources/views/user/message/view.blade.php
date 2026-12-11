@@ -46,11 +46,12 @@
             <li><x-avatar :user="$p" type="inline" /></li>
         @endforeach
     </ul>
-    @form(message/send)
+    <form method="post" action="{{ act('message', 'send') }}">
+        @csrf
         <x-input.hidden name="id" :value="$thread" />
         @autocomplete(users[] api/users multiple=true) = Invite additional users to this thread
         <x-input.textarea name="content_text" label="Message content" />
         @submit = Send Message
-    @endform
+    </form>
 
 @endsection

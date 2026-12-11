@@ -87,7 +87,8 @@
                                 Login
                             </a>
                             <div class="dropdown-menu dropdown-menu-end">
-                                @form(auth/login)
+                                <form method="post" action="{{ act('auth', 'login') }}">
+                                    @csrf
                                     <div class="navbar-form login-form">
                                         <?php $login_form_checked = true; ?>
                                         <x-input.text name="email" placeholder="Email/username" label="Email or Username" />
@@ -98,7 +99,7 @@
                                             <a class="btn btn-link" href="{{ url('/password/email') }}">Forgot Your Password? </a>
                                         </div>
                                     </div>
-                                @endform
+                                </form>
                             </div>
                         </li>
                         <li class="nav-item"><a class="nav-link" href="{{ url('/auth/register') }}">Register</a></li>

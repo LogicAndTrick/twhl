@@ -14,9 +14,10 @@
 
 @if (permission('WikiCreate'))
     <p>You can create it if you think it is missing.</p>
-    @form(wiki/create)
+    <form method="post" action="{{ act('wiki', 'create') }}">
+        @csrf
         <x-input.text name="title" :value="$slug_title" label="Page Title" />
         <x-input.textarea name="content_text" label="Page Content" />
         @submit = Create Page
-    @endform
+    </form>
 @endif

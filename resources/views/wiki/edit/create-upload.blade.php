@@ -30,11 +30,12 @@
             <li>Do not upload any copyrighted or inappropriate content</li>
         </ul>
     </div>
-    @form(wiki/create-upload upload=true)
+    <form method="post" action="{{ act('wiki', 'create-upload') }}" enctype="multipart/form-data">
+        @csrf
         <x-input.text name="title" :value="$slug_title" pattern-name="wiki-title" label="File Name" />
         @file(file) = Choose File
         <x-input.textarea name="content_text" label="File Details" />
         @submit = Upload File
-    @endform
+    </form>
 @endsection
 

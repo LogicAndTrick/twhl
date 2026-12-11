@@ -41,24 +41,6 @@ class BladeServiceProvider extends ServiceProvider
             return "<?php \$page_title = ($expression); ?>";
         });
 
-        // @form(url)
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('form');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['url'], ['method' => 'post', 'upload' => false]);
-                $url = $parameters['url'];
-                $method = $parameters['method'];
-                $upload = $parameters['upload'] ? "enctype='multipart/form-data'" : '';
-                return "{$matches[1]}<form action='<?php echo url(\"$url\"); ?>' method='$method' $upload><input type='hidden' name='_token' value='<?php echo csrf_token(); ?>'>";
-            }, $view);
-        });
-
-        // @endform
-        Blade::extend(function ($view, $compiler) {
-            $pattern = '/(?<!\w)(\s*)@endform(\s*)/';
-            return preg_replace($pattern, '$1</form>$2', $view);
-        });
-
         // @autocomplete(name:mapped_name url $model) = Label
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('autocomplete');

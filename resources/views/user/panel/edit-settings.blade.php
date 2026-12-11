@@ -9,7 +9,8 @@
         <li class="active">Update Settings</li>
     </ol>
 
-    @form(panel/edit-settings)
+    <form method="post" action="{{ act('panel', 'edit-settings') }}">
+        @csrf
         <x-input.hidden name="id" :value="$user" />
         <div class="row">
             <div class="col-md-6">
@@ -50,5 +51,5 @@
         <div class="text-center m-3">
             @submit = Update Settings
         </div>
-    @endform
+    </form>
 @endsection

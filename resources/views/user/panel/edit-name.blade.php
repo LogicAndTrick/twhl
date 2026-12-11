@@ -14,7 +14,8 @@
         too often. It's annoying.
     </div>
 
-    @form(panel/edit-name)
+    <form method="post" action="{{ act('panel', 'edit-name') }}">
+        @csrf
         <x-input.hidden name="id" :value="$user" />
         <div class="form-group">
             <strong>Current Username</strong><br>
@@ -22,5 +23,5 @@
         </div>
         <x-input.text name="new_name" :value="$user->name" label="New Username" />
         @submit = Update Username
-    @endform
+    </form>
 @endsection

@@ -13,10 +13,11 @@
 
     <h2>
         <span class="fas fa-bell"></span> Notifications
-        @form(panel/clear-notifications)
+        <form method="post" action="{{ act('panel', 'clear-notifications') }}">
+            @csrf
             <x-input.hidden name="id" :value="$user" />
             <button type="submit" class="btn btn-xs btn-outline-primary"><span class="fas fa-check"></span> Mark all as read</button>
-        @endform
+        </form>
     </h2>
     <table class="table">
         <thead>
@@ -57,10 +58,11 @@
                     <td class="col-30p">{{ $subscription->type_description }}</td>
                     <td><a href="{{ $subscription->link }}">{{ $subscription->title && strlen($subscription->title) > 0 ? $subscription->title : '[No title]' }}</a></td>
                     <td class="text-end col-15p">
-                        @form(panel/delete-subscription)
+                        <form method="post" action="{{ act('panel', 'delete-subscription') }}">
+                            @csrf
                             <x-input.hidden name="id" :value="$subscription" />
                             <button type="submit" class="btn btn-xs btn-outline-danger"><span class="fas fa-xmark"></span> Unsubscribe</button>
-                        @endform
+                        </form>
                     </td>
                 </tr>
             @endforeach

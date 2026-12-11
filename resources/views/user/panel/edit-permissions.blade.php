@@ -27,22 +27,24 @@
                 <td>{{ $up->permission->name }} {{ $up->permission->is_default ? '(Default)' : '' }}</td>
                 <td>{{ $up->permission->description }}</td>
                 <td>
-                    @form(panel/delete-permission)
+                    <form method="post" action="{{ act('panel', 'delete-permission') }}">
+                        @csrf
                         <x-input.hidden name="id" :value="$up" />
                         <button class="btn btn-danger btn-xs" type="submit">
                             <span class="fas fa-xmark"></span>
                             Delete
                         </button>
-                    @endform
+                    </form>
                 </td>
             </tr>
         @endforeach
     </table>
 
     <h2>Add a permission to this user</h2>
-    @form(panel/add-permission)
+    <form method="post" action="{{ act('panel', 'add-permission') }}">
+        @csrf
         <x-input.hidden name="id" :value="$user" />
         @autocomplete(permission_id api/permissions clearable=true) = Permission to add
         @submit = Add permission
-    @endform
+    </form>
 @endsection

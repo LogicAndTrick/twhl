@@ -9,7 +9,8 @@
         <li class="active">Update Profile</li>
     </ol>
 
-    @form(panel/edit-profile)
+    <form method="post" action="{{ act('panel', 'edit-profile') }}">
+        @csrf
         <x-input.hidden name="id" :value="$user" />
         <div class="row">
             <div class="col-md-6">
@@ -71,5 +72,5 @@
         <div class="text-center m-3">
             @submit = Save Profile
         </div>
-    @endform
+    </form>
 @endsection

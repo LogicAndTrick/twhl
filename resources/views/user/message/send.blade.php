@@ -11,10 +11,11 @@
         <li class="active">Send Message</li>
     </ol>
 
-    @form(message/send)
+    <form method="post" action="{{ act('message', 'send') }}">
+        @csrf
         @autocomplete(users[] api/users $recipients multiple=true) = Message recipients
         <x-input.text name="subject" label="Subject" />
         <x-input.textarea name="content_text" label="Message content" />
         @submit = Send Message
-    @endform
+    </form>
 @endsection

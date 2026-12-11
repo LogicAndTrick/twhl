@@ -25,15 +25,17 @@
         </label>
         @if (Auth::check())
             @if ($obj_subscription)
-                @form(wiki/unsubscribe)
+                <form method="post" action="{{ act('wiki', 'unsubscribe') }}">
+                    @csrf
                     <x-input.hidden name="id" :value="$revision->object_id" />
                     <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Unsubscribe</button>
-                @endform
+                </form>
             @else
-                @form(wiki/subscribe)
+                <form method="post" action="{{ act('wiki', 'subscribe') }}">
+                    @csrf
                     <x-input.hidden name="id" :value="$revision->object_id" />
                     <button type="submit" class="btn btn-xs btn-outline-inverse"><span class="fas fa-bell"></span> Subscribe</button>
-                @endform
+                </form>
             @endif
         @endif
     </li>

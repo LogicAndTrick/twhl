@@ -26,12 +26,13 @@
         </ul>
     </div>
 
-    @form(panel/edit-avatar upload=true)
+    <form method="post" action="{{ act('panel', 'edit-avatar') }}" enctype="multipart/form-data">
+        @csrf
         <x-input.hidden name="id" :value="$user" />
         <input type="hidden" name="type" value="upload" />
         @file(upload) = Choose Image (png or jpg)
         @submit = Upload Avatar
-    @endform
+    </form>
 
     <hr/>
 
@@ -52,14 +53,15 @@
                 <div class="row avatar-preset-chooser">
                     @foreach ($avatars as $avatar)
                         <div class="col-md-2 col-sm-3 col-xs-6 mb-3">
-                            @form(panel/edit-avatar)
+                            <form method="post" action="{{ act('panel', 'edit-avatar') }}">
+                                @csrf
                                 <x-input.hidden name="id" :value="$user" />
                                 <input type="hidden" name="type" value="preset" />
                                 <input type="hidden" name="preset" value="{{ $avatar }}" />
                                 <button class="btn btn-{{ $avatar == $sel ? 'primary' : 'outline-secondary' }}" style="cursor: pointer;" type="submit">
                                     <img src="{{ asset('images/avatars/full/'.$avatar) }}" alt="Preset Avatar" />
                                 </button>
-                            @endform
+                            </form>
                         </div>
                     @endforeach
                 </div>

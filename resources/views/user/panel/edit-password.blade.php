@@ -9,7 +9,8 @@
         <li class="active">Update Password</li>
     </ol>
 
-    @form(panel/edit-password)
+    <form method="post" action="{{ act('panel', 'edit-password') }}">
+        @csrf
         <x-input.hidden name="id" :value="$user" />
         @if ($need_original)
             <x-input.text name="original_password" type="password" label="Current Password" autocomplete="current-password" />
@@ -17,5 +18,5 @@
         <x-input.text name="password" type="password" label="New Password" autocomplete="new-password" />
         <x-input.text name="password_confirmation" type="password" label="Confirm New Password" autocomplete="new-password" />
         @submit = Update Password
-    @endform
+    </form>
 @endsection
