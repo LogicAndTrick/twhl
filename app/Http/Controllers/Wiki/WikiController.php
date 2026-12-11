@@ -157,7 +157,7 @@ class WikiController extends Controller
             // revision exists but object has been deleted.
             return abort(404);
         }
-        if ($rev && $page != $rev->slug) {
+        if ($rev && strcasecmp($page, $rev->slug) != 0) {
             // revision exists, but is for a different page
             return abort(404);
         }
