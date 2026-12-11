@@ -51,7 +51,7 @@
             </div>
             <div class="card-body">
                 <fieldset name="file-fields">
-                    @file(file required=true accept=.zip,.rar,.7z maxsize=64) = File Upload (.zip, .rar, .7z, maximum size: 64mb)
+                    <x-input.file name="file" accept=".zip,.rar,.7z" maxsize="64" required label="File Upload (.zip, .rar, .7z, maximum size: 64mb)" />
                 </fieldset>
                 <fieldset name="link-fields">
                     <x-input.text name="link" type="url" label="Link to File (Dropbox, Steam Workshop, etc.)" required />
@@ -59,7 +59,7 @@
             </div>
         </div>
 
-        @file(screen) = (Optional) Upload a screenshot (.jpg, .png, maximum size: 2mb). You can add extra screenshots later.
+        <x-input.file name="screen" accept=".jpg,.jpeg,.png" maxsize="2" label="(Optional) Upload a screenshot (.jpg, .png, maximum size: 2mb). You can add extra screenshots later." />
 
         <?php $fr_def = !old('_token') || !!old('flag_ratings') ?>
         <x-input.checkbox name="flag_ratings" :value="$fr_def" label="Allow ratings for this content" />

@@ -33,8 +33,8 @@ class BladeServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // block directive to capture output and remove all whitespace between tags
-        Blade::directive('collapsewhitespace', fn () => '<?php ob_start(); ?>');
-        Blade::directive('endcollapsewhitespace', fn () => "<?php echo preg_replace('/>\\s+</', '><', trim(ob_get_clean())); ?>");
+        Blade::directive('collapsewhitespace', fn() => '<?php ob_start(); ?>');
+        Blade::directive('endcollapsewhitespace', fn() => "<?php echo preg_replace('/>\\s+</', '><', trim(ob_get_clean())); ?>");
 
         // @title(page_title)
         Blade::directive('title', function ($expression) {
@@ -75,35 +75,6 @@ class BladeServiceProvider extends ServiceProvider
                     "$error_message</div><script type='text/javascript'>document.addEventListener('DOMContentLoaded', () => {" .
                     "initAutocomplete(document.getElementById('$id'), $json_args)" .
                     "});</script>";
-            }, $view);
-        });
-
-        // @file(name:mapped_name) = Label
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('file');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['name'], ['required' => 'false', 'accept' => '', 'maxsize' => ''], 'label');
-
-                $expl_name = explode(':', $parameters['name']);
-                $name = $expl_name[0];
-                $mapped_name = Arr::get($expl_name, 1, $name);
-                $name_array = "['$name', '$mapped_name']";
-
-                $required = $this->evaluatedBooleanAttribute($parameters, 'required');
-                $accept = $parameters['accept'] ? "accept='" . BladeServiceProvider::esc($parameters['accept']) . "'" : '';
-                $maxsize = $parameters['maxsize'] ? "data-maxsize='" . BladeServiceProvider::esc($parameters['maxsize']) . "'" : '';
-
-                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
-                $id = $this->generateHtmlId($name);
-                $var = Arr::get($parameters, '$', 'null');
-                $var = Arr::get($parameters, 'value', $var);
-
-                $error_class = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorClass(\$errors, $name_array); ?>";
-                $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
-
-                return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                    "<input type='file' id='$id' name='$mapped_name' class='form-control' $accept $maxsize $required />" .
-                    "$error_message</div>";
             }, $view);
         });
 

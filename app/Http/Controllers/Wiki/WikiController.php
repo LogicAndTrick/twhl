@@ -590,9 +590,10 @@ class WikiController extends Controller
             return substr($value, 0, 7) != 'upload:';
         });
         $this->validate($request, [
-            'title' => 'required|max:200|unique_wiki_slug|category_name_must_exist|invalid_title',
-            'content_text' => 'required|max:65536|valid_categories',
-            'message' => 'max:200'
+            'title' => ['required', 'max:200', 'unique_wiki_slug', 'category_name_must_exist', 'invalid_title'],
+            'file' => ['missing'],
+            'content_text' => ['required', 'max:65536', 'valid_categories'],
+            'message' => ['max:200']
         ], [
             'unique_wiki_slug' => 'The URL of this page is not unique, change the title to create a URL that doesn\'t already exist.',
             'valid_categories' => 'Category names must only contain letters, numbers, and spaces. Example: [cat:Name]',
@@ -648,31 +649,22 @@ class WikiController extends Controller
             return ($obj->type_id != WikiType::PAGE) ||
                 (substr($value, 0, 9) != 'category:' && substr($value, 0, 7) != 'upload:');
         });
-        Validator::extend('valid_extension', function ($attribute, $value, $parameters) {
-            return in_array(strtolower($value->getClientOriginalExtension()), $parameters);
-        });
-        $max_size = 1024 * 4;
-        $allowed_extensions = 'jpeg,jpg,png,gif,mp3,mp4';
-        $allowed_mimes = 'image/jpeg,image/png,image/gif,audio/mpeg,audio/mp3,video/mp4,application/mp4';
-        if (permission('WikiAdmin')) {
-            $max_size = 1024 * 64;
-            $allowed_extensions .= ',zip,rar,7z,exe,msi';
-            $allowed_mimes .= ',application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-msdownload,application/x-dosexec,application/x-ole-storage';
-        }
+        $max_size = \App\Models\Wiki\WikiUpload::getMaxFileSizeMb() * 1024;
+        $allowed_extensions = implode(',', \App\Models\Wiki\WikiUpload::getAllowedExtensions());
+        $allowed_mimes = implode(',', \App\Models\Wiki\WikiUpload::getAllowedMimeTypes());
         $rules = [
-            'file' => "max:$max_size|valid_extension:$allowed_extensions|mimetypes:$allowed_mimes",
-            'content_text' => 'required|max:65536|must_change|valid_categories',
-            'message' => 'max:200'
+            'file' => ["max:$max_size", "extensions:$allowed_extensions", "mimetypes:$allowed_mimes"],
+            'content_text' => ['required', 'max:65536', 'must_change', 'valid_categories'],
+            'message' => ['max:200']
         ];
         if ($obj->type_id == WikiType::PAGE || $obj->type_id == WikiType::UPLOAD) {
-            $rules['title'] = 'required|max:200|unique_wiki_slug|invalid_title';
+            $rules['title'] = ['required', 'max:200', 'unique_wiki_slug', 'invalid_title'];
         }
         $this->validate($request, $rules, [
             'must_change' => 'At least one field must be changed to apply an edit.',
             'unique_wiki_slug' => 'The URL of this page is not unique, change the title to create a URL that doesn\'t already exist.',
             'valid_categories' => 'Category names must only contain letters, numbers, and spaces. Example: [cat:Name]',
-            'invalid_title' => "A page title cannot start with ':category' or ':upload' and cannot contain any characters: " . WikiRevision::disallowedTitleCharacters(),
-            'valid_extension' => 'Only the following file formats are allowed: jpg, png, gif'
+            'invalid_title' => "A page title cannot start with ':category' or ':upload' and cannot contain any characters: " . WikiRevision::disallowedTitleCharacters()
         ]);
         $revision = $this->createRevision($request, $obj, $rev);
 
@@ -795,28 +787,18 @@ class WikiController extends Controller
         Validator::extend('valid_categories', function ($attribute, $value, $parameters) {
             return !preg_match('/\[cat:[^\r\n\]]*[^a-z0-9- _\'\r\n\]][^\r\n\]]*\]/i', $value);
         });
-        Validator::extend('valid_extension', function ($attribute, $value, $parameters) {
-            return in_array(strtolower($value->getClientOriginalExtension()), $parameters);
-        });
 
-        $max_size = 1024 * 4;
-        $allowed_extensions = 'jpeg,jpg,png,gif,mp3,mp4';
-        $allowed_mimes = 'image/jpeg,image/png,image/gif,audio/mpeg,audio/mp3,video/mp4,application/mp4';
-        if (permission('WikiAdmin')) {
-            $max_size = 1024 * 64;
-            $allowed_extensions .= ',zip,rar,7z,exe,msi';
-            $allowed_mimes .= ',application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-msdownload,application/x-dosexec,application/x-ole-storage';
-        }
-
+        $max_size = \App\Models\Wiki\WikiUpload::getMaxFileSizeMb() * 1024;
+        $allowed_extensions = implode(',', \App\Models\Wiki\WikiUpload::getAllowedExtensions());
+        $allowed_mimes = implode(',', \App\Models\Wiki\WikiUpload::getAllowedMimeTypes());
         $this->validate($request, [
-            'title' => 'required|max:200|unique_wiki_slug',
-            'file' => "required|max:{$max_size}|valid_extension:{$allowed_extensions}|mimetypes:{$allowed_mimes}",
-            'content_text' => 'required|max:65536|valid_categories',
-            'message' => 'max:200'
+            'title' => ['required', 'max:200', 'unique_wiki_slug'],
+            'file' => ['required', "max:$max_size", "extensions:$allowed_extensions", "mimetypes:$allowed_mimes"],
+            'content_text' => ['required', 'max:65536', 'valid_categories'],
+            'message' => ['max:200']
         ], [
             'unique_wiki_slug' => 'The URL of this page is not unique, change the title to create a URL that doesn\'t already exist.',
-            'valid_categories' => 'Category names must only contain letters, numbers, and spaces. Example: [cat:Name]',
-            'valid_extension' => 'Only the following file formats are allowed: ' . $allowed_extensions
+            'valid_categories' => 'Category names must only contain letters, numbers, and spaces. Example: [cat:Name]'
         ]);
         $type = WikiType::UPLOAD;
         $object = WikiObject::Create(['type_id' => $type]);

@@ -78,4 +78,29 @@ class WikiUpload extends ModelWithExtraTypeInfo
         $sub = strval($this->id)[0];
         return "uploads/wiki/{$sub}";
     }
+
+    /**
+     * @return list<string>
+     */
+    public static function getAllowedExtensions(): array
+    {
+        $exts = ['jpg', 'jpeg', 'png', 'gif', 'mp3', 'mp4'];
+        if (permission('WikiAdmin')) $exts = array_merge($exts, ['zip', 'rar', '7z', 'exe', 'msi']);
+        return $exts;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function getAllowedMimeTypes(): array
+    {
+        $exts = ['image/jpeg', 'image/png', 'image/gif', 'audio/mpeg', 'audio/mp3', 'video/mp4', 'application/mp4'];
+        if (permission('WikiAdmin')) $exts = array_merge($exts, ['application/zip', 'application/x-zip-compressed', 'application/x-rar-compressed', 'application/vnd.rar', 'application/x-7z-compressed', 'application/x-msdownload', 'application/x-dosexec', 'application/x-ole-storage']);
+        return $exts;
+    }
+
+    public static function getMaxFileSizeMb(): int
+    {
+        return permission('WikiAdmin') ? 64 : 4;
+    }
 }

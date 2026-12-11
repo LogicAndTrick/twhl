@@ -52,7 +52,12 @@
             </div>
             <div class="card-body">
                 <fieldset name="file-fields">
-                    @file(file required=!$has_upload accept=.zip,.rar,.7z maxsize=64) = File Upload (.zip, .rar, .7z, maximum size: 64mb)@if ($has_upload) - Leave blank to use current file @endif
+                    <x-input.file name="file" accept=".zip,.rar,.7z" maxsize="64" :required="!$has_upload">
+                        File Upload (.zip, .rar, .7z, maximum size: 64mb)
+                        @if ($has_upload)
+                            - Leave blank to use current file
+                        @endif
+                    </x-input.file>
                 </fieldset>
                 <fieldset name="link-fields">
                     <x-input.text name="link" :value="$location" type="url" label="Link to File (Dropbox, Steam Workshop, etc.)" required />

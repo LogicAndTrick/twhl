@@ -25,7 +25,12 @@
             <x-input.text name="title" :value="$revision" pattern-name="wiki-title" label="Page Title" />
         @elseif ($revision->wiki_object->type_id == \App\Models\Wiki\WikiType::UPLOAD)
             <x-input.text name="title" :value="$revision" pattern-name="wiki-title" label="Page Title" />
-            @file(file) = Choose File (leave blank to keep the existing file)
+            <x-input.file
+                name="file"
+                accept="{{ implode(',', \App\Models\Wiki\WikiUpload::getAllowedExtensions()) }}"
+                :maxsize="\App\Models\Wiki\WikiUpload::getMaxFileSizeMb()"
+                label="Choose File (leave blank to keep the existing file)"
+            />
         @endif
         <x-input.textarea name="content_text" :value="$revision" label="Page Content" />
         <x-input.text name="message" label="Description of Edit" />

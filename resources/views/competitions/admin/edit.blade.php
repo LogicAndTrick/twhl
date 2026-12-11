@@ -23,7 +23,7 @@
         <x-input.text name="open_date" :value="$comp" format="d/m/Y" label="Date Open (dd/mm/yyyy)" />
         <x-input.text name="close_date" :value="$comp" format="d/m/Y" label="Date Closed (dd/mm/yyyy)" />
         <x-input.text name="voting_close_date" :value="$comp" format="d/m/Y" label="Date Voting Closed (if applicable) (dd/mm/yyyy)" />
-        @file(brief_attachment $comp) = (Optional) Attachment (16mb limit)
+        <x-input.file name="brief_attachment" accept=".zip,.rar,.7z,.pdf,.png,.jpg,.jpeg" maxsize="16" label="(Optional) Attachment (16mb limit)" />
         @if ($comp->brief_attachment)
             <p>Current Attachment: {{ $comp->brief_attachment }}</p>
             <x-input.checkbox name="delete_attachment" label="Delete the attachment" />

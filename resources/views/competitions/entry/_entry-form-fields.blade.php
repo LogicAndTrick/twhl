@@ -14,7 +14,7 @@
     </div>
     <div class="card-body">
         <fieldset name="file-fields">
-            @file(file) = File Upload (.zip, .rar, .7z, maximum size: 16mb)
+            <x-input.file name="file" accept=".zip,.rar,.7z" maxsize="16" required label="File Upload (.zip, .rar, .7z, maximum size: 16mb)" />
         </fieldset>
         <fieldset name="link-fields">
             <?php $location = $entry && $entry->is_hosted_externally ? $entry->file_location : ''; ?>
@@ -24,7 +24,7 @@
 </div>
 
 @if (!$entry)
-    @file(screenshot) = Screenshot (Required)
+    <x-input.file name="screenshot" accept=".jpg,.jpeg,.png" maxsize="2" required label="Screenshot (Required)" />
     <div class="alert alert-info"><span class="fas fa-circle-info"></span> You can add more screenshots to your entry later.</div>
 @endif
 
