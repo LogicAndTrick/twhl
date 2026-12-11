@@ -12,12 +12,12 @@
     <p>Here you can upload a map, mod, texture pack, model, or other modding resources to the TWHL vault!</p>
     <form method="post" action="{{ act('vault', 'create') }}" enctype="multipart/form-data">
         @csrf
-        @autocomplete(engine_id api/engines required=true) = Game Engine
-        @autocomplete(game_id api/games required=true) = Game
-        @autocomplete(category_id api/vault-categories required=true) = Category
+        <x-input.autocomplete name="engine_id" url="api/engines" required label="Game Engine" />
+        <x-input.autocomplete name="game_id" url="api/games" required label="Game" />
+        <x-input.autocomplete name="category_id" url="api/vault-categories" required label="Category" />
         <p id="category-help" class="help-block form-text mx-4"></p>
-        @autocomplete(type_id api/vault-types required=true) = Content Type
-        @autocomplete(license_id api/licenses) = Content License
+        <x-input.autocomplete name="type_id" url="api/vault-types" required label="Content Type" />
+        <x-input.autocomplete name="license_id" url="api/licenses" label="Content License" />
         <p id="license-help" class="help-block form-text mx-4"></p>
         <x-input.text name="name" field-name="item_name" label="Name" required />
 

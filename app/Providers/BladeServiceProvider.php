@@ -2,26 +2,15 @@
 
 namespace App\Providers;
 
-use App\Models\Wiki\WikiRevision;
 use Blade;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Collection;
-use Request;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Arr;
-use Illuminate\Support\ViewErrorBag;
 
 class BladeServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         //
-    }
-
-    public function createSensibleOpenMatcher(string $function): string
-    {
-        return '/(?<!\w)(\s*)@' . $function . '\s*\((.*)\)/';
     }
 
     /*
@@ -41,43 +30,6 @@ class BladeServiceProvider extends ServiceProvider
             return "<?php \$page_title = ($expression); ?>";
         });
 
-        // @autocomplete(name:mapped_name url $model) = Label
-        Blade::extend(function ($view, $compiler) {
-            $pattern = $this->createBladeTemplatePattern('autocomplete');
-            return preg_replace_callback($pattern, function ($matches) {
-                $parameters = $this->parseBladeTemplatePattern($matches, ['model_name', 'url'], ['clearable' => false, 'multiple' => false, 'placeholder' => '', 'required' => 'false', 'id' => 'id', 'text' => 'name'], 'label');
-
-                $expl_name = explode(':', $parameters['model_name']);
-                $name = $expl_name[0];
-                $mapped_name = Arr::get($expl_name, 1, $name);
-                $name_array = "['$name', '$mapped_name']";
-
-                $parameters['url'] = "<?php echo url('{$parameters['url']}') ?>";
-                //if (!$parameters['placeholder']) $parameters['placeholder'] = Arr::get($parameters, 'label', $name);
-                $label = BladeServiceProvider::esc(Arr::get($parameters, 'label', $name));
-                $id = $this->generateHtmlId($name);
-                $var = Arr::get($parameters, '$', 'null');
-                $var = Arr::get($parameters, 'value', $var);
-
-                $collect = "<?php \$sel_value = \\App\\Providers\\BladeServiceProvider::CollectValue($var, '$mapped_name', '$name'); " .
-                    'if (!is_array($sel_value)) $sel_value = [$sel_value]; ' .
-                    'foreach ($sel_value as $sv) { if ($sv) echo "<option value=\'$sv\' selected=\'selected\'>$sv</option>"; } ?>';
-                $error_class = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorClass(\$errors, $name_array); ?>";
-                $error_message = "<?php echo \\App\\Providers\\BladeServiceProvider::ErrorMessageIfExists(\$errors, $name_array); ?>";
-
-                $required = $this->evaluatedBooleanAttribute($parameters, 'required');
-
-                $json_args = json_encode($parameters);
-                $multiple = $parameters['multiple'] ? 'multiple' : '';
-
-                return "{$matches[1]}<div class='form-group $error_class'><label for='$id'>$label</label>" .
-                    "<div class='controls'><select class='autocomplete' id='$id' name='$mapped_name' $multiple $required>$collect</select></div>" .
-                    "$error_message</div><script type='text/javascript'>document.addEventListener('DOMContentLoaded', () => {" .
-                    "initAutocomplete(document.getElementById('$id'), $json_args)" .
-                    "});</script>";
-            }, $view);
-        });
-
         // @submit = Label
         Blade::extend(function ($view, $compiler) {
             $pattern = $this->createBladeTemplatePattern('submit');
@@ -89,11 +41,6 @@ class BladeServiceProvider extends ServiceProvider
                 return "{$matches[1]}<button type='submit' class='btn btn-primary'>$label</button>";
             }, $view);
         });
-    }
-
-    private function generateHtmlId(string $name): string
-    {
-        return BladeServiceProvider::esc(preg_replace('/[^a-z0-9]/i', '_', $name)) . '_' . rand(10000, 99999);
     }
 
     private function createBladeTemplatePattern(string $name): string
@@ -134,64 +81,6 @@ class BladeServiceProvider extends ServiceProvider
         return $ret;
     }
 
-    /**
-     * @param ViewErrorBag $errors
-     * @param list<string>|string $names
-     * @return string|null
-     */
-    public static function FirstErrorMessage(ViewErrorBag $errors, array|string $names): string|null
-    {
-        if (!is_array($names)) $names = [$names];
-        foreach ($names as $n) {
-            $n = str_replace('[]', '', $n);
-            if ($errors->has($n)) return $errors->first($n);
-        }
-        return null;
-    }
-
-    /**
-     * @param ViewErrorBag $errors
-     * @param list<string>|string $names
-     * @return string
-     */
-    public static function ErrorMessageIfExists(ViewErrorBag $errors, array|string $names): string
-    {
-        $message = BladeServiceProvider::FirstErrorMessage($errors, $names);
-        return $message ? '<p class="text-danger help-block">' . BladeServiceProvider::esc($message) . "</p>" : '';
-    }
-
-    /**
-     * @param ViewErrorBag $errors
-     * @param list<string>|string $names
-     * @return string
-     */
-    public static function ErrorClass(ViewErrorBag $errors, array|string $names): string
-    {
-        $message = BladeServiceProvider::FirstErrorMessage($errors, $names);
-        return $message ? 'has-error' : '';
-    }
-
-    public static function CollectValue(mixed $value, string $req_name, string $model_name, string|null $format = null): mixed
-    {
-        $val = null;
-        $req_name = str_replace('[]', '', $req_name);
-        $model_name = str_replace('[]', '', $model_name);
-        if (Request::old($req_name)) $val = Request::old($req_name);
-        else if ($value instanceof Model) $val = $value->{$model_name};
-        else $val = $value;
-
-        if ($val instanceof Collection) {
-            $val = $val->map(function ($x) {
-                return $x->getKey();
-            })->toArray();
-        }
-        if ($val instanceof Carbon && $format) {
-            $val = $val->format($format);
-        }
-
-        return BladeServiceProvider::esc($val);
-    }
-
     private static function esc(mixed $value): mixed
     {
         if (!$value) return $value;
@@ -202,18 +91,5 @@ class BladeServiceProvider extends ServiceProvider
         }
         if (!is_string($value)) return $value;
         return str_replace("'", '&#39;', htmlspecialchars($value));
-    }
-
-    /**
-     * @param array<string, mixed> $parameters
-     * @param string $attributeName
-     * @return string
-     */
-    private function evaluatedBooleanAttribute(array $parameters, string $attributeName): string
-    {
-        $expression = (string) ($parameters[$attributeName] ?? '');
-        if (!$expression || $expression === 'false') return '';
-        if ($expression === 'true') return $attributeName;
-        return "<?php if ($expression) echo '$attributeName'; ?>";
     }
 }

@@ -13,11 +13,11 @@
         @csrf
         <x-input.text name="name" field-name="competition_name" label="Competition Name" />
         <?php $status = \App\Models\Competitions\CompetitionStatus::DRAFT; ?>
-        @autocomplete(status_id api/competition-statuses $status) = Initial Status
-        @autocomplete(type_id api/competition-types) = Competition Type
-        @autocomplete(judge_type_id api/competition-judge-types) = Judging Method
-        @autocomplete(engines[] api/engines multiple=true) = Allowed Engines
-        @autocomplete(judges[] api/users multiple=true) = Judges (if applicable)
+        <x-input.autocomplete name="status_id" url="api/competition-statuses" :value="$status" label="Initial Status" />
+        <x-input.autocomplete name="type_id" url="api/competition-types" label="Competition Type" />
+        <x-input.autocomplete name="judge_type_id" url="api/competition-judge-types" label="Judging Method" />
+        <x-input.autocomplete name="engines[]" url="api/engines" multiple label="Allowed Engines" />
+        <x-input.autocomplete name="judges[]" url="api/users" multiple label="Judges (if applicable)" />
         <x-input.textarea name="brief_text" label="Competition Brief" />
         <x-input.text name="open_date" label="Date Open (dd/mm/yyyy)" />
         <x-input.text name="close_date" label="Date Closed (dd/mm/yyyy)" />

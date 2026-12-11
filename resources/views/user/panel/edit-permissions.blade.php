@@ -44,7 +44,7 @@
     <form method="post" action="{{ act('panel', 'add-permission') }}">
         @csrf
         <x-input.hidden name="id" :value="$user" />
-        @autocomplete(permission_id api/permissions clearable=true) = Permission to add
+        <x-input.autocomplete name="permission_id" url="api/permissions" clearable label="Permission to add" />
         @submit = Add permission
     </form>
 @endsection

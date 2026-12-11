@@ -49,7 +49,7 @@
     <form method="post" action="{{ act('message', 'send') }}">
         @csrf
         <x-input.hidden name="id" :value="$thread" />
-        @autocomplete(users[] api/users multiple=true) = Invite additional users to this thread
+        <x-input.autocomplete name="users[]" url="api/users" multiple="true" label="Invite additional users to this thread" />
         <x-input.textarea name="content_text" label="Message content" />
         @submit = Send Message
     </form>

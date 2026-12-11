@@ -1,7 +1,6 @@
 import TomSelect from 'tom-select';
 
 type AutocompleteOptions = {
-    model_name: string;
     url: string;
     multiple: boolean;
     paginated: boolean;
@@ -106,7 +105,6 @@ export function getAutocompleteData(element: HTMLSelectElement, multiple: boolea
 export function initAutocomplete(element: HTMLSelectElement, options: Partial<AutocompleteOptions>) {
     const opts: AutocompleteOptions = {
         url: '',
-        model_name: '',
         multiple: element.multiple,
         paginated: true,
         count: 10,

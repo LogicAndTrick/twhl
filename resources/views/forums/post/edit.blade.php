@@ -15,7 +15,7 @@
         @csrf
         <x-input.hidden name="id" :value="$post" />
         @if (permission('ForumAdmin'))
-            @autocomplete(user_id api/users $post) = Post Owner
+            <x-input.autocomplete name="user_id" url="api/users" :value="$post" label="Post Owner" />
         @endif
         <x-input.textarea name="content_text" :value="$post" label="Post Content" />
         @submit = Edit Post

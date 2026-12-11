@@ -14,11 +14,11 @@
         @csrf
         <x-input.hidden name="id" :value="$comp" />
         <x-input.text name="name" field-name="competition_name" :value="$comp" label="Competition Name" />
-        @autocomplete(status_id api/competition-statuses $comp) = Competition Status
-        @autocomplete(type_id api/competition-types $comp) = Competition Type
-        @autocomplete(judge_type_id api/competition-judge-types $comp) = Judging Method
-        @autocomplete(engines[] api/engines multiple=true $comp) = Allowed Engines
-        @autocomplete(judges[] api/users multiple=true $comp) = Judges (if applicable)
+        <x-input.autocomplete name="status_id" url="api/competition-statuses" :value="$comp" label="Competition Status" />
+        <x-input.autocomplete name="type_id" url="api/competition-types" :value="$comp" label="Competition Type" />
+        <x-input.autocomplete name="judge_type_id" url="api/competition-judge-types" :value="$comp" label="Judging Method" />
+        <x-input.autocomplete name="engines[]" url="api/engines" :value="$comp" multiple label="Allowed Engines" />
+        <x-input.autocomplete name="judges[]" url="api/users" :value="$comp" multiple label="Judges (if applicable)" />
         <x-input.textarea name="brief_text" :value="$comp" label="Competition Brief" />
         <x-input.text name="open_date" :value="$comp" format="d/m/Y" label="Date Open (dd/mm/yyyy)" />
         <x-input.text name="close_date" :value="$comp" format="d/m/Y" label="Date Closed (dd/mm/yyyy)" />

@@ -13,7 +13,7 @@
 
     <form method="post" action="{{ act('competition-judging', 'create-entry') }}" enctype="multipart/form-data">
         @csrf
-        @autocomplete(user_id api/users) = User
+        <x-input.autocomplete name="user_id" url="api/users" label="User" />
         @include('competitions.entry._entry-form-fields', [ 'comp' => $comp, 'entry' => null ])
     </form>
 @endsection

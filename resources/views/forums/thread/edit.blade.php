@@ -15,8 +15,8 @@
         @csrf
         <x-input.hidden name="id" :value="$thread" />
         <x-input.text name="title" :value="$thread" label="Title" />
-        @autocomplete(forum_id api/forums $thread) = Forum
-        @autocomplete(user_id api/users $thread) = Thread Creator
+        <x-input.autocomplete name="forum_id" url="api/forums" :value="$thread" label="Forum" />
+        <x-input.autocomplete name="user_id" url="api/users" :value="$thread" label="Thread Creator" />
         <x-input.checkbox name="is_open" :value="$thread" label="Thread is open" />
         <x-input.checkbox name="is_sticky" :value="$thread" label="Thread is sticky" />
         @submit = Edit Thread

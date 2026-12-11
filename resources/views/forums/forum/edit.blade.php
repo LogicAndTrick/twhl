@@ -15,7 +15,7 @@
         <x-input.text name="name" field-name="forum_name" :value="$forum" label="Name" />
         <x-input.text name="slug" :value="$forum" label="URL Slug" />
         <x-input.textarea name="description" :value="$forum" label="Description" />
-        @autocomplete(permission_id api/permissions $forum clearable=true) = Required Permission
+        <x-input.autocomplete name="permission_id" url="api/permissions" :value="$forum" clearable label="Required Permission" />
         @submit
     </form>
 @endsection

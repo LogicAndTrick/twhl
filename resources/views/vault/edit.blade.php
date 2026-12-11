@@ -13,12 +13,12 @@
     <form method="post" action="{{ act('vault', 'edit') }}" enctype="multipart/form-data">
         @csrf
         <x-input.hidden name="id" :value="$item" />
-        @autocomplete(engine_id api/engines $item) = Game Engine
-        @autocomplete(game_id api/games $item) = Game
-        @autocomplete(category_id api/vault-categories $item) = Category
+        <x-input.autocomplete name="engine_id" url="api/engines" :value="$item" label="Game Engine" />
+        <x-input.autocomplete name="game_id" url="api/games" :value="$item" label="Game" />
+        <x-input.autocomplete name="category_id" url="api/vault-categories" :value="$item" label="Category" />
         <p id="category-help" class="help-block form-text mx-4">{{ $item->vault_category->description }}</p>
-        @autocomplete(type_id api/vault-types $item) = Content Type
-        @autocomplete(license_id api/licenses $item) = Content License
+        <x-input.autocomplete name="type_id" url="api/vault-types" :value="$item" label="Content Type" />
+        <x-input.autocomplete name="license_id" url="api/licenses" :value="$item" label="Content License" />
         <p id="license-help" class="help-block form-text mx-4">{{ $item->license->description }}</p>
         <x-input.text name="name" field-name="item_name" :value="$item" label="Name" required />
 

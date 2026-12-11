@@ -35,7 +35,7 @@
         <x-input.textarea name="content_text" :value="$revision" label="Page Content" />
         <x-input.text name="message" label="Description of Edit" />
         @if (permission('WikiAdmin'))
-            @autocomplete(permission_id api/permissions $revision->wiki_object clearable=true) = Permission required to modify
+            <x-input.autocomplete name="permission_id" url="api/permissions" :value="$revision->wiki_object" clearable label="Permission required to modify" />
         @endif
         @submit = Edit Page
     </form>

@@ -13,7 +13,7 @@
 
     <form method="post" action="{{ act('message', 'send') }}">
         @csrf
-        @autocomplete(users[] api/users $recipients multiple=true) = Message recipients
+        <x-input.autocomplete name="users[]" url="api/users" :value="$recipients" multiple label="Message recipients" />
         <x-input.text name="subject" label="Subject" />
         <x-input.textarea name="content_text" label="Message content" />
         @submit = Send Message

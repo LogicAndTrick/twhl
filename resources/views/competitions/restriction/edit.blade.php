@@ -13,7 +13,7 @@
     <form method="post" action="{{ act('competition-restriction', 'edit') }}">
         @csrf
         <x-input.hidden name="id" :value="$restriction" />
-        @autocomplete(group_id api/competition-restriction-groups $restriction text=title) = Restriction Group
+        <x-input.autocomplete name="group_id" url="api/competition-restriction-groups" :value="$restriction" text-field="title" label="Restriction Group" />
         <x-input.textarea name="content_text" :value="$restriction" label="Restriction Content" />
         @submit = Edit Restriction
     </form>
