@@ -16,6 +16,7 @@ use App\Models\Wiki\WikiRevision;
 use App\Models\Wiki\WikiRevisionMeta;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
@@ -68,21 +69,7 @@ class HomeController extends Controller
             ->get();
 
         // Onliners section
-        $onliners = Cache::remember('onliners', now()->addMinutes(1), function () {
-            /** @var \Illuminate\Support\Collection<int, User> $users */
-            $users = User::query()
-                ->whereNotNull('last_access_time')
-                ->orderBy('last_access_time', 'desc')
-                ->take(7)
-                ->get();
-            return $users->map(fn($x) => $x->toArray())->toArray();
-        });
-        $onliners = array_map(function ($x) {
-            $usr = new User($x);
-            $usr->id = $x['id'];
-            $usr->last_access_time = Carbon::parse($x['last_access_time']);
-            return $usr;
-        }, $onliners);
+        $onliners = self::getOnlinersData();
 
         $user_votes = [];
         $user_polls = [];
@@ -109,14 +96,14 @@ class HomeController extends Controller
             'polls' => $polls,
             'user_votes' => $user_votes,
             'user_polls' => $user_polls,
-            'onliners' => $onliners
+            'onliners' => $onliners,
         ]);
     }
 
     /**
      * @return array{
-     *     'featured_tutorials': \Illuminate\Support\Collection<int, \App\Models\Wiki\WikiRevision>,
-     *     'recent_edits': \Illuminate\Support\Collection<int, \App\Models\Wiki\WikiObject>
+     *     'featured_tutorials': Collection<int, WikiRevision>,
+     *     'recent_edits': Collection<int, WikiObject>
      * }
      */
     private static function getWikiFeatureData(): array
@@ -125,13 +112,13 @@ class HomeController extends Controller
             // Featured tutorial lasts 1 day
             'featured_tutorials' => Cache::remember('featured_tutorials', now()->addDay(), function () {
                 return WikiRevision::whereIsActive(true)
-                    ->whereRaw("id in (
+                    ->whereRaw('id in (
                         select m.revision_id
                         from wiki_revision_metas as m
                         where m.key = ?
                         and m.value = ?
                         group by m.revision_id
-                    )", [WikiRevisionMeta::CATEGORY, WikiRevision::CreateSlug('Tutorials')])
+                    )', [WikiRevisionMeta::CATEGORY, WikiRevision::CreateSlug('Tutorials')])
                     ->orderByRaw('RAND()')
                     ->limit(3)
                     ->get();
@@ -145,7 +132,44 @@ class HomeController extends Controller
                     ->orderBy('updated_at', 'desc')
                     ->limit(6)
                     ->get();
-            })
+            }),
         ];
+    }
+
+    private static function getOnlinersData(): array
+    {
+        $onliners = Cache::remember('onliners', now()->addMinutes(1), function () {
+            /** @var Collection<int, User> $users */
+            $users = User::query()
+                ->whereNotNull('last_access_time')
+                ->orderBy('last_access_time', 'desc')
+                ->take(7)
+                ->get();
+
+            return $users->map(fn ($x) => $x->toArray())->toArray();
+        });
+        $onliners = array_map(function (array $x) {
+            $usr = new User($x);
+            $usr->id = $x['id'];
+            $usr->last_access_time = Carbon::parse($x['last_access_time']);
+
+            return $usr;
+        }, $onliners);
+
+        // Correct the time and location in the list for the current user, so it looks better.
+        // The time and location can be outdated because of the caching above
+        $myId = Auth::id();
+        $myUserObjectIndex = array_find_key($onliners, function (User $x) use ($myId) {
+            return $x->id === $myId;
+        });
+        if ($myUserObjectIndex !== null) {
+            // Move me to the top
+            [$myUserObject] = array_splice($onliners, $myUserObjectIndex, 1);
+            array_unshift($onliners, $myUserObject);
+            // I'm accessing the site *now*
+            $myUserObject->last_access_time = 'now';
+        }
+
+        return $onliners;
     }
 }
