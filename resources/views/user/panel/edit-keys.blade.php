@@ -23,7 +23,7 @@
         @foreach ($user->api_keys as $key)
             <tr>
                 <td>
-                    <code>{{ $key->key }}</code><br/>
+                    <p class="mb-0"><code>{{ $key->key }}</code></p>
                     <em>Context: {{ $key->app }}</em>
                 </td>
                 <td>
