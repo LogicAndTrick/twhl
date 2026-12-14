@@ -8,7 +8,7 @@
             'title' => $user->name,
             'data-user-id' => $user->id,
             'data-avatar-file' => $user->avatar_file,
-            'data-avatar-custom' => $user->avatar_custom
+            'data-avatar-custom' => (int) $user->avatar_custom
         ])
     }}>
         @if ($link)
