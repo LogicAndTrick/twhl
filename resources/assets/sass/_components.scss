@@ -299,6 +299,7 @@ a.tile {
     flex: 1 1 auto;
     margin: 0.5rem 1rem;
     order: 5;
+    min-width: 0;
   }
 
   &:nth-child(2n) {
@@ -344,6 +345,7 @@ a.tile {
     display: flex;
     flex-direction: column;
     white-space: nowrap;
+    min-width: 0;
 
     > span {
       display: block;
