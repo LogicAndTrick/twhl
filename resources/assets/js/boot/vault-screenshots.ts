@@ -7,6 +7,9 @@ import Sortable from 'sortablejs';
 
 import { nanoTemplate, nanoTemplateHtml } from '../lib/nano-templating';
 import { filteredEventListener } from '../lib/utils';
+import UppyImagePreprocessorPlugin from './uppy-preprocessing';
+
+const maxWidthAndHeight = 3000;
 
 (window as any).initialiseVaultScreenshots = function () {
     const screenshot_template = document.getElementById('vault-screenshot-template')!.textContent.trim();
@@ -21,14 +24,18 @@ import { filteredEventListener } from '../lib/utils';
 
     const uppy = new Uppy({
         restrictions: {
-            maxFileSize: 1024 * 1024 * 2,
-            allowedFileTypes: ['.jpeg', '.jpg', '.png'],
+            allowedFileTypes: ['image/*'],
         },
         meta: {
             id: vaultItemId,
             _token: csrfToken,
         },
     })
+        .use(UppyImagePreprocessorPlugin, {
+            maxFileSize: 1024 * 1024 * 2,
+            maxHeight: maxWidthAndHeight,
+            maxWidth: maxWidthAndHeight,
+        })
         .use(DragDrop, {
             target: '#screenshot-uppy',
             allowMultipleFiles: true,
@@ -48,7 +55,7 @@ import { filteredEventListener } from '../lib/utils';
     });
     uppy.on('complete', (upload) => {
         if (upload.failed?.length) {
-            alert('Upload failed. Make sure your images are less than 2mb, and 3000px in width/height.');
+            alert(`Upload failed. Make sure your images are less than 2mb, and ${maxWidthAndHeight}px in width/height.`);
         }
         update_screenshot_list();
     });
