@@ -25,7 +25,7 @@
             <img src="{{ asset('images/loading.gif') }}" alt="Loading" /> Please wait...
         </li>
     </ul>
-    <h3>Upload Screenshots <small>Maximum size: 2mb, maximum width/height: 3000px</small></h3>
+    <h3>Upload Screenshots</h3>
     <form id="screenshot-upload" method="post" action="{{ act('vault', 'create-screenshot') }}" class="dropzone" enctype="multipart/form-data">
         <input type='hidden' name='_token' value='{{ csrf_token() }}'/>
         <input type="hidden" name="id" value="{{ $item->id }}"/>

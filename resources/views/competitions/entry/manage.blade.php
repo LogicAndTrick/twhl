@@ -39,7 +39,7 @@
     <form method="post" action="{{ act('competition-entry', 'add-screenshot') }}" enctype="multipart/form-data">
         @csrf
         <x-input.hidden name="id" :value="$entry" />
-        <x-input.file name="screenshot" accept=".jpg,.jpeg,.png" maxsize="2" required label="Screenshot" />
+        <x-input.file name="screenshot" accept="image/*" maxsize="2" data-recompress-image-max-dimensions="[3000,3000]" required label="Screenshot" />
         <button type="submit" class="btn btn-primary">Add Screenshot</button>
     </form>
 @endsection

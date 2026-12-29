@@ -59,7 +59,7 @@
             </div>
         </div>
 
-        <x-input.file name="screen" accept=".jpg,.jpeg,.png" maxsize="2" label="(Optional) Upload a screenshot (.jpg, .png, maximum size: 2mb). You can add extra screenshots later." />
+        <x-input.file name="screen" accept="image/*" maxsize="2" data-recompress-image-max-dimensions="[3000,3000]" label="(Optional) Upload a screenshot. You can add extra screenshots later." />
 
         <?php $fr_def = !old('_token') || !!old('flag_ratings') ?>
         <x-input.checkbox name="flag_ratings" :value="$fr_def" label="Allow ratings for this content" />
