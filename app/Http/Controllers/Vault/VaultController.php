@@ -15,12 +15,12 @@ use App\Models\Vault\VaultScreenshot;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 #[TypedRouting]
@@ -146,7 +146,7 @@ class VaultController extends Controller
         // Save the screenshot at various sizes
         $temp_dir = storage_path('app/uploads/vault/temp');
         if (!is_dir($temp_dir)) mkdir($temp_dir, 0755, true);
-        $temp_name = $shot->id . '_temp.' . strtolower($screen->getClientOriginalExtension());
+        $temp_name = $shot->id . '_temp';
         $screen->move($temp_dir, $temp_name);
         $thumbs = Image::MakeThumbnails(
             $temp_dir . '/' . $temp_name,
@@ -181,8 +181,7 @@ class VaultController extends Controller
             'item_name' => ['required', 'max:120'],
             'screen' => [
                 'max:2048',
-                'extensions:jpeg,jpg,png',
-                'mimetypes:image/jpeg,image/png',
+                'mimetypes:' . implode(',', Image::ACCEPTED_IMAGE_TYPES),
                 Rule::dimensions()->maxWidth(3000)->maxHeight(3000)
             ],
             'content_text' => ['required', 'max:10000'],
@@ -203,7 +202,7 @@ class VaultController extends Controller
             ]
         ], [
             'file.extensions' => 'Only the following file formats are allowed: zip, rar, 7z',
-            'screen.extensions' => 'Only the following file formats are allowed: jpg, png',
+            'screen.mimetypes' => 'Only the following file formats are allowed for images: ' . implode(', ', Image::ACCEPTED_IMAGE_TYPES),
             'dimensions' => 'The image cannot have a width or height of more than 3000 pixels'
         ]);
 
@@ -423,13 +422,12 @@ class VaultController extends Controller
             'file' => [
                 'required',
                 'max:2048',
-                'extensions:jpeg,jpg,png',
-                'mimetypes:image/jpeg,image/png',
+                'mimetypes:' . implode(',', Image::ACCEPTED_IMAGE_TYPES),
                 Rule::dimensions()->maxWidth(3000)->maxHeight(3000),
                 'image_limit'
             ]
         ], [
-            'extensions' => 'Only the following file formats are allowed: jpg, png',
+            'mimetypes' => 'Only the following file formats are allowed for images: ' . implode(', ', Image::ACCEPTED_IMAGE_TYPES),
             'dimensions' => 'The image cannot have a width or height of more than 3000 pixels',
             'image_limit' => 'You can\'t add more than 25 screenshots to a vault item'
         ]);

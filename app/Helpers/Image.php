@@ -7,6 +7,19 @@ namespace App\Helpers;
  */
 class Image
 {
+    /** The types the `Image` class can decode.
+     * Keep this list in sync with `image-preprocessing.ts`'s `imageTypesAcceptedServerSide`
+     *
+     * @var string[]
+     */
+    const array ACCEPTED_IMAGE_TYPES = [
+        'image/avif',
+        'image/gif',
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+    ];
+
     /**
      * @var array<int, string>
      */

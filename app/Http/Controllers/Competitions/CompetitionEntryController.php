@@ -37,16 +37,15 @@ class CompetitionEntryController extends Controller
             'title' => ['required', 'max:255'],
             'content_text' => ['max:2000'],
             'screenshot' => [
-                Rule::requiredIf(!$entry),
+                Rule::requiredIf(! $entry),
                 'max:2048',
-                'extensions:jpeg,jpg,png',
-                'mimetypes:image/jpeg,image/png',
+                'mimetypes:'.implode(',', Image::ACCEPTED_IMAGE_TYPES),
                 Rule::dimensions()->maxWidth(3000)->maxHeight(3000),
                 function ($attr, $value, Closure $fail) use ($entry) {
                     if ($entry && $entry->screenshots->count() >= 10) {
                         $fail('You can\'t add more than 10 screenshots to a competition entry');
                     }
-                }
+                },
             ],
             '__upload_method' => [
                 Rule::requiredIf(!$competition->isVoted()),
@@ -65,7 +64,7 @@ class CompetitionEntryController extends Controller
             ]
         ], [
             'file.extensions' => 'Only the following file formats are allowed: zip, rar, 7z',
-            'screenshot.extensions' => 'Only the following file formats are allowed: jpg, png',
+            'screenshot.mimetypes' => 'Only the following file formats are allowed for images: '.implode(', ', Image::ACCEPTED_IMAGE_TYPES),
             'dimensions' => 'The image cannot have a width or height of more than 3000 pixels',
         ]);
 
@@ -117,7 +116,7 @@ class CompetitionEntryController extends Controller
 
         // Save the screenshot at various sizes
         $temp_dir = storage_path('app/uploads/competition/temp');
-        $temp_name = $shot->id . '_temp.' . strtolower($screen->getClientOriginalExtension());
+        $temp_name = $shot->id . '_temp';
         $screen->move($temp_dir, $temp_name);
         $thumbs = Image::MakeThumbnails(
             $temp_dir . '/' . $temp_name,
@@ -172,18 +171,17 @@ class CompetitionEntryController extends Controller
                 'required',
                 'file',
                 'max:2048',
-                'extensions:jpeg,jpg,png',
-                'mimetypes:image/jpeg,image/png',
+                'mimetypes:'.implode(',', Image::ACCEPTED_IMAGE_TYPES),
                 Rule::dimensions()->maxWidth(3000)->maxHeight(3000),
                 function ($attr, $value, Closure $fail) use ($entry) {
                     if ($entry->screenshots->count() >= 10) {
                         $fail('You can\'t add more than 10 screenshots to a competition entry');
                     }
-                }
+                },
             ],
         ], [
-            'extensions' => 'Only the following file formats are allowed: jpg, png',
-            'dimensions' => 'The image cannot have a width or height of more than 3000 pixels'
+            'dimensions' => 'The image cannot have a width or height of more than 3000 pixels',
+            'screenshot.mimetypes' => 'Only the following file formats are allowed for images: '.implode(', ', Image::ACCEPTED_IMAGE_TYPES),
         ]);
 
         $comp = Competition::findOrFail($entry->competition_id);

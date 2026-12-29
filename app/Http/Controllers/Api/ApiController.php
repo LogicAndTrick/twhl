@@ -66,7 +66,7 @@ use Illuminate\Support\Facades\Validator;
  *     enum?: list<int|string>,
  *     format?: string,
  *     items?: array{type: string},
- *     file?: bool|string
+ *     file?: bool|string|list<string>
  * }
  * @phpstan-type ApiAdditionalMethod array{
  *     method: HttpMethod,
@@ -589,7 +589,7 @@ class ApiController extends Controller
             'auth' => [],
             'parameters' => [
                 'post' => [
-                    'image' => ['required' => true, 'type' => 'string', 'description' => 'The image data. Maximum size: 2MB', 'file' => 'image/*']
+                    'image' => ['required' => true, 'type' => 'string', 'description' => 'The image data. Maximum size: 2MB', 'file' => Image::ACCEPTED_IMAGE_TYPES]
                 ]
             ],
             'object' => \stdClass::class,
@@ -1101,8 +1101,11 @@ class ApiController extends Controller
             // Set MIME types for file parameters
             $encoding = [];
             foreach ($params as $key => $def) {
-                if (is_string($def['file'] ?? null)) {
-                    $encoding[$key] = ['contentType' => $def['file']];
+                $file = $def['file'] ?? null;
+                if (is_array($file)) {
+                    $encoding[$key] = ['contentType' => implode(', ', $file)];
+                } else if (is_string($file)) {
+                    $encoding[$key] = ['contentType' => $file];
                 }
             }
             if ($encoding) {
@@ -1998,18 +2001,11 @@ class ApiController extends Controller
      */
     private function post_image_upload(): array
     {
-        $allowed_mimetypes = [
-            'image/avif',
-            'image/gif',
-            'image/jpeg',
-            'image/png',
-            'image/webp'
-        ];
         $this->validate(Request::instance(), [
             // Note: When changing the `max:` value you need to also change `maxImageUploadSize`
             // in `wikicode-image-upload.ts` to the same value multiplied by 1024.
             // When changing the `max_width` or the `max_height` you also need to update wikicode-image-upload.ts
-            'image' => 'required|max:2048|mimetypes:' . implode(',', $allowed_mimetypes) . '|dimensions:max_width=2000,max_height=2000'
+            'image' => 'required|max:2048|mimetypes:' . implode(',', Image::ACCEPTED_IMAGE_TYPES) . '|dimensions:max_width=2000,max_height=2000'
         ], [
             'dimensions' => 'The image cannot have a width or height of more than 2000 pixels',
         ]);
