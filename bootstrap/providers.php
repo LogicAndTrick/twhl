@@ -1,14 +1,20 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\BBCodeServiceProvider;
+use App\Providers\BladeServiceProvider;
+use App\Providers\HelpersServiceProvider;
+use App\Providers\StartupServiceProvider;
+use Biscolab\ReCaptcha\ReCaptchaServiceProvider;
+
 return [
     // packages
-    Biscolab\ReCaptcha\ReCaptchaServiceProvider::class,
+    ReCaptchaServiceProvider::class,
 
     // application
-    App\Providers\AppServiceProvider::class,
-    App\Providers\BladeServiceProvider::class,
-    App\Providers\HelpersServiceProvider::class,
-    App\Providers\BBCodeServiceProvider::class,
-    App\Providers\EventServiceProvider::class,
-    App\Providers\StartupServiceProvider::class,
+    AppServiceProvider::class,
+    BladeServiceProvider::class,
+    HelpersServiceProvider::class,
+    BBCodeServiceProvider::class,
+    StartupServiceProvider::class,
 ];
