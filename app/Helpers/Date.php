@@ -1,4 +1,6 @@
-<?php namespace App\Helpers;
+<?php
+
+namespace App\Helpers;
 
 class Date
 {
@@ -15,13 +17,6 @@ class Date
     public static function Format(string $date, string $format): string
     {
         return gmdate($format, strtotime($date) ?: 0);
-    }
-
-    public static function Timezone(string $date, int $timezone = 0): string
-    {
-        $time = strtotime($date);
-        $time += $timezone * 3600;
-        return gmdate('Y-m-d H:i:s', $time);
     }
 
     public static function DiffDays(string $date1, string $date2): int
@@ -42,6 +37,7 @@ class Date
     public static function Between(string $date, string $start, string $end): bool
     {
         $d = strtotime($date);
+
         return strtotime($start) < $d && strtotime($end) > $d;
     }
 
@@ -51,15 +47,15 @@ class Date
         $now = strtotime(Date::Now());
 
         // http://css-tricks.com/snippets/php/time-ago-function/
-        $periods = array("second", "minute", "hour", "day", "week", "month", "year", "decade");
-        $lengths = array(60, 60, 24, 7, 4.35, 12, 10);
+        $periods = ['second', 'minute', 'hour', 'day', 'week', 'month', 'year', 'decade'];
+        $lengths = [60, 60, 24, 7, 4.35, 12, 10];
 
-        $difference     = $now - $time;
-        for($j = 0; $difference >= $lengths[$j] && $j < count($lengths)-1; $j++) {
+        $difference = $now - $time;
+        for ($j = 0; $difference >= $lengths[$j] && $j < count($lengths) - 1; $j++) {
             $difference /= $lengths[$j];
         }
         $difference = round($difference);
-        $period = $periods[$j] . ($difference != 1 ? 's' : '');
+        $period = $periods[$j].($difference != 1 ? 's' : '');
 
         return "$difference $period ago";
     }
