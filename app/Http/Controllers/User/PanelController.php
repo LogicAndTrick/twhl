@@ -39,7 +39,7 @@ class PanelController extends Controller
             'deleteKey',
             'notifications',
             'clearNotifications',
-            'deleteSubscription'
+            'deleteSubscription',
         ], true);
         $this->permission(['editName', 'editBans', 'addBan', 'deleteBan', 'editPermissions', 'addPermission', 'deletePermission'], 'Admin');
         $this->permission(['obliterate', 'remove'], 'ObliterateAdmin');
@@ -114,21 +114,12 @@ class PanelController extends Controller
         return redirect('panel/index/' . $id);
     }
 
-    public function getEditSettings(int|null $id = null): View
+    public function getEditSettings(?int $id = null): View
     {
         $user = PanelController::GetUser($id);
 
-        // Generate time zones - we don't care too much about full zone support
-        $zones = [];
-        $now = new Carbon(null, 'UTC');
-        for ($i = -12; $i <= 12; $i++) {
-            $offset = $now->copy()->addHours($i);
-            $zones[$i] = 'UTC' . ($i >= 0 ? '+' : '') . $i . ' - ' . $offset->format('H:i');
-        }
-
         return view('user/panel/edit-settings', [
             'user' => $user,
-            'zones' => $zones
         ]);
     }
 
@@ -137,15 +128,14 @@ class PanelController extends Controller
         $id = $request->integer('id');
         $user = PanelController::GetUser($id);
         $this->validate($request, [
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'timezone' => ['required', 'between:-12,12']
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
         ]);
         $user->update([
             'email' => $request->input('email'),
             'show_email' => $request->boolean('show_email'),
-            'timezone' => $request->input('timezone')
         ]);
-        return redirect('panel/index/' . $id);
+
+        return redirect('panel/index/'.$id);
     }
 
     public function getEditPassword(int|null $id = null): View

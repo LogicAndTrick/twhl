@@ -32,7 +32,6 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         'password',
         'legacy_password',
         'show_email',
-        'timezone',
         'avatar_custom',
         'avatar_file',
         'title_custom',
@@ -54,10 +53,13 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         'skill_music',
         'skill_voice',
         'skill_animate',
-        'skill_texture'
+        'skill_texture',
     ];
+
     protected $hidden = ['password', 'remember_token'];
+
     public $visible = ['id', 'name', 'avatar_custom', 'avatar_file', 'title_custom', 'title_text', 'avatar_full', 'avatar_small', 'avatar_inline', 'last_login_time', 'last_access_time'];
+
     protected $casts = [
         'avatar_custom' => 'boolean',
         'info_birthday' => 'integer',
@@ -78,15 +80,16 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         'stat_shouts' => 'integer',
         'stat_vault_items' => 'integer',
         'stat_wiki_edits' => 'integer',
-        'timezone' => 'integer',
         'title_custom' => 'boolean',
     ];
+
     protected $formats = [
         'avatar_file' => 'uri-reference',
         'avatar_full' => 'uri',
         'avatar_inline' => 'uri',
         'avatar_small' => 'uri',
     ];
+
     protected $nullable = [
         'last_access_ip',
         'last_access_page',
@@ -94,6 +97,7 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
         'last_login_time',
         'remember_token',
     ];
+
     protected $attributes = ['avatar_file' => 'user_noavatar1.png'];
 
     protected $appends = ['avatar_full', 'avatar_small', 'avatar_inline', 'info_birthday_formatted'];
@@ -306,7 +310,7 @@ class User extends ModelWithExtraTypeInfo implements AuthenticatableContract, Ca
             name = ?, email = ?, password = 'removed',
             legacy_password = '', remember_token = '',
             last_access_page = '', last_access_ip = '',
-            timezone = 0, show_email = 0,
+            show_email = 0,
             avatar_custom = 0, avatar_file = 'user_noavatar1.png',
             title_custom = 0, title_text = '',
             info_name = '', info_website = '', info_occupation = '', info_interests = '', info_location = '', info_languages = '', info_steam_profile = '', info_birthday = 0, info_biography_text = '', info_biography_html = '',

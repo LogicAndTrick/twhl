@@ -77,7 +77,6 @@
         @if (permission('Admin'))
             <hr title="Admin" />
             <dl class="dl-horizontal">
-                <dt>Timezone</dt><dd>UTC{{ ($user->timezone >= 0 ? '+' : '') }}{{ $user->timezone }}</dd>
                 <dt>Last Page</dt><dd>{{ $user->last_access_page }}</dd>
                 <dt>Last IP</dt><dd>{{ $user->last_access_ip }}</dd>
                 <?php $history = $user->getPreviousAliases(); ?>
