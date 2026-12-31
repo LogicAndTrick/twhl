@@ -12,7 +12,6 @@ use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -50,11 +49,12 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        $throttleKey = $this->throttleKey($request);
         // throttle login attempts - 5 per minute
-        if (app(RateLimiter::class)->tooManyAttempts($this->throttleKey($request), 5)) {
+        if (app(RateLimiter::class)->tooManyAttempts($throttleKey, 5)) {
             event(new Lockout($request)); // don't need this event, but it's built-in, so we'll use it
 
-            $seconds = app(RateLimiter::class)->availableIn($this->throttleKey($request));
+            $seconds = app(RateLimiter::class)->availableIn($throttleKey);
             throw ValidationException::withMessages([
                 'email' => [trans('auth.throttle', [
                     'seconds' => $seconds,
@@ -70,7 +70,7 @@ class AuthController extends Controller
             // successful
             $request->session()->put('auth.password_confirmed_at', time()); // for routes that force a password confirmation (we have none)
             $request->session()->regenerate();
-            app(RateLimiter::class)->clear($this->throttleKey($request));
+            app(RateLimiter::class)->clear($throttleKey);
 
             // user logged in - update the database stats and session info
             $user = Auth::guard()->user();
@@ -90,7 +90,7 @@ class AuthController extends Controller
         }
 
         // login failed, rate limiter + 1
-        app(RateLimiter::class)->hit($this->throttleKey($request), 60);
+        app(RateLimiter::class)->hit($throttleKey, 60);
 
         throw ValidationException::withMessages([
             'email' => [trans('auth.failed')],
@@ -178,7 +178,17 @@ class AuthController extends Controller
      */
     protected function throttleKey(Request $request): string
     {
-        return Str::transliterate(Str::lower($request->input('email')) . '|' . $request->ip());
+        $loginKey = $request->input('email');
+
+        // MySQL's string comparisons are very loose when it comes to accented characters,
+        // whitespace, and more. So we can't just trim/normalize the email/username here.
+        // Safest thing to do is to just look for a match in the database and use that:
+        $user = Auth::guard()->getProvider()->retrieveByCredentials(['email' => $loginKey]);
+        $userIdentifier = $user
+            ? $user->getAuthIdentifier()
+            : $loginKey;
+
+        return $userIdentifier.'|'.$request->ip();
     }
 
     /**
