@@ -18,35 +18,28 @@ class Image
     /**
      * @var array<mixed>
      */
-    private array $_info = array(0, 0, 0);
-    private bool $_lossily_compressed = false;
-    private \GdImage|null|false $_image = null;
+    private array $_info = [0, 0, 0];
 
-    function __construct(string $image_location)
+    private \GdImage|false $_image;
+
+    private string $_image_location;
+
+    public function __construct(string $image_location)
     {
+        $this->_image_location = $image_location;
         $size = getimagesize($image_location);
-        if ($size === false) $size = array(0, 0, 0);
-        $this->_info = $size;
-        if ($this->_info[2] === \IMAGETYPE_AVIF) {
-            $this->_image = imagecreatefromavif($image_location);
-            $this->_lossily_compressed = true; // Usually the case for AVIF
-        } else if ($this->_info[2] === \IMAGETYPE_GIF) {
-            $this->_image = imagecreatefromgif($image_location);
-        } else if ($this->_info[2] === \IMAGETYPE_JPEG) {
-            $this->_image = imagecreatefromjpeg($image_location);
-            $this->_lossily_compressed = true;
-        } else if ($this->_info[2] === \IMAGETYPE_PNG) {
-            $this->_image = imagecreatefrompng($image_location);
-        } else if ($this->_info[2] === \IMAGETYPE_WEBP) {
-            $this->_image = imagecreatefromwebp($image_location);
-            // It's not perfect, but this detection should get it right 99% of the time.
-            // It looks for the signature of a lossy image data chunk.
-            // See https://developers.google.com/speed/webp/docs/riff_container
-            $this->_lossily_compressed = str_contains(
-                file_get_contents($image_location, false, null, 0, 1024 * 1024) ?: '',
-                'VP8 '
-            );
+        if ($size === false) {
+            $size = [0, 0, 0];
         }
+        $this->_info = $size;
+        $this->_image = match ($this->_info[2]) {
+            \IMAGETYPE_AVIF => imagecreatefromavif($image_location),
+            \IMAGETYPE_GIF => imagecreatefromgif($image_location),
+            \IMAGETYPE_JPEG => imagecreatefromjpeg($image_location),
+            \IMAGETYPE_PNG => imagecreatefrompng($image_location),
+            \IMAGETYPE_WEBP => imagecreatefromwebp($image_location),
+            default => false
+        };
         if ($this->_image) {
             imagealphablending($this->_image, true);
         }
@@ -55,7 +48,7 @@ class Image
     /**
      * @return positive-int
      */
-    function Width(): int
+    public function Width(): int
     {
         return max(1, $this->_info[0]);
     }
@@ -63,22 +56,43 @@ class Image
     /**
      * @return positive-int
      */
-    function Height(): int
+    public function Height(): int
     {
         return max(1, $this->_info[1]);
     }
 
-    private function HasAlphaChannel(): bool
-    {
-        return ($this->_info['channels'] ?? 4) !== 3;
-    }
-
     private function PickOutputFormat(): int
     {
-        if ($this->HasAlphaChannel() || !$this->_lossily_compressed) {
+        $inputFormat = $this->_info[2];
+        if ($inputFormat === \IMAGETYPE_AVIF) {
+            // AVIFs are usually lossily compressed, so just check if there's an alpha channel.
+            // `getimagesize()`'s `channels` element can be used for this (only for AVIFs, as of PHP 8.6)
+            $hasAlpha = in_array($this->_info['channels'] ?? 4, [2, 4], true);
+
+            return $hasAlpha ? \IMAGETYPE_PNG : \IMAGETYPE_JPEG;
+        }
+        if ($inputFormat === \IMAGETYPE_GIF) {
+            // GIFs are often graphics that would be ruined by JPEG artifacts
             return \IMAGETYPE_PNG;
         }
-        return \IMAGETYPE_JPEG;
+        if ($inputFormat === \IMAGETYPE_WEBP) {
+            // It's not perfect, but this detection should get it right 99% of the time.
+            // It looks for the signature of a lossy image data chunk.
+            // See https://developers.google.com/speed/webp/docs/riff_container
+            $firstMebibyte = file_get_contents($this->_image_location, false, null, 0, 1024 * 1024) ?: '';
+            $lossilyCompressed = str_contains($firstMebibyte, 'VP8 ');
+
+            // Lossy WebPs can only have alpha in the VP8X format which has a flag for it
+            $lossyWithAlpha = substr($firstMebibyte, 12, 4) === 'VP8X' && (ord($firstMebibyte[20] ?? "\0") & 0x10);
+            if ($lossyWithAlpha || ! $lossilyCompressed) {
+                return \IMAGETYPE_PNG;
+            }
+
+            return \IMAGETYPE_JPEG;
+        }
+
+        // JPEG or PNG
+        return $inputFormat;
     }
 
     /**
