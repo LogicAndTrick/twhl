@@ -124,8 +124,8 @@
                                     License: {{ $item->license->name }}
                                 </button>
                             @else
-                                <a href="{{ preg_replace('%.*(http://[^ ]*).*%i', '$1', $item->license->description) }}" target="_blank" class="btn d-block w-100 btn-outline-secondary license-button" data-bs-toggle="tooltip" data-placement="top" title="{{
-                                    preg_replace('%\s*(http://[^ ]*)\s*%i', '', $item->license->description)
+                                <a href="{{ preg_replace('%.*(https://[^ ]*).*%i', '$1', $item->license->description) }}" target="_blank" class="btn d-block w-100 btn-outline-secondary license-button" data-bs-toggle="tooltip" data-placement="top" title="{{
+                                    preg_replace('%\s*(https://[^ ]*)\s*%i', '', $item->license->description)
                                 }}">
                                     <span class="fas fa-copyright"></span>
                                     License: {{ $item->license->name }}
