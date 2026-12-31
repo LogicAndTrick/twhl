@@ -50,9 +50,9 @@ class Date
         $time = strtotime($date);
         $now = strtotime(Date::Now());
 
-        // http://css-tricks.com/snippets/php/time-ago-function/
-        $periods = array("second", "minute", "hour", "day", "week", "month", "year", "decade");
-        $lengths = array(60, 60, 24, 7, 4.35, 12, 10);
+        // https://css-tricks.com/snippets/php/time-ago-function/
+        $periods = ['second', 'minute', 'hour', 'day', 'week', 'month', 'year', 'decade'];
+        $lengths = [60, 60, 24, 7, 4.35, 12, 10];
 
         $difference     = $now - $time;
         for($j = 0; $difference >= $lengths[$j] && $j < count($lengths)-1; $j++) {

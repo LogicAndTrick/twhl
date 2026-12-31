@@ -27,8 +27,8 @@ export const buttons: Array<ButtonDefinition[]> = [
         { icon: 'heading', text: '3', title: 'Header 3', template: '=== CUR1', cur1: 'Header', cur2: '' },
     ],
     [
-        { icon: 'link', title: 'Link', template: '[CUR2|CUR1]', cur1: 'link text', cur2: 'http://example.com/' },
-        { icon: 'image', title: 'Image', template: '[img:CUR2|CUR1]', cur1: 'caption text', cur2: 'http://example.com/image.jpg' },
+        { icon: 'link', title: 'Link', template: '[CUR2|CUR1]', cur1: 'link text', cur2: 'https://example.com/' },
+        { icon: 'image', title: 'Image', template: '[img:CUR2|CUR1]', cur1: 'caption text', cur2: 'https://example.com/image.jpg' },
         { icon: 'video', title: 'Youtube', template: '[youtube:CUR2|CUR1]', cur1: 'caption text', cur2: 'youtube_id' },
         { icon: 'quote-right', title: 'Quote', template: '> CUR1', cur1: 'quoted text', cur2: '', force_newline: true },
     ],
