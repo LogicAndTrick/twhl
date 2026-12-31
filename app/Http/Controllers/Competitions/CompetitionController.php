@@ -56,21 +56,33 @@ class CompetitionController extends Controller
     public function getVote(int $id): View
     {
         $comp = Competition::with(['entries', 'entries.user', 'entries.screenshots'])->findOrFail($id);
+        if (! $comp->canViewEntries()) {
+            abort(404);
+        }
+
         $user_votes = CompetitionEntryVote::whereUserId(Auth::check() ? Auth::id() : 0)->whereCompetitionId($id)->get();
         $voted_ids = $user_votes->map(function ($v) {
             return $v->entry_id;
         })->toBase();
+
         return view('competitions/competition/vote', [
             'comp' => $comp,
-            'votes' => $voted_ids
+            'votes' => $voted_ids,
         ]);
     }
 
     public function getEntryScreenshotGallery(int $id): View
     {
         $entry = CompetitionEntry::with(['screenshots'])->findOrFail($id);
+        $comp = Competition::findOrFail($entry->competition_id);
+
+        $isOwnEntry = Auth::check() && $entry->user_id == Auth::id();
+        if (! $comp->canViewEntries() && ! $isOwnEntry) {
+            abort(404);
+        }
+
         return view('competitions/entry/_gallery', [
-            'entry' => $entry
+            'entry' => $entry,
         ]);
     }
 

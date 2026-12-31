@@ -298,6 +298,20 @@ class Competition extends ModelWithExtraTypeInfo
         return $this->isJudging() && $this->judges->contains((int) Auth::id());
     }
 
+    /**
+     * Entries are secret except to judges until the results are published or voting begins
+     */
+    public function canViewEntries(): bool
+    {
+        if ($this->isClosed() || $this->canJudge()) {
+            return true;
+        }
+
+        $hasVoting = $this->isVoting() || ($this->isVoted() && $this->isJudging());
+
+        return $hasVoting && ! $this->getVotingOpenTime()->isFuture();
+    }
+
     public function hasRestriction(int $id): bool
     {
         foreach ($this->restrictions as $r) {
