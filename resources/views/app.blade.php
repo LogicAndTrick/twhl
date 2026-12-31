@@ -51,7 +51,7 @@
         <div class="alert alert-warning">
             <div class="container">
                 This is the public beta version of TWHL and any content posted here will be deleted once the database is refreshed.
-                Please go to <a href="http://twhl.info">twhl.info</a> if you are looking for resources or information.
+                Please go to <a href="https://twhl.info">twhl.info</a> if you are looking for resources or information.
             </div>
         </div>
     @endif
@@ -62,7 +62,7 @@
     </div>
 
     <footer>
-        Site and non-dynamic content copyright &copy; {{\Carbon\Carbon::now()->year}}, <a href="http://logic-and-trick.com/">Logic & Trick</a>. Original site by atom. All rights reserved.<br/>
+        Site and non-dynamic content copyright &copy; {{\Carbon\Carbon::now()->year}}, <a href="https://logic-and-trick.com/">Logic & Trick</a>. Original site by atom. All rights reserved.<br/>
         All member-submitted resources copyright their respective authors unless otherwise specified.<br/>
         TWHL is a fan site and is not affiliated with Valve Corporation. Views expressed by users are the individual's own and do not represent the opinions of any other entity.<br/>
         {{ render_time() }}
