@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 #[TypedRouting]
@@ -88,10 +89,15 @@ class CompetitionEntryController extends Controller
         $location = $request->input('link');
         if (!$location) $location = '';
 
+        $replaced_file = "";
         if ($uploaded) {
+            if (!$entry->is_hosted_externally) {
+                $replaced_file = $entry->file_location;
+            }
+
             $file = $request->file('file');
             $dir = public_path('uploads/competition/entries');
-            $location = 'entry-' . $entry->id . '-' . preg_replace('/[^a-zA-Z0-9-_]/sm', '-', $user->name) . '.' . strtolower($file->getClientOriginalExtension());
+            $location = 'entry-' . $entry->id . '-' . preg_replace('/[^a-zA-Z0-9-_]/sm', '-', $user->name) . '-' . Str::random(5) . '.' . strtolower($file->getClientOriginalExtension());
             $file->move($dir, $location);
         }
 
@@ -99,9 +105,17 @@ class CompetitionEntryController extends Controller
             'title' => $request->input('title'),
             'content_text' => $request->input('content_text'),
             'content_html' => bbcode($request->input('content_text')),
-            'is_hosted_externally' => !$uploaded,
-            'file_location' => $location
+            'is_hosted_externally' => ! $uploaded,
+            'file_location' => $location,
         ]);
+
+        // The filename is different for each upload. Delete the old file, if any
+        if ($replaced_file && $replaced_file !== $location) {
+            $replaced_path = public_path('uploads/competition/entries/'.$replaced_file);
+            if (is_file($replaced_path)) {
+                unlink($replaced_path);
+            }
+        }
 
         return $entry;
     }
@@ -120,13 +134,14 @@ class CompetitionEntryController extends Controller
         $temp_name = $shot->id . '_temp.' . strtolower($screen->getClientOriginalExtension());
         $screen->move($temp_dir, $temp_name);
         $thumbs = Image::MakeThumbnails(
-            $temp_dir . '/' . $temp_name,
+            $temp_dir.'/'.$temp_name,
             Image::$comp_image_sizes,
             public_path('uploads/competition/'),
-            strval($shot->id),
+            // Randomness prevents users from guessing and finding unpublished entries' screenshots
+            $shot->id.'-'.Str::random(5),
             true
         );
-        unlink($temp_dir . '/' . $temp_name);
+        unlink($temp_dir.'/'.$temp_name);
 
         // Update the shot object
         $shot->update([
