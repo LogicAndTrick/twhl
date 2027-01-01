@@ -8,6 +8,7 @@ export type ButtonDefinition = {
     text?: string;
     title: string;
     template: string;
+    multiline_template?: string;
     cur1: string;
     cur2: string;
     force_newline?: boolean;
@@ -19,7 +20,7 @@ export const buttons: Array<ButtonDefinition[]> = [
         { icon: 'italic', title: 'Italic text', template: '/CUR1/', cur1: 'italic text', cur2: '' },
         { icon: 'underline', title: 'Underline text', template: '_CUR1_', cur1: 'underline text', cur2: '' },
         { icon: 'strikethrough', title: 'Strikethrough text', template: '~CUR1~', cur1: 'strikethrough text', cur2: '' },
-        { icon: 'code', title: 'Code', template: '`CUR1`', cur1: 'code', cur2: '' },
+        { icon: 'code', title: 'Code', template: '`CUR1`', multiline_template: '```\nCUR1\n```', cur1: 'code', cur2: '' },
     ],
     [
         { icon: 'heading', text: '1', title: 'Header 1', template: '= CUR1', cur1: 'Header', cur2: '' },
@@ -113,7 +114,13 @@ export function addToolbarButtons(container: HTMLElement, textarea: HTMLTextArea
             if (btn.text) b.append(el('span', '', ' ' + btn.text));
             group.append(b);
             b.addEventListener('click', (event) => {
-                insertIntoInput(textarea, { template: btn.template, cursor: btn.cur1, cursor2: btn.cur2, force_newline: btn.force_newline });
+                insertIntoInput(textarea, {
+                    cursor: btn.cur1,
+                    cursor2: btn.cur2,
+                    force_newline: btn.force_newline,
+                    multiline_template: btn.multiline_template,
+                    template: btn.template,
+                });
                 event.preventDefault();
             });
         }

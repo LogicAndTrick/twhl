@@ -1,6 +1,8 @@
 export type InsertIntoInputOptions = {
     /** The string template to insert - may contain the placeholders CUR1 and CUR2 */
     template: string;
+    /** Like `template`, but used when multiple lines are selected */
+    multiline_template?: string;
     /** The string to replace CUR1 with */
     cursor: string;
     /** The string to replace CUR2 with */
@@ -17,11 +19,30 @@ export type InsertIntoInputOptions = {
  * @param textarea The textarea element
  * @param options The options for inserting text into the textarea
  */
-export function insertIntoInput(textarea: HTMLTextAreaElement, { template, cursor, cursor2, ignore_between, force_newline }: InsertIntoInputOptions) {
+export function insertIntoInput(
+    textarea: HTMLTextAreaElement,
+    { template, cursor, cursor2, ignore_between, force_newline, multiline_template }: InsertIntoInputOptions,
+) {
     let val = textarea.value || '',
         st = textarea.selectionStart || 0,
-        end = textarea.selectionEnd || 0,
-        prev = val.substring(0, st),
+        end = textarea.selectionEnd || 0;
+
+    // Selecting a whole line often includes a line break at the end. Exclude that
+    const extra_line_break_at_end = /[^\n]\n$/.test(val.slice(st, end));
+    if (extra_line_break_at_end) {
+        --end;
+    }
+
+    const multiline_selection = val.slice(st, end).includes('\n');
+    if (multiline_template && multiline_selection) {
+        force_newline = true;
+        template = multiline_template;
+        if (end < val.length && val[end] !== '\n') {
+            template += '\n';
+        }
+    }
+
+    let prev = val.substring(0, st),
         is_newline = prev.length === 0 || prev[prev.length - 1] === '\n',
         before = force_newline === true && !is_newline ? prev + '\n' : prev,
         between = ignore_between === true ? null : val.substring(st, end),
@@ -29,14 +50,14 @@ export function insertIntoInput(textarea: HTMLTextAreaElement, { template, curso
         after = val.substring(end),
         c1i = template.indexOf('CUR1'),
         c2i = template.indexOf('CUR2'),
-        cur = template.replace('CUR1', curVal).replace('CUR2', cursor2);
+        cur = template.replace(/CUR[12]/g, (placeholder) => (placeholder === 'CUR1' ? curVal : cursor2));
     textarea.focus();
     textarea.setSelectionRange(st, end);
 
     // the only way for this to support undo is to use execCommand, even though its deprecated
     const inserted = before.substring(st) + cur;
     let success = false;
-    if (document.queryCommandSupported && document.queryCommandSupported('insertText') && document.execCommand) {
+    if (document.queryCommandSupported?.('insertText') && document.execCommand) {
         try {
             success = document.execCommand('insertText', false, inserted);
         } catch {
